@@ -1,38 +1,82 @@
 @extends('layouts.customer')
 
-@section('title', 'Menunggu Verifikasi Pembayaran')
+@section('title', $isRejected ?? false ? 'Pembayaran Ditolak' : (($isVerified ?? false) ? 'Pembayaran Terverifikasi' : 'Menunggu Verifikasi Pembayaran'))
 
 @section('content')
+    @php
+        // Cek status dari Model Payment
+        $isVerified = $payment && $payment->isSuccess();
+        $isRejected = $payment && $payment->status === \App\Models\Payment::STATUS_GAGAL;
+        
+        // Ambil label status order
+        $orderStatusLabel = \App\Models\Order::STATUS_LABELS[$order->status] ?? $order->status;
+    @endphp
+
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
 
         <!-- Header / Breadcrumb -->
         <div class="mb-6 text-center sm:text-left">
-            <span class="text-xs font-bold tracking-wider text-[#745BB8] uppercase">
-                Tahap Selesai • Verifikasi Pembayaran
+            <span class="text-xs font-bold tracking-wider uppercase 
+                {{ $isRejected ? 'text-rose-600' : ($isVerified ? 'text-emerald-600' : 'text-[#745BB8]') }}">
+                {{ $isRejected ? 'Tahap Selesai • Pembayaran Ditolak' : ($isVerified ? 'Tahap Selesai • Pembayaran Terverifikasi' : 'Tahap Selesai • Verifikasi Pembayaran') }}
             </span>
             <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1">
-                Pembayaran Sedang Diproses
+                {{ $isRejected ? 'Pembayaran Ditolak' : ($isVerified ? 'Pembayaran Berhasil Diverifikasi' : 'Pembayaran Sedang Diproses') }}
             </h1>
             <p class="text-sm text-neutral-600 mt-1">
-                Bukti transfer Anda telah diterima dan sedang dalam pengecekan oleh tim admin kami.
+                @if($isRejected)
+                    Mohon maaf, bukti pembayaran Anda tidak valid atau ditolak oleh admin.
+                @elseif($isVerified)
+                    Pembayaran Anda telah dikonfirmasi oleh admin. Pesanan akan segera diproses oleh designer.
+                @else
+                    Bukti transfer Anda telah diterima dan sedang dalam pengecekan oleh tim admin kami.
+                @endif
             </p>
         </div>
 
         <!-- Card Utama Status Pembayaran -->
         <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8 space-y-6">
-            
-            <!-- Ilustrasi / Badge Status Pending -->
-            <div class="flex flex-col items-center justify-center text-center py-6 bg-amber-50/60 border border-amber-200/60 rounded-2xl p-6">
-                <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-3 shadow-inner">
-                    <svg class="w-8 h-8 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+
+            <!-- Badge Status -->
+            @if($isRejected)
+                <div class="flex flex-col items-center justify-center text-center py-6 bg-rose-50/70 border border-rose-200/70 rounded-2xl p-6">
+                    <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 shadow-inner">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold text-rose-900">Pembayaran Ditolak</h2>
+                    <p class="text-xs sm:text-sm text-rose-700 max-w-md mt-1">
+                        Silakan periksa kembali bukti transfer Anda atau hubungi admin kami untuk informasi lebih lanjut mengenai penolakan ini.
+                    </p>
                 </div>
-                <h2 class="text-lg font-bold text-amber-900">Menunggu Verifikasi Admin</h2>
-                <p class="text-xs sm:text-sm text-amber-700 max-w-md mt-1">
-                    Biasanya proses verifikasi memakan waktu 10 hingga 30 menit pada jam operasional. Status pesanan Anda akan diperbarui otomatis setelah dikonfirmasi.
-                </p>
-            </div>
+            @elseif($isVerified)
+                <div class="flex flex-col items-center justify-center text-center py-6 bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-6">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 shadow-inner">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold text-emerald-900">Pembayaran Terverifikasi</h2>
+                    <p class="text-xs sm:text-sm text-emerald-700 max-w-md mt-1">
+                        Terima kasih! Pembayaran Anda sudah dikonfirmasi. Pesanan Anda sekarang masuk ke antrean designer dan bisa dipantau melalui menu Pesanan Saya.
+                    </p>
+                </div>
+            @else
+                <div class="flex flex-col items-center justify-center text-center py-6 bg-amber-50/60 border border-amber-200/60 rounded-2xl p-6">
+                    <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-3 shadow-inner">
+                        <svg class="w-8 h-8 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold text-amber-900">Menunggu Verifikasi Admin</h2>
+                    <p class="text-xs sm:text-sm text-amber-700 max-w-md mt-1">
+                        Biasanya proses verifikasi memakan waktu 10 hingga 30 menit pada jam operasional. Status pesanan Anda akan diperbarui otomatis setelah dikonfirmasi.
+                    </p>
+                </div>
+            @endif
 
             <!-- Detail Ringkasan Pesanan & Pembayaran -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
@@ -48,10 +92,10 @@
                             <span class="text-neutral-600">Total Tagihan:</span>
                             <span class="font-bold text-[#745BB8]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between items-center">
                             <span class="text-neutral-600">Status Order:</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 uppercase">
-                                {{ $order->status }}
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-100 text-amber-800">
+                                {{ $orderStatusLabel }}
                             </span>
                         </div>
                     </div>
@@ -69,9 +113,19 @@
                             <span class="text-neutral-600">Waktu Unggah:</span>
                             <span class="font-medium text-neutral-900">{{ $payment?->created_at?->format('d M Y, H:i') ?? '-' }}</span>
                         </div>
-                        <div class="flex justify-between">
+                        
+                        @if($isVerified && $payment?->paid_at)
+                            <div class="flex justify-between">
+                                <span class="text-neutral-600">Waktu Verifikasi:</span>
+                                <span class="font-medium text-neutral-900">{{ $payment->paid_at->format('d M Y, H:i') }}</span>
+                            </div>
+                        @endif
+                        
+                        <div class="flex justify-between items-center">
                             <span class="text-neutral-600">Status Pembayaran:</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 uppercase">
+                            <!-- Warna badge menyesuaikan status -->
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase
+                                {{ $isRejected ? 'bg-rose-100 text-rose-800' : ($isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') }}">
                                 {{ $payment?->status ?? 'Pending' }}
                             </span>
                         </div>
@@ -80,17 +134,32 @@
             </div>
 
             <!-- Informasi Bantuan / Catatan -->
-            <div class="bg-[#745BB8]/5 border border-[#745BB8]/15 rounded-xl p-4 flex items-center gap-3 text-xs sm:text-sm text-[#745BB8] font-medium">
+            <div class="rounded-xl p-4 flex items-center gap-3 text-xs sm:text-sm font-medium border
+                {{ $isRejected 
+                    ? 'bg-rose-50 border-rose-200/70 text-rose-700' 
+                    : ($isVerified
+                        ? 'bg-emerald-50 border-emerald-200/70 text-emerald-700'
+                        : 'bg-[#745BB8]/5 border-[#745BB8]/15 text-[#745BB8]') }}">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Anda dapat memantau progres pesanan secara berkala melalui menu Pesanan Saya.</span>
+                <span>
+                    @if($isRejected)
+                        Pastikan bukti transfer sesuai dan terlihat jelas.
+                    @elseif($isVerified)
+                        Pesanan Anda sedang diproses. Pantau progresnya secara berkala di menu Pesanan Saya.
+                    @else
+                        Anda dapat memantau progres pesanan secara berkala melalui menu Pesanan Saya.
+                    @endif
+                </span>
             </div>
 
             <!-- Tombol Aksi Navigasi -->
             <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-neutral-100">
-                <a href="{{ route('customer.pesanan') }}" 
-                   class="w-full sm:w-auto px-8 py-3.5 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition text-center flex items-center justify-center gap-2">
+                <!-- Tombol Unggah Ulang udah dihapus, langsung ke Menu Pesanan Saya -->
+                <a href="{{ route('customer.pesanan') }}"
+                   class="w-full sm:w-auto px-8 py-3.5 {{ $isRejected ? 'bg-neutral-200 hover:bg-neutral-300 text-neutral-800' : 'bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950' }} font-bold text-sm rounded-2xl shadow-sm transition text-center flex items-center justify-center gap-2">
                     <span>Menu Pesanan Saya</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
