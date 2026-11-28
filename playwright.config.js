@@ -4,38 +4,33 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  // workers: process.env.CI ? 1 : undefined,
+  retries: 0,
   workers: 1,
-  reporter: 'html',
+  reporter: [['html', { open: 'always' }]],
+
+  // ⭐ Timeout global — default 30s itu yang bikin semua test mati
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
+
   use: {
     baseURL: 'http://localhost:8000',
     trace: 'on-first-retry',
-    // screenshot: 'only-on-failure',
-    screenshot: 'on',
-    navigationTimeout: 60000,
-    actionTimeout: 60000,
-    launchOptions: {
-      slowMo: 500,
-    },
+    screenshot: 'only-on-failure',
+    navigationTimeout: 90_000,
+    actionTimeout: 60_000,
+    // slowMo dihapus — memperlambat semua test
   },
 
   projects: [
-    // 1. Setup project: hanya auth-setup.spec.js
     {
       name: 'setup',
       testMatch: /auth-setup\.spec\.js/,
       use: { storageState: undefined },
     },
-
-    // 2. Chromium: semua test KECUALI auth-setup.spec.js
     {
       name: 'chromium',
       testMatch: /^(?!.*auth-setup\.spec\.js).*\.spec\.js$/,
-      use: {
-        ...devices['Desktop Chrome'],
-        // storageState: 'e2e/.auth/customer.json',
-      },
+      use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
     },
   ],

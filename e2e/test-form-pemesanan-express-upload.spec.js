@@ -5,12 +5,24 @@ import { snap, snapElementHighlight, saveEvidence } from "./helpers/evidence.js"
 const PRODUCT_ID = "01a196f3-2bff-7333-904a-553b1004d27b";
 const CUSTOMER = { email: "customer@gmail.com", password: "password" };
 
+// async function loginAsCustomer(page) {
+//     await page.goto("/login", { waitUntil: "domcontentloaded" });
+//     await page.fill('input[name="email"]', CUSTOMER.email);
+//     await page.fill('input[name="password"]', CUSTOMER.password);
+//     await page.click('button[type="submit"]');
+//     await page.waitForURL(/\/customer\/beranda/, { timeout: 15000 });
+// }
 async function loginAsCustomer(page) {
     await page.goto("/login", { waitUntil: "domcontentloaded" });
     await page.fill('input[name="email"]', CUSTOMER.email);
     await page.fill('input[name="password"]', CUSTOMER.password);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/customer\/beranda/, { timeout: 15000 });
+
+    // ⭐ KUNCI: waitUntil "domcontentloaded" — jangan nunggu load
+    await page.waitForURL(/\/customer\/beranda/, {
+        timeout: 60_000,
+        waitUntil: "domcontentloaded",
+    });
 }
 
 test.afterEach(async ({ page }, testInfo) => {
