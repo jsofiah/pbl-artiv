@@ -598,8 +598,8 @@
                     </button>
                 </div>
 
-                <div class="flex justify-center bg-slate-50 rounded-2xl p-2 border border-slate-100 max-h-[60vh] overflow-auto">
-                    <img :src="activeImage" alt="Bukti Transfer" class="max-w-full h-auto rounded-xl object-contain shadow-sm border border-slate-200">
+                <div class="flex bg-slate-50 rounded-2xl p-2 border border-slate-100 max-h-[65vh] overflow-auto">
+                    <img :src="activeImage" alt="Bukti Transfer" class="m-auto max-w-full max-h-[60vh] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
                 </div>
 
                 <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
@@ -880,8 +880,8 @@
                 </svg>
             </button>
         </div>
-        <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-50">
-            <img id="preview-refund-img" src="" alt="Bukti" class="max-w-full max-h-[70vh] rounded-lg shadow">
+        <div class="flex-1 min-h-0 overflow-auto p-4 flex bg-slate-50">
+            <img id="preview-refund-img" src="" alt="Bukti" class="m-auto max-w-full max-h-[70vh] w-auto h-auto object-contain rounded-lg shadow">
         </div>
     </div>
 </div>

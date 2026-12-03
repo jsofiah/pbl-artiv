@@ -4,7 +4,8 @@
         id="brief-modal"
         title="Brief Pesanan Klien"
         :subtitle="$order->product->name . ' · ' . $order->order_code"
-        size="lg">
+        size="lg"
+        closeFn="closeBriefModal">
 
         <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
             {{ $order->brief_note }}
@@ -13,7 +14,7 @@
         <x-slot:footer>
             <x-shared.ui.button
                 variant="primary"
-                onclick="document.getElementById('brief-modal').classList.add('hidden')">
+                onclick="document.getElementById('brief-modal').style.display = 'none'">
                 Tutup
             </x-shared.ui.button>
         </x-slot:footer>
@@ -115,11 +116,11 @@
             </button>
         </div>
 
-        <div class="flex-1 min-h-0 bg-slate-100 flex items-center justify-center p-4 overflow-auto">
+        <div class="flex-1 min-h-0 bg-slate-100 flex p-4 overflow-auto">
             <img id="image-preview-img"
                  src=""
                  alt="Preview"
-                 class="max-w-full max-h-full object-contain rounded-lg shadow-lg">
+                 class="m-auto max-w-full max-h-[70vh] w-auto h-auto object-contain rounded-lg shadow-lg">
         </div>
 
         <div class="px-5 py-3 border-t border-slate-100 flex justify-between items-center shrink-0">
@@ -156,10 +157,10 @@
             </button>
         </div>
 
-        <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-50">
-            <div id="refund-proof-loading" class="text-sm text-slate-400">Memuat...</div>
+        <div class="flex-1 min-h-0 overflow-auto p-4 flex bg-slate-50">
+            <div id="refund-proof-loading" class="m-auto text-sm text-slate-400">Memuat...</div>
             <img id="refund-proof-img" src="" alt="Bukti Transfer"
-                 class="hidden max-w-full max-h-[70vh] rounded-lg shadow object-contain">
+                 class="hidden m-auto max-w-full max-h-[70vh] w-auto h-auto rounded-lg shadow object-contain">
             <iframe id="refund-proof-pdf" src=""
                     class="hidden w-full h-[70vh] rounded-lg"></iframe>
         </div>

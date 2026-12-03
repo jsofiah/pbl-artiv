@@ -13,9 +13,9 @@
             </button>
         </div>
 
-        <div class="flex-1 min-h-0 bg-slate-100 flex items-center justify-center p-4 overflow-auto">
+        <div class="flex-1 min-h-0 bg-slate-100 flex p-4 overflow-auto">
             <img id="image-preview-img" src="" alt="Preview"
-                 class="max-w-full max-h-full object-contain rounded-lg shadow-lg">
+                 class="m-auto max-w-full max-h-[70vh] w-auto h-auto object-contain rounded-lg shadow-lg">
         </div>
 
         <div class="px-5 py-3 border-t border-slate-100 flex justify-between items-center shrink-0">
