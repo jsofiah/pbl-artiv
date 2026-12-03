@@ -4,18 +4,16 @@
 
 @section('content')
 
-<div class="flex items-start justify-between gap-4 flex-wrap mb-6">
-    <div>
-        <a href="{{ route('admin.katalog.index') }}"
-            class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-[#6D28D9] mb-3 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
-            </svg>
-            Kembali ke Katalog
-        </a>
-        <h1 class="text-4xl font-extrabold text-slate-900">Tambah Katalog</h1>
-        <p class="text-slate-500 mt-2">Buat layanan jasa desain baru beserta varian tipe paketnya.</p>
-    </div>
+<div class="mb-6">
+    <a href="{{ route('admin.katalog.index') }}"
+       class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3 py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
+        </svg>
+        Kembali ke Katalog
+    </a>
+    <h1 class="text-3xl font-extrabold text-slate-900">Tambah Katalog</h1>
+    <p class="text-slate-500 mt-1.5">Buat layanan jasa desain baru beserta varian tipe paketnya.</p>
 </div>
 
 @if ($errors->any())
