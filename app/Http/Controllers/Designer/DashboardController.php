@@ -19,7 +19,12 @@ class DashboardController extends Controller
 
         $stats = DesignerStat::where('designer_id', $designerId)->first();
 
+        $orderSelesaiCount = Order::where('designer_id', $designerId)
+            ->where('status', Order::STATUS_COMPLETED)
+            ->count();
+
         $statistik = [
+            'order_baru'       => Order::inJobPool()->count(),
             'order_aktif'      => Order::where('designer_id', $designerId)
                                         ->whereIn('status', [
                                             Order::STATUS_IN_PROGRESS,
@@ -28,9 +33,9 @@ class DashboardController extends Controller
                                             Order::STATUS_WAITING_CUSTOMER_DECISION,
                                         ])
                                         ->count(),
-            'order_selesai'    => $stats?->completed_orders ?? 0,
+            'order_selesai'    => $orderSelesaiCount,
             'rating'           => (float) ($stats?->average_rating ?? 0),
-            'jumlah_ulasan'    => $stats?->completed_orders ?? 0,
+            'jumlah_ulasan'    => $stats?->completed_orders ?: $orderSelesaiCount,
             'total_pendapatan' => (float) ($stats?->total_earning ?? 0),
         ];
 

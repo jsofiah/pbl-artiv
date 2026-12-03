@@ -1,6 +1,8 @@
 <form method="POST"
       action="{{ route('designer.pekerjaan.kirimPesan', $order->id) }}"
       enctype="multipart/form-data"
+      x-data="{ messageText: @js(old('isi', '')), hasFile: false, submitting: false }"
+      @submit="if (submitting || (messageText.trim() === '' && !hasFile)) { $event.preventDefault(); return; } submitting = true; const mainEl = document.querySelector('main'); sessionStorage.setItem('artiv_designer_chat_scroll_{{ $order->id }}', JSON.stringify({ win: window.scrollY, main: mainEl ? mainEl.scrollTop : 0 }));"
       class="border-t border-slate-100 px-4 py-3">
     @csrf
 
@@ -38,12 +40,13 @@
         </button>
 
         <input type="file" id="attachment-input" name="attachment" class="hidden"
-               accept="*/*" onchange="showFilePreview(this)"
+               accept="*/*"
+               @change="hasFile = $event.target.files.length > 0; showFilePreview($event.target)"
                @if (!$canUploadFile) disabled @endif>
 
         {{-- Input text --}}
         <input type="text" name="isi" id="chat-input"
-               value="{{ old('isi') }}"
+               x-model="messageText"
                placeholder="{{ $isChatOpen ? 'Tulis pesan untuk customer...' : 'Percakapan telah ditutup' }}"
                class="flex-1 rounded-full px-4 py-2.5 text-sm
                     {{ $isChatOpen
@@ -66,14 +69,16 @@
 
         {{-- Tombol Kirim --}}
         <button type="submit" id="kirim-btn"
-                @if (!$isChatOpen) disabled @endif
-                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition
-                    {{ $isChatOpen
-                            ? 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer'
-                            : 'bg-slate-200 text-slate-400 cursor-not-allowed' }}">
-            <span class="hidden sm:inline">Kirim</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                @if (!$isChatOpen) disabled @else :disabled="submitting || (messageText.trim() === '' && !hasFile)" @endif
+                :class="(submitting || (messageText.trim() === '' && !hasFile)) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer'"
+                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition">
+            <span class="hidden sm:inline" x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
+            <svg x-show="!submitting" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
                 <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+            </svg>
+            <svg x-show="submitting" x-cloak class="size-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
         </button>
 

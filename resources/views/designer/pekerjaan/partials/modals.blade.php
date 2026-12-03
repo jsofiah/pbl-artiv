@@ -3,7 +3,8 @@
         id="brief-modal"
         title="Brief Pekerjaan"
         :subtitle="($order->product->name ?? '-') . ' · ' . $order->order_code"
-        size="lg">
+        size="lg"
+        closeFn="closeBriefModal">
 
         <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
             {{ $order->brief_note }}
@@ -12,7 +13,7 @@
         <x-slot:footer>
             <x-shared.ui.button
                 variant="primary"
-                onclick="document.getElementById('brief-modal').style.display = 'none'">
+                onclick="closeBriefModal()">
                 Tutup
             </x-shared.ui.button>
         </x-slot:footer>

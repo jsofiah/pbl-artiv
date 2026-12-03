@@ -5,7 +5,9 @@
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg">
         <form method="POST"
               action="{{ route('designer.pekerjaan.kirimDeliverable', $order->id) }}"
-              enctype="multipart/form-data">
+              enctype="multipart/form-data"
+              x-data="{ submitting: false }"
+              @submit="if (submitting) { $event.preventDefault(); return; } submitting = true;">
             @csrf
 
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
@@ -77,8 +79,14 @@
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-5 py-2 rounded-xl bg-[#6D28D9] text-white text-sm font-semibold hover:bg-[#5B21B6] transition">
-                    Kirim ke Customer
+                        :disabled="submitting"
+                        :class="submitting ? 'opacity-60 cursor-not-allowed' : 'hover:bg-[#5B21B6]'"
+                        class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#6D28D9] text-white text-sm font-semibold transition">
+                    <svg x-show="submitting" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span x-text="submitting ? 'Mengirim...' : 'Kirim ke Customer'">Kirim ke Customer</span>
                 </button>
             </div>
         </form>

@@ -35,40 +35,28 @@
                 $statusClass = $isSuspended
                     ? 'border-red-200 bg-red-50 text-red-600'
                     : ($isAvailable
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100');
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-500');
 
                 $dotClass = $isSuspended
                     ? 'bg-red-500'
                     : ($isAvailable ? 'bg-emerald-500' : 'bg-slate-400');
             @endphp
 
-            <form method="POST" action="{{ route('designer.availability.toggle') }}" class="inline">
-                @csrf
-                <button type="submit"
-                        @if ($isSuspended) disabled @endif
-                        title="{{ $isSuspended ? 'Tidak bisa ubah status saat suspended' : 'Klik untuk toggle status' }}"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 text-sm font-semibold transition {{ $statusClass }}
-                            {{ $isSuspended ? 'cursor-not-allowed opacity-75' : 'cursor-pointer' }}">
-                    <span class="w-2 h-2 rounded-full {{ $dotClass }} animate-pulse"></span>
-                    {{ $statusLabel }}
-                </button>
-            </form>
-
-            <a href="{{ route('designer.job-pool') }}"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#6D28D9] bg-white text-sm font-semibold text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition">
-                Jelajahi Job Pool
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 text-sm font-semibold select-none {{ $statusClass }}">
+                <span class="w-2 h-2 rounded-full {{ $dotClass }} animate-pulse"></span>
+                {{ $statusLabel }}
+            </span>
         </div>
     </div>
 
     @php
         $kartu = [
-            ['label' => 'Order Aktif', 'nilai' => $statistik['order_aktif'], 'format' => 'int', 'ket' => 'Sedang dikerjakan', 'icon' => 'folder', 'accent' => 'violet'],
-            ['label' => 'Order Selesai', 'nilai' => $statistik['order_selesai'], 'format' => 'int', 'ket' => 'Total pekerjaan tuntas', 'icon' => 'check', 'accent' => 'lime'],
-            ['label' => 'Rating Rata-rata', 'nilai' => $statistik['rating'], 'format' => 'rating', 'ket' => 'Dari ' . $statistik['jumlah_ulasan'] . ' pesanan', 'icon' => 'star', 'accent' => 'amber'],
-            ['label' => 'Pendapatan', 'nilai' => $statistik['total_pendapatan'], 'format' => 'currency', 'ket' => 'Total keseluruhan', 'icon' => 'wallet', 'accent' => 'violet'],
+            ['label' => 'Order Baru', 'nilai' => $statistik['order_baru'], 'format' => 'int', 'ket' => 'Tersedia di Job Pool', 'icon' => 'briefcase', 'accent' => 'lime', 'href' => route('designer.job-pool'), 'cta' => 'Buka Job Pool'],
+            ['label' => 'Order Aktif', 'nilai' => $statistik['order_aktif'], 'format' => 'int', 'ket' => 'Sedang dikerjakan', 'icon' => 'folder', 'accent' => 'violet', 'href' => route('designer.pekerjaan.index'), 'cta' => 'Lihat Pekerjaan'],
+            ['label' => 'Order Selesai', 'nilai' => $statistik['order_selesai'], 'format' => 'int', 'ket' => 'Total pekerjaan tuntas', 'icon' => 'check', 'accent' => 'lime', 'href' => route('designer.riwayat'), 'cta' => 'Lihat Riwayat'],
+            ['label' => 'Rating Rata-rata', 'nilai' => $statistik['rating'], 'format' => 'rating', 'ket' => 'Dari ' . $statistik['jumlah_ulasan'] . ' pesanan', 'icon' => 'star', 'accent' => 'amber', 'href' => route('designer.riwayat'), 'cta' => 'Lihat Ulasan'],
+            ['label' => 'Pendapatan', 'nilai' => $statistik['total_pendapatan'], 'format' => 'currency', 'ket' => 'Total keseluruhan', 'icon' => 'wallet', 'accent' => 'violet', 'href' => route('designer.riwayat'), 'cta' => 'Lihat Riwayat'],
         ];
     @endphp
 
@@ -105,7 +93,7 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
         @foreach ($kartu as $k)
             @php
                 $iconBg = match($k['accent']) {
@@ -115,45 +103,58 @@
                     default  => 'bg-slate-50 text-slate-500 border-slate-200',
                 };
             @endphp
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md transition-shadow">
-                <div class="flex items-start justify-between">
-                    <p class="text-sm text-slate-500">{{ $k['label'] }}</p>
-                    <span class="w-9 h-9 rounded-xl border flex items-center justify-center {{ $iconBg }}">
-                        @switch($k['icon'])
-                            @case('folder')
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+            <a href="{{ $k['href'] }}"
+               class="group flex flex-col justify-between bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-[#6D28D9]/30 transition-all cursor-pointer">
+                <div>
+                    <div class="flex items-start justify-between">
+                        <p class="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">{{ $k['label'] }}</p>
+                        <span class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 {{ $iconBg }}">
+                            @switch($k['icon'])
+                                @case('briefcase')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    @break
+                                @case('folder')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                                    @break
+                                @case('check')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-6"/></svg>
+                                    @break
+                                @case('star')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
+                                    @break
+                                @case('wallet')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/></svg>
+                            @endswitch
+                        </span>
+                    </div>
+
+                    <p class="text-xl sm:text-2xl xl:text-2xl font-extrabold text-slate-900 mt-5 tracking-tight leading-tight break-words"
+                        data-animate-value="{{ $k['nilai'] }}"
+                        data-format="{{ $k['format'] }}">
+                        @switch($k['format'])
+                            @case('currency')
+                                {{ $rp($k['nilai']) }}
                                 @break
-                            @case('check')
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 12l3 3 5-6"/></svg>
+                            @case('rating')
+                                {{ number_format($k['nilai'], 1) }} / 5.0
                                 @break
-                            @case('star')
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
-                                @break
-                            @case('wallet')
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/></svg>
+                            @default
+                                {{ sprintf('%02d', $k['nilai']) }}
                         @endswitch
-                    </span>
+                    </p>
+
+                    <p class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>{{ $k['ket'] }}
+                    </p>
                 </div>
 
-                <p class="text-3xl font-extrabold text-slate-900 mt-6 tracking-tight"
-                data-animate-value="{{ $k['nilai'] }}"
-                data-format="{{ $k['format'] }}">
-                    @switch($k['format'])
-                        @case('currency')
-                            {{ $rp($k['nilai']) }}
-                            @break
-                        @case('rating')
-                            {{ number_format($k['nilai'], 1) }} / 5.0
-                            @break
-                        @default
-                            {{ sprintf('%02d', $k['nilai']) }}
-                    @endswitch
-                </p>
-
-                <p class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>{{ $k['ket'] }}
-                </p>
-            </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#6D28D9]">
+                    <span>{{ $k['cta'] }}</span>
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-violet-50 group-hover:bg-[#D5FC55] group-hover:text-neutral-900 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                </div>
+            </a>
         @endforeach
     </div>
 
