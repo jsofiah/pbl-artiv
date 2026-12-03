@@ -88,7 +88,7 @@
             </a>
 
             {{-- Card 3: Menunggu Bayar → tab pekerjaan, status pending (terbaru) --}}
-            <a href="{{ route('admin.monitoring', ['tab' => 'pekerjaan', 'status_order' => 'pending', 'sort' => 'terbaru']) }}"
+            <a href="{{ route('admin.monitoring', ['tab' => 'pekerjaan', 'status_order' => 'pending_unpaid', 'sort' => 'terbaru']) }}"
                 class="group block bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40">
                 <div class="flex items-start justify-between">
                     <p class="text-xs font-medium text-slate-500">Menunggu Bayar</p>

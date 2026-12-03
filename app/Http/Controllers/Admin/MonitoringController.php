@@ -50,8 +50,11 @@ class MonitoringController extends Controller
             ])->where('deadline', '<', now())->count(),
         ];
 
-        // Query Data Progress Pekerjaan (Server-Side Pagination 10 data per halaman)
-        $query = Order::with(['customer', 'designer', 'product', 'productTier']);
+        // Query Data Progress Pekerjaan
+        $query = Order::with(['customer', 'designer', 'product', 'productTier'])
+            ->withExists(['payments as has_pending_payment' => function ($q) {
+                $q->where('status', Payment::STATUS_PENDING);
+            }]);
 
         // Filter Pencarian
         if ($request->filled('q')) {
@@ -69,8 +72,22 @@ class MonitoringController extends Controller
         }
 
         // Filter Status Order
+        // Filter Status Order
+        // Pengecualian untuk status `pending` yang dipecah 2:
+        //  - pending_unpaid : status pending & BELUM ada payment pending
+        //  - pending_paid   : status pending & SUDAH ada payment pending (menunggu verifikasi admin)
         if ($request->filled('status_order')) {
-            $query->where('status', $request->query('status_order'));
+            $status = $request->query('status_order');
+
+            if ($status === 'pending_unpaid') {
+                $query->where('status', Order::STATUS_PENDING)
+                    ->whereDoesntHave('payments', fn($q) => $q->where('status', Payment::STATUS_PENDING));
+            } elseif ($status === 'pending_paid') {
+                $query->where('status', Order::STATUS_PENDING)
+                    ->whereHas('payments', fn($q) => $q->where('status', Payment::STATUS_PENDING));
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         // Sorting / Urutkan
@@ -142,7 +159,7 @@ class MonitoringController extends Controller
         ]);
     }
 
-       /**
+    /**
      * ACC / Approve Pembayaran
      */
     public function approvePayment(Payment $payment)
