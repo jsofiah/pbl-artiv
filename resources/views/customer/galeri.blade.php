@@ -165,9 +165,9 @@
         {{-- Lightbox --}}
         <div id="gt-lightbox" class="fixed inset-0 z-[900] hidden items-center justify-center bg-[#17122B]/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
             <button type="button" id="gt-lb-close" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl" aria-label="Tutup">✕</button>
-            <figure class="max-w-4xl w-full">
-                <img id="gt-lb-img" src="" alt="" class="w-full max-h-[78vh] object-contain rounded-2xl shadow-2xl">
-                <figcaption class="mt-4 text-center text-white">
+            <figure class="max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+                <img id="gt-lb-img" src="" alt="" class="max-w-full max-h-[75vh] w-auto h-auto object-contain rounded-2xl shadow-2xl">
+                <figcaption class="mt-4 text-center text-white shrink-0">
                     <p id="gt-lb-title" class="font-bold text-lg"></p>
                     <p id="gt-lb-meta" class="text-white/60 text-sm"></p>
                 </figcaption>
