@@ -16,6 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
+
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if ($request->is('admin') || $request->is('admin/*') || $request->is('designer') || $request->is('designer/*')) {
+                return route('staff.login');
+            }
+
+            return route('login');
+        });
     })
 
     ->withMiddleware(function (Middleware $middleware): void {

@@ -217,9 +217,15 @@
                 @endforeach
             </div>
 
-            <p class="text-xs text-white/50">
-                &copy; {{ date('Y') }} {{ $brand }}. All Rights Reserved.
-            </p>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-white/50">
+                <span>&copy; {{ date('Y') }} {{ $brand }}. All Rights Reserved.</span>
+                @if (Route::has('staff.login'))
+                    <span aria-hidden="true" class="text-white/20">•</span>
+                    <a href="{{ route('staff.login') }}" class="text-white/60 hover:text-[#D5FC55] transition">
+                        Portal Designer &amp; Admin
+                    </a>
+                @endif
+            </div>
 
             <button type="button" aria-label="Kembali ke atas"
                     onclick="window.scrollTo({top:0,behavior:'smooth'})"
