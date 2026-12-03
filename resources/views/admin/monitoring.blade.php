@@ -5,7 +5,7 @@
 @section('content')
 <div x-data="{ 
     tab: '{{ request('tab', 'pekerjaan') }}',
-    subtab: 'pending',
+    subtab: '{{ request('subtab', 'pending') }}',
     openModal: false, 
     activeImage: '', 
     activeOrderCode: '', 
