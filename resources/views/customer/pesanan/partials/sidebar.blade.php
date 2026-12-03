@@ -158,7 +158,7 @@
         <x-shared.ui.card title="BRIEF PESANAN KLIEN">
             <x-slot:action>
                 <button type="button"
-                        onclick="document.getElementById('brief-modal').classList.remove('hidden')"
+                        onclick="document.getElementById('brief-modal').style.display = 'flex'"
                         class="text-xs font-semibold text-[#6D28D9] hover:underline">
                     Detail Penuh
                 </button>
@@ -218,7 +218,11 @@
                             <div class="flex items-center gap-1 shrink-0">
                                 @if ($isImage)
                                     <button type="button"
-                                            onclick="previewImage('{{ route('customer.pesanan.reference.preview', ['order' => $order->id, 'reference' => $ref->id]) }}', '{{ addslashes($ref->file_name ?? 'Gambar') }}')"
+                                            onclick="previewImage(
+                                                '{{ route('customer.pesanan.reference.preview', ['order' => $order->id, 'reference' => $ref->id]) }}',
+                                                '{{ route('customer.pesanan.reference.download', ['order' => $order->id, 'reference' => $ref->id]) }}',
+                                                {{ \Illuminate\Support\Js::from($ref->file_name ?? 'Gambar') }}
+                                            )"
                                             class="w-9 h-9 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-[#6D28D9] transition flex items-center justify-center"
                                             title="Lihat gambar">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

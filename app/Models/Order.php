@@ -399,6 +399,10 @@ class Order extends Model
 
     public function isChatOpen(): bool
     {
+        if (! $this->designer_id) {
+            return false;
+        }
+
         if ($this->conversation && $this->conversation->status === 'closed') {
             return false;
         }

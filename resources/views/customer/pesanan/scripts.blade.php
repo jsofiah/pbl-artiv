@@ -1,5 +1,17 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const scrollKey = 'artiv_customer_chat_scroll_{{ $order->id }}';
+    const savedY = sessionStorage.getItem(scrollKey);
+    if (savedY !== null) {
+        sessionStorage.removeItem(scrollKey);
+        requestAnimationFrame(() => window.scrollTo({ top: parseFloat(savedY) || 0, behavior: 'instant' }));
+    }
+
+    const chatContainer = document.getElementById('chat-container');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
     const conversationId = '{{ $order->conversation?->id }}';
     if (!conversationId) return;
 
@@ -182,7 +194,9 @@ function showFilePreview(input) {
 }
 
 function clearFileInput() {
-    document.getElementById('attachment-input').value = '';
+    const fileInput = document.getElementById('attachment-input');
+    fileInput.value = '';
+    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('file-preview').classList.add('hidden');
 }
 
@@ -192,6 +206,7 @@ function insertEmoji(emoji) {
     const end = input.selectionEnd;
     input.value = input.value.substring(0, start) + emoji + input.value.substring(end);
     input.selectionStart = input.selectionEnd = start + emoji.length;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     input.focus();
 }
 
@@ -599,4 +614,18 @@ document.addEventListener('keydown', (e) => {
         if (modal && !modal.classList.contains('hidden')) closeRevisionPaymentModal();
     }
 });
+
+window.closeBriefModal = function () {
+    const el = document.getElementById('brief-modal');
+    if (el) el.style.display = 'none';
+    document.body.style.overflow = '';
+};
+
+window.openBriefModal = function () {
+    const el = document.getElementById('brief-modal');
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+};
 </script>

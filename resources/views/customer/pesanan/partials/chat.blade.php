@@ -136,6 +136,8 @@
             <form method="POST"
                   action="{{ route('customer.pesanan.kirimPesan', $order->id) }}"
                   enctype="multipart/form-data"
+                  x-data="{ messageText: @js(old('isi', '')), hasFile: false, submitting: false }"
+                  @submit="if (submitting || (messageText.trim() === '' && !hasFile)) { $event.preventDefault(); return; } submitting = true; sessionStorage.setItem('artiv_customer_chat_scroll_{{ $order->id }}', String(window.scrollY));"
                   class="border-t border-slate-100 px-4 py-3 relative">
                 @csrf
 
@@ -169,15 +171,15 @@
                            name="attachment"
                            class="hidden"
                            accept="*/*"
-                           onchange="showFilePreview(this)">
+                           @change="hasFile = $event.target.files.length > 0; showFilePreview($event.target)">
 
                     <input type="text"
                            name="isi"
                            id="chat-input"
-                           value="{{ old('isi') }}"
+                           x-model="messageText"
                            placeholder="Tulis pesan atau diskusi dengan desainer..."
                            class="flex-1 bg-slate-50 rounded-full px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30"
-                           required>
+                           :required="!hasFile">
 
                     <button type="button"
                             onclick="document.getElementById('emoji-picker').classList.toggle('hidden')"
@@ -189,11 +191,17 @@
                     </button>
 
                     <button type="submit"
-                            class="shrink-0 inline-flex items-center gap-1.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold px-4 py-2.5 rounded-full transition"
+                            :disabled="submitting || (messageText.trim() === '' && !hasFile)"
+                            :class="(submitting || (messageText.trim() === '' && !hasFile)) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer'"
+                            class="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-full transition"
                             title="Kirim">
-                        <span class="hidden sm:inline">Kirim</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                        <span class="hidden sm:inline" x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
+                        <svg x-show="!submitting" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
                             <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+                        </svg>
+                        <svg x-show="submitting" x-cloak class="size-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
                     </button>
 
@@ -222,17 +230,24 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
                     </svg>
                     <div class="flex-1">
-                        <p class="font-semibold text-slate-700">Percakapan telah ditutup</p>
-                        <p class="text-xs mt-1">
-                            @if ($order->status === 'completed')
-                                Pesanan sudah selesai dan masa tenggang percakapan telah berakhir.
-                            @elseif ($order->status === 'cancelled')
-                                Pesanan telah dibatalkan.
-                            @else
-                                Pesanan telah di-refund.
-                            @endif
-                            Anda masih bisa membaca riwayat chat di atas.
-                        </p>
+                        @if (! $order->designer_id)
+                            <p class="font-semibold text-slate-700">Menunggu desainer mengambil pesanan</p>
+                            <p class="text-xs mt-1">
+                                Fitur chat akan aktif secara otomatis setelah desainer mengambil dan mengerjakan pesanan Anda.
+                            </p>
+                        @else
+                            <p class="font-semibold text-slate-700">Percakapan telah ditutup</p>
+                            <p class="text-xs mt-1">
+                                @if ($order->status === 'completed')
+                                    Pesanan sudah selesai dan masa tenggang percakapan telah berakhir.
+                                @elseif ($order->status === 'cancelled')
+                                    Pesanan telah dibatalkan.
+                                @else
+                                    Pesanan telah di-refund.
+                                @endif
+                                Anda masih bisa membaca riwayat chat di atas.
+                            </p>
+                        @endif
                     </div>
                 </div>
             </div>
