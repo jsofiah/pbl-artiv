@@ -42,7 +42,8 @@
                 @method('patch')
 
                 <!-- Avatar & Status Section -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-neutral-50/60 border border-neutral-100 rounded-2xl p-5">
+                <div
+                    class="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-neutral-50/60 border border-neutral-100 rounded-2xl p-5">
                     <!-- Kiri: Foto Profil & Upload Form -->
                     <div class="flex items-center gap-5">
                         <div class="relative shrink-0">
@@ -64,13 +65,14 @@
                             <div class="flex items-center gap-3">
                                 <label class="cursor-pointer font-semibold text-sm text-[#745BB8] hover:underline">
                                     <span>Ubah Foto</span>
-                                    <input type="file" form="form-avatar-upload" name="avatar" accept="image/png, image/jpeg, image/jpg, image/gif"
-                                        class="hidden" onchange="document.getElementById('form-avatar-upload').submit()">
+                                    <input type="file" form="form-avatar-upload" name="avatar"
+                                        accept="image/png, image/jpeg, image/jpg, image/gif" class="hidden"
+                                        onchange="document.getElementById('form-avatar-upload').submit()">
                                 </label>
 
                                 @if ($user->avatar_url)
                                     <span class="text-neutral-300">|</span>
-                                    <button type="button" onclick="document.getElementById('form-avatar-destroy').submit()" 
+                                    <button type="button" onclick="document.getElementById('form-avatar-destroy').submit()"
                                         class="text-xs text-neutral-500 hover:text-red-600 transition">Hapus Foto</button>
                                 @endif
                             </div>
@@ -89,7 +91,8 @@
                             </label>
 
                             @if ($user->designerStat->isSuspended())
-                                <div class="px-3 py-2 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold">
+                                <div
+                                    class="px-3 py-2 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold">
                                     Akun Ditangguhkan
                                 </div>
                             @else
@@ -115,7 +118,8 @@
                 <!-- Input Field Profil -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Nama
+                            Lengkap</label>
                         <input type="text" name="full_name" value="{{ old('full_name', $user->full_name) }}" required
                             class="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-[#745BB8] focus:bg-white transition">
                         @error('full_name')
@@ -124,7 +128,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Username</label>
+                        <label
+                            class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Username</label>
                         <div class="relative flex items-center">
                             <input type="text" name="username" value="{{ old('username', $user->username) }}" required
                                 class="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-[#745BB8] focus:bg-white transition">
@@ -136,7 +141,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Alamat Email</label>
+                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Alamat
+                            Email</label>
                         <div class="relative flex items-center">
                             <input type="email" name="email" value="{{ old('email', $user->email) }}" required
                                 class="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-[#745BB8] focus:bg-white transition">
@@ -154,7 +160,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Nomor Telepon / WhatsApp</label>
+                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Nomor Telepon
+                            / WhatsApp</label>
                         <div class="relative flex items-center">
                             <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}"
                                 placeholder="08123456789" maxlength="15"
@@ -180,19 +187,21 @@
                 <div class="flex justify-end pt-2">
                     <button type="submit"
                         class="px-6 py-3 bg-[#745BB8] hover:bg-[#6349a7] text-white font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2">
-                        
+
                         <span>Simpan Perubahan</span>
                     </button>
                 </div>
             </form>
 
             <!-- Form Hidden Avatar -->
-            <form id="form-avatar-upload" action="{{ route('profile.avatar.update') }}" method="POST" enctype="multipart/form-data" class="hidden">
+            <form id="form-avatar-upload" action="{{ route('profile.avatar.update') }}" method="POST"
+                enctype="multipart/form-data" class="hidden">
                 @csrf
             </form>
 
             @if ($user->avatar_url)
-                <form id="form-avatar-destroy" action="{{ route('profile.avatar.destroy') }}" method="POST" class="hidden">
+                <form id="form-avatar-destroy" action="{{ route('profile.avatar.destroy') }}" method="POST"
+                    class="hidden">
                     @csrf
                     @method('delete')
                 </form>
@@ -213,7 +222,8 @@
                 @method('put')
 
                 <div>
-                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Password Lama</label>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Password
+                        Lama</label>
                     <div
                         class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                         <input id="current_password" type="password" name="current_password" required
@@ -239,7 +249,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Password Baru</label>
+                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Password
+                            Baru</label>
                         <div
                             class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                             <input id="new_password" type="password" name="password" required
@@ -264,7 +275,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Konfirmasi Password Baru</label>
+                        <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Konfirmasi
+                            Password Baru</label>
                         <div
                             class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                             <input id="new_password_confirmation" type="password" name="password_confirmation" required
@@ -297,6 +309,82 @@
                 </div>
             </form>
         </div>
+        {{-- Card 3: Hapus Akun --}}
+        <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
+            <div class="flex items-start justify-between mb-6 pb-4 border-b border-neutral-100 gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-neutral-900">Hapus Akun</h2>
+                    <p class="text-xs sm:text-sm text-neutral-500 mt-0.5">
+                        Setelah dihapus, akun tidak dapat dipulihkan.
+                    </p>
+                </div>
+            </div>
 
+            @if ($errors->userDeletion->has('active_orders'))
+                <div class="mb-5 px-4 py-3 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 font-medium">
+                    {{ $errors->userDeletion->first('active_orders') }}
+                </div>
+            @endif
+
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="document.getElementById('modal-delete-account').showModal()"
+                    class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2">
+                    <span>Hapus Akun Saya</span>
+                </button>
+            </div>
+
+            <dialog id="modal-delete-account" class="rounded-3xl p-0 backdrop:bg-black/50 w-full max-w-md">
+                <form action="{{ route('profile.destroy') }}" method="POST" class="p-6 sm:p-8 space-y-5">
+                    @csrf
+                    @method('delete')
+
+                    <div class="text-center">
+                        <div class="mx-auto w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-neutral-900">Yakin ingin menghapus akun?</h3>
+                        <p class="text-sm text-neutral-500 mt-1">
+                            Tindakan ini tidak bisa dibatalkan. Masukkan password untuk konfirmasi.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Password</label>
+                        <input type="password" name="password" required placeholder="••••••••"
+                            class="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm focus:outline-none focus:border-red-500 focus:bg-white transition">
+                        @if ($errors->userDeletion->has('password'))
+                            <p class="text-xs text-red-600 mt-1">{{ $errors->userDeletion->first('password') }}</p>
+                        @endif
+                        @if ($errors->userDeletion->has('active_orders'))
+                            <p class="text-xs text-red-600 mt-1">{{ $errors->userDeletion->first('active_orders') }}</p>
+                        @endif
+                    </div>
+
+                    <div class="flex gap-3 justify-end pt-2">
+                        <button type="button" onclick="document.getElementById('modal-delete-account').close()"
+                            class="px-6 py-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-sm rounded-2xl transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-2xl shadow-sm transition">
+                            Ya, Hapus Akun
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+        </div>
+
+        @if ($errors->userDeletion->isNotEmpty())
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.getElementById('modal-delete-account')?.showModal();
+                });
+            </script>
+        @endif
     </div>
+
 @endsection
