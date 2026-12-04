@@ -10,19 +10,9 @@ use Illuminate\Http\Request;
 class BerandaController extends Controller
 {
     private const CATEGORIES = [
-        'Poster',
-        'Logo',
-        'Banner',
-        'Brosur / Leaflet',
-        'Postingan Sosial Media',
-        'Sticker',
-        'Scrapbook',
-        'Presentasi (PowerPoint)',
-        'Twibbon',
-        'Infografis',
-        'UI Design',
-        'Pin Button',
-        'Keychain',
+        'Promosi & Informasi',
+        'Branding & Identitas',
+        'Presentasi & Personal',
     ];
 
     public function index()
@@ -58,18 +48,18 @@ class BerandaController extends Controller
         $categoryGroups = [
             'Promosi & Informasi' => [
                 'slug' => 'promosi',
-                'items' => ['Poster', 'Banner', 'Brosur', 'Postingan', 'Infografis', 'Twibbon'],
+                'items' => ['Banner', 'Brosur', 'Poster', 'Infografis'],
             ],
             'Branding & Identitas' => [
                 'slug' => 'branding',
-                'items' => ['Logo', 'Sticker', 'UI', 'Pin', 'Keychain'],
+                'items' => ['Logo', 'UI', 'Postingan', 'Twibbon'],
             ],
             'Presentasi & Personal' => [
                 'slug' => 'presentasi',
-                'items' => ['Presentasi', 'Scrapbook', 'PowerPoint'],
+                'items' => ['Keychain', 'Pin', 'Sticker', 'Presentasi', 'Scrapbook'],
             ],
         ];
-
+        
         $categoryThumbs = [];
         foreach ($categoryGroups as $label => $group) {
             $thumbs = Product::where('is_active', true)
@@ -97,7 +87,6 @@ class BerandaController extends Controller
             ->map(function ($review) {
                 $customer = $review->customer;
 
-                // Use correct column names: full_name & avatar_url
                 $name = $customer->full_name ?? $customer->username ?? 'Customer';
 
                 return [
@@ -117,7 +106,7 @@ class BerandaController extends Controller
             'heroProducts',
             'categoryGroups',
             'categoryThumbs',
-            'reviews'              // ← tambah
+            'reviews'
         ));
     }
 
@@ -137,7 +126,22 @@ class BerandaController extends Controller
         }
 
         if ($request->filled('category') && $request->category !== 'Semua Kategori') {
-            $query->where('name', 'ilike', "%{$request->category}%");
+            $categoryMap = [
+                'Promosi & Informasi' => ['Banner', 'Brosur', 'Poster', 'Infografis'],
+                'Branding & Identitas' => ['Logo', 'UI', 'Postingan', 'Twibbon'],
+                'Presentasi & Personal' => ['Keychain', 'Pin', 'Sticker', 'Presentasi', 'Scrapbook'],
+            ];
+
+            if (array_key_exists($request->category, $categoryMap)) {
+                $keywords = $categoryMap[$request->category];
+                $query->where(function ($q) use ($keywords) {
+                    foreach ($keywords as $keyword) {
+                        $q->orWhere('name', 'ilike', "%{$keyword}%");
+                    }
+                });
+            } else {
+                $query->where('name', 'ilike', "%{$request->category}%");
+            }
         }
 
         if ($request->filled('categories')) {
@@ -172,7 +176,7 @@ class BerandaController extends Controller
         };
 
         $page = $request->get('page', 1);
-        $perPage = 12;
+        $perPage = 20;
         $products = new \Illuminate\Pagination\LengthAwarePaginator(
             $allProducts->forPage($page, $perPage)->values(),
             $allProducts->count(),

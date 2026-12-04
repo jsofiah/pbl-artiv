@@ -5,7 +5,6 @@
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
 
-    {{-- Header --}}
     <div class="text-center mb-8">
         <h1 class="text-4xl font-extrabold text-slate-900 mb-3">Butuh desain?</h1>
         <p class="text-slate-500 max-w-2xl mx-auto">
@@ -13,7 +12,6 @@
         </p>
     </div>
 
-    {{-- Search Bar --}}
     <form method="GET" action="{{ route('customer.katalog') }}" class="mb-6">
         <div class="bg-white rounded-full shadow-sm border border-slate-100 p-2 flex items-center gap-2 max-w-3xl mx-auto">
             <div class="pl-4 text-slate-400">
@@ -31,14 +29,11 @@
         </div>
     </form>
 
-    {{-- Filter Bar --}}
     <div class="mb-6 flex items-center gap-3">
 
-        {{-- Kategori: scroll horizontal --}}
         <div class="flex-1 min-w-0 overflow-x-auto scrollbar-thin">
             <div class="flex items-center gap-2 w-max">
 
-                {{-- Semua --}}
                 <a href="{{ route('customer.katalog', request()->except('category', 'page')) }}"
                 class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
                         {{ !request('category') || request('category') === 'Semua Kategori'
@@ -47,7 +42,6 @@
                     Semua
                 </a>
 
-                {{-- Kategori dari DB --}}
                 @foreach ($categories as $cat)
                     <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['category' => $cat])) }}"
                     class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
@@ -61,7 +55,6 @@
             </div>
         </div>
 
-        {{-- Sort: tetap di kanan --}}
         <div x-data="{ open: false }" class="relative shrink-0">
             <button type="button" @click="open = !open"
                     class="flex items-center gap-2 w-max bg-white border border-slate-200 rounded-full pl-5 pr-4 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[200px] justify-between">
@@ -101,7 +94,6 @@
 
     </div>
 
-    {{-- Info Hasil Pencarian --}}
     @if (request()->hasAny(['q', 'category']))
         <div class="mb-4 text-sm text-slate-500">
             Menampilkan <strong>{{ $products->total() }}</strong> hasil
@@ -114,7 +106,6 @@
         </div>
     @endif
 
-    {{-- Product Grid --}}
     @if ($products->isEmpty())
         <div class="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-100">
             <div class="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-4">
