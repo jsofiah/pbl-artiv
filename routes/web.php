@@ -184,7 +184,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pekerjaan-saya/{order}/batalkan', [PekerjaanController::class, 'batalkan'])
             ->name('pekerjaan.batalkan');
 
-        Route::get('/notifikasi', fn () => redirect()->route('notifikasi.index'))->name('notifikasi');
+        Route::get('/notifikasi', fn() => redirect()->route('notifikasi.index'))->name('notifikasi');
         Route::get('/riwayat', [RiwayatPekerjaanController::class, 'index'])->name('riwayat');
         Route::get('/riwayat/ekspor-csv', [RiwayatPekerjaanController::class, 'exportCsv'])->name('riwayat.csv');
         Route::get('/riwayat/cetak', [RiwayatPekerjaanController::class, 'cetak'])->name('riwayat.cetak');
@@ -233,6 +233,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/manajemen-file', [ManajemenFileController::class, 'index'])->name('manajemen-file.index');
         Route::get('/manajemen-file/preview/{type}/{id}', [ManajemenFileController::class, 'preview'])->name('manajemen-file.preview');
         Route::get('/manajemen-file/download/{type}/{id}', [ManajemenFileController::class, 'download'])->name('manajemen-file.download');
+        Route::delete('/manajemen-file/attachment/hapus-semua', [ManajemenFileController::class, 'destroyAllAttachments'])->name('manajemen-file.attachment.destroy-all');
         Route::delete('/manajemen-file/{type}/{id}', [ManajemenFileController::class, 'destroy'])->name('manajemen-file.destroy');
 
         // Modul Terpisah
@@ -263,7 +264,6 @@ Route::middleware('auth')->group(function () {
             Route::put('/{user}', [AkunController::class, 'update'])->whereUuid('user')->name('update');
             Route::patch('/{user}/status', [AkunController::class, 'toggleStatus'])->whereUuid('user')->name('status');
             Route::delete('/{user}', [AkunController::class, 'destroy'])->whereUuid('user')->name('destroy');
-
         });
 
         Route::prefix('galeri')->name('galeri.')->group(function () {

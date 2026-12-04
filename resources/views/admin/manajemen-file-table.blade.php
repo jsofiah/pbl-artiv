@@ -2,7 +2,8 @@
 <div class="overflow-x-auto rounded-xl border border-gray-100">
     <table class="w-full text-left border-collapse table-fixed">
         <thead>
-            <tr class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
+            <tr
+                class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
                 <th class="py-3 px-4 w-12 text-center">NO</th>
                 <th class="py-3 px-4 w-40">ORDER ID</th>
                 <th class="py-3 px-4 w-auto">NAMA FILE</th>
@@ -17,24 +18,37 @@
                     if ($tab === 'references') {
                         $order = $item->order;
                         $uploader = $order?->customer?->full_name ?? 'Customer';
+                        $uploaderRole = 'Customer';
+                    } elseif ($tab === 'attachment') {
+                        $order = $item->message?->conversation?->order;
+                        $uploader = $item->message?->sender?->full_name ?? 'User';
+                        $sender = $item->message?->sender;
+                        $uploaderRole = $sender?->isDesigner()
+                            ? 'Designer'
+                            : ($sender?->isCustomer()
+                                ? 'Customer'
+                                : 'User');
                     } else {
                         $order = $item->message?->deliverable?->order ?? $item->message?->conversation?->order;
                         $uploader = $order?->designer?->full_name ?? 'Designer';
+                        $uploaderRole = 'Designer';
                     }
 
                     $fileName = $item->file_name ?? 'File Tanpa Nama';
-                    $fileSize = isset($item->file_size) && $item->file_size > 0 
-                        ? number_format($item->file_size / 1048576, 1) . ' MB' 
-                        : 'N/A';
+                    $fileSize =
+                        isset($item->file_size) && $item->file_size > 0
+                            ? number_format($item->file_size / 1048576, 1) . ' MB'
+                            : 'N/A';
                 @endphp
                 <tr class="hover:bg-gray-50/50 transition">
                     <td class="py-3.5 px-4 font-medium text-gray-400 text-center">
                         {{ $files->firstItem() + $index }}
                     </td>
-                    
+
                     {{-- Order ID --}}
                     <td class="py-3.5 px-4 font-bold text-gray-900 truncate">
-                        <a href="{{ route('admin.monitoring', ['q' => $order?->order_code]) }}" class="hover:text-[#745BB8] hover:underline">
+                        <a href="{{ route('admin.monitoring', ['q' => $order?->order_code]) }}"
+                            class="hover:text-[#745BB8] hover:underline">
                             #{{ $order?->order_code ?? '-' }}
                         </a>
                     </td>
@@ -52,8 +66,11 @@
                     </td>
 
                     {{-- Pengunggah --}}
-                    <td class="py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700 truncate">
-                        {{ $uploader }}
+                    <td class="py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700">
+                        <div class="truncate">{{ $uploader }}</div>
+                        @if ($tab === 'attachment')
+                            <div class="text-[10px] text-gray-400 mt-0.5">{{ $uploaderRole }}</div>
+                        @endif
                     </td>
 
                     {{-- Tanggal Upload --}}
@@ -65,16 +82,16 @@
                     <td class="py-3.5 px-4 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5 justify-center">
                             {{-- Lihat --}}
-                            <button type="button" 
-                                    @click="openPreview('{{ route('admin.manajemen-file.preview', ['type' => $tab, 'id' => $item->id]) }}', '{{ route('admin.manajemen-file.download', ['type' => $tab, 'id' => $item->id]) }}', {{ \Illuminate\Support\Js::from($fileName) }})"
-                                    class="inline-flex items-center justify-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">
+                            <button type="button"
+                                @click="openPreview('{{ route('admin.manajemen-file.preview', ['type' => $tab, 'id' => $item->id]) }}', '{{ route('admin.manajemen-file.download', ['type' => $tab, 'id' => $item->id]) }}', {{ \Illuminate\Support\Js::from($fileName) }})"
+                                class="inline-flex items-center justify-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">
                                 Lihat
                             </button>
 
                             {{-- Hapus --}}
-                            <button type="button" 
-                                    @click="deleteModalOpen = true; deleteUrl = '{{ route('admin.manajemen-file.destroy', ['type' => $tab, 'id' => $item->id]) }}'"
-                                    class="inline-flex items-center justify-center px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-lg transition">
+                            <button type="button"
+                                @click="deleteModalOpen = true; deleteUrl = '{{ route('admin.manajemen-file.destroy', ['type' => $tab, 'id' => $item->id]) }}'"
+                                class="inline-flex items-center justify-center px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-lg transition">
                                 Hapus
                             </button>
                         </div>
@@ -96,7 +113,7 @@
         Menampilkan {{ $files->firstItem() ?? 0 }} - {{ $files->lastItem() ?? 0 }} dari {{ $files->total() }} file
     </p>
 
-    @if($files->hasPages())
+    @if ($files->hasPages())
         <div class="flex items-center gap-2">
             <a href="{{ $files->previousPageUrl() ?? '#' }}" data-ajax-page
                 class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $files->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
