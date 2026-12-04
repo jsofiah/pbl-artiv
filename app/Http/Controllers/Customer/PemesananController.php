@@ -374,4 +374,28 @@ class PemesananController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function previewFile(Request $request)
+        {
+            $path = $request->query('path');
+            
+            if (!$path) {
+                return response()->json(['error' => 'Path kosong'], 400);
+            }
+
+            try {
+                // Cek dulu apakah file benar-benar ada
+                if (!\Storage::disk('r2')->exists($path)) {
+                    \Log::error('File R2 tidak ditemukan: ' . $path);
+                    return response()->json(['error' => 'File tidak ditemukan'], 404);
+                }
+
+                $url = \Storage::disk('r2')->temporaryUrl($path, now()->addMinutes(5));
+                return response()->json(['url' => $url]);
+                
+            } catch (\Exception $e) {
+                \Log::error('Gagal buat temporaryUrl: ' . $e->getMessage());
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        }
 }

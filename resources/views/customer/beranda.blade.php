@@ -21,25 +21,17 @@
               d="M-80 1380 C120 1240 240 1530 420 1390 S650 1240 820 1410 S1070 1510 1280 1350" />
     </svg>
 
-    {{-- ==================== 2. HERO ==================== --}}
     <section class="artiv-bleed relative overflow-hidden flex items-center pt-2 pb-12 lg:pt-4 lg:pb-16">
-
         <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#F3F1FA] via-[#E9E3FB] to-[#F3F1FA]"></div>
-
-        {{-- Blob blur latar --}}
         <div class="absolute -z-10 top-1/4 right-[8%] w-72 h-72 lg:w-[28rem] lg:h-[28rem] rounded-full bg-[#7C3AED]/15 blur-3xl pointer-events-none"></div>
         <div class="absolute -z-10 bottom-[10%] left-[4%] w-56 h-56 rounded-full bg-[#D5FC55]/25 blur-3xl pointer-events-none"></div>
-
-        {{-- Ornamen --}}
         <div class="artiv-ornament absolute top-[18%] left-[6%] text-2xl text-[#6D28D9]/40">✦</div>
         <div class="artiv-ornament absolute top-[14%] right-[10%] text-2xl text-[#a8cc2e]" style="animation-delay: -1s;">✳</div>
         <div class="artiv-ornament absolute bottom-[22%] left-[8%] text-xl text-[#EC4899]" style="animation-delay: -2s;">✦</div>
         <div class="artiv-ornament absolute bottom-[26%] right-[6%] text-2xl text-[#7C3AED]" style="animation-delay: -1.5s;">✳</div>
-
         <div class="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 w-full">
             <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
-                {{-- Teks --}}
                 <div class="text-center lg:text-left">
 
                     <span class="artiv-reveal inline-flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-full bg-white/70 backdrop-blur border border-violet-200/80 text-[#6D28D9] text-xs font-semibold mb-7 shadow-sm shadow-violet-200/60" style="--i:0">
@@ -86,13 +78,10 @@
                     </div>
                 </div>
 
-                {{-- Visual: tablet desain + stylus + kartu melayang --}}
                 <div class="relative h-[360px] sm:h-[440px] lg:h-[540px] w-full" aria-hidden="true">
 
-                    {{-- Glow --}}
                     <div class="absolute inset-[8%] rounded-full bg-[#7C3AED]/20 blur-3xl pointer-events-none"></div>
 
-                    {{-- Bentuk dekoratif --}}
                     <div class="artiv-hero-card absolute left-[1%] top-[26%] w-[13%] aspect-square bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] z-10"
                          style="clip-path:polygon(0 0,100% 38%,34% 100%);--d:.5s"></div>
                     <div class="artiv-hero-card absolute left-[34%] top-[6%] w-[9%] aspect-square bg-gradient-to-br from-[#A78BFA] to-[#7C3AED] z-0"
@@ -100,12 +89,10 @@
                     <div class="artiv-hero-card absolute right-[22%] bottom-[2%] w-[12%] aspect-square bg-gradient-to-br from-[#8B5CF6] to-[#5B21B6] z-10"
                          style="clip-path:polygon(0 0,100% 38%,34% 100%);--d:.7s"></div>
 
-                    {{-- Pesawat kertas outline (lime) --}}
                     <svg class="artiv-hero-card absolute left-[16%] top-[12%] w-[12%] z-20" viewBox="0 0 60 60" fill="none" style="--d:.55s">
                         <path d="M6 30 L54 8 L40 52 L28 36 Z M28 36 L54 8" stroke="#a8cc2e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
 
-                    {{-- Bintang lime --}}
                     <svg class="artiv-hero-card absolute left-[24%] bottom-[2%] w-[9%] z-20" viewBox="0 0 50 50" fill="none" style="--d:.8s">
                         <path d="M25 4 L30 19 L46 20 L33 30 L38 46 L25 37 L12 46 L17 30 L4 20 L20 19 Z" stroke="#a8cc2e" stroke-width="2.5" stroke-linejoin="round"/>
                     </svg>
@@ -122,16 +109,13 @@
 
                     <div class="artiv-hero-card absolute left-[40%] top-0 w-[27%] -rotate-6 hover:rotate-0 hover:scale-105 transition-transform duration-500 z-30" style="--d:.45s">
                         <div class="rounded-2xl bg-white p-1.5 shadow-xl shadow-violet-900/20">
-                            {{-- Ukuran aspect-[4/3] TETAP DIPERTAHANKAN --}}
                             <div class="aspect-[4/3] rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#7C3AED] to-[#D5FC55] flex items-end p-2 relative overflow-hidden">
                                 @if($heroImg1)
                                     <img src="{{ $heroImg1 }}"
                                         alt="{{ $heroProduct1->name }}"
                                         class="absolute inset-0 w-full h-full object-cover">
-                                    {{-- Overlay gradasi gelap dari bawah --}}
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                                 @endif
-                                {{-- Teks nama produk di pojok kiri bawah --}}
                                 <span class="relative z-10 text-[8px] sm:text-[10px] font-black text-white leading-tight">
                                     {{ $heroProduct1 ? \Illuminate\Support\Str::limit($heroProduct1->name, 20) : 'Idea in motion' }}
                                 </span>
@@ -155,12 +139,10 @@
                         </div>
                     </div>
 
-                    {{-- Tablet --}}
                     <div class="artiv-hero-card absolute left-[6%] right-[10%] top-[24%] bottom-[7%] -rotate-3 hover:rotate-0 transition-transform duration-500 z-20" style="--d:.2s">
                         <div class="w-full h-full rounded-[1.4rem] lg:rounded-[1.8rem] bg-[#17122b] p-[2%] shadow-2xl shadow-[#2b1670]/50 ring-1 ring-white/10">
                             <div class="relative w-full h-full rounded-[.9rem] lg:rounded-[1.2rem] overflow-hidden bg-gradient-to-br from-[#4527a0] to-[#2a1b6b]">
 
-                                {{-- Toolbar kiri --}}
                                 <div class="absolute left-0 inset-y-0 w-[8%] bg-black/25 flex flex-col items-center gap-[12%] pt-[8%]">
                                     <span class="w-[45%] aspect-square rounded-md bg-white/70"></span>
                                     <span class="w-[45%] aspect-square rounded-md bg-white/25"></span>
@@ -168,21 +150,18 @@
                                     <span class="w-[45%] aspect-square rounded-md bg-[#D5FC55]"></span>
                                 </div>
 
-                                {{-- Bar atas --}}
                                 <div class="absolute left-[8%] right-0 top-0 h-[9%] bg-black/15 flex items-center gap-1.5 px-[3%]">
                                     <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
                                     <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
                                     <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
                                 </div>
 
-                                {{-- Kanvas + coretan --}}
                                 <svg class="absolute left-[8%] right-0 bottom-0 top-[9%] w-[92%] h-[91%]" viewBox="0 0 300 190" fill="none" preserveAspectRatio="xMidYMid meet">
                                     <path class="artiv-draw" d="M40 130 C55 50 140 40 150 95 C158 140 100 150 112 105 C125 55 215 30 245 68 C268 98 205 128 178 98 C165 84 205 70 232 82"
-                                          stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                        stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                                     <circle cx="232" cy="82" r="4" fill="#D5FC55"/>
                                 </svg>
 
-                                {{-- Panel kanan --}}
                                 <div class="absolute right-[3%] top-[14%] w-[16%] space-y-[8%]">
                                     <div class="h-2 rounded-full bg-white/20"></div>
                                     <div class="h-2 rounded-full bg-white/20 w-3/4"></div>
@@ -192,7 +171,6 @@
                         </div>
                     </div>
 
-                    {{-- Pena: titik awal. Pena dilepas jadi fixed oleh JS lalu mengikuti scroll ke lingkaran Cara Kerja --}}
                     <span id="artiv-pen-slot" class="absolute left-[80%] top-[74%] w-px h-px">
                         <span id="artiv-pen" class="artiv-pen" aria-hidden="true">
                             <span class="artiv-pen-body">
@@ -203,7 +181,6 @@
                         </span>
                     </span>
 
-                    {{-- Gelas pena --}}
                     <div class="artiv-hero-card absolute right-[0%] bottom-[0%] w-[15%] aspect-[3/4] z-40" style="--d:.65s">
                         <span class="absolute left-[22%] bottom-[30%] w-[16%] h-[75%] rounded-full bg-gradient-to-b from-[#D5FC55] to-[#a8cc2e] rotate-[-8deg] origin-bottom"></span>
                         <span class="absolute left-[50%] bottom-[30%] w-[16%] h-[68%] rounded-full bg-gradient-to-b from-[#8B5CF6] to-[#5B21B6] rotate-[10deg] origin-bottom"></span>
@@ -215,7 +192,6 @@
         </div>
     </section>
 
-    {{-- ==================== 3. TICKER KATEGORI ==================== --}}
     <section class="artiv-bleed artiv-bleed--tilt relative bg-[#D5FC55] text-neutral-900 py-4 overflow-hidden -rotate-1 my-6 shadow-md" aria-hidden="true">
         <div class="artiv-marquee flex w-max">
             @for ($loop2 = 0; $loop2 < 2; $loop2++)
@@ -228,24 +204,15 @@
         </div>
     </section>
 
-    {{-- ==================== 4. CARA KERJA ==================== --}}
     <section id="artiv-how-scroll" class="artiv-how-scroll artiv-bleed relative">
 
-        {{-- Stage (di-pin oleh GSAP) --}}
         <div id="artiv-how-stage" class="artiv-how-stage relative h-screen overflow-hidden flex items-center justify-center text-white">
-
-            {{-- Background ungu (fade in) --}}
             <div id="artiv-how-bg" class="absolute inset-0 bg-gradient-to-b from-[#6D28D9] via-[#5B21B6] to-[#4C1D95]"></div>
-
-            {{-- Pola titik halus --}}
             <div class="absolute inset-0 opacity-[.07] pointer-events-none"
-                 style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 28px 28px;"></div>
-
-            {{-- Lingkaran ungu --}}
+                style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 28px 28px;"></div>
             <div class="artiv-scroll-circle absolute top-1/2 left-1/2 rounded-full pointer-events-none z-30"
-                 style="background: radial-gradient(circle, #7C3AED 0%, #6D28D9 100%); width: 50px; height: 50px; will-change: transform;"></div>
+                style="background: radial-gradient(circle, #7C3AED 0%, #6D28D9 100%); width: 50px; height: 50px; will-change: transform;"></div>
 
-            {{-- Intro: judul section --}}
             <div class="artiv-how-intro absolute inset-0 flex items-center justify-center px-6 z-10">
                 <div class="text-center max-w-2xl">
                     <span class="inline-block px-5 py-2 rounded-full bg-[#D5FC55]/15 border border-[#D5FC55]/40 text-[#D5FC55] text-xs font-bold tracking-widest uppercase mb-6">
@@ -266,7 +233,6 @@
                 </div>
             </div>
 
-            {{-- "Lift": daftar langkah yang naik bersama kartunya saat di-scroll --}}
             <div id="artiv-how-track" class="artiv-track">
                 @foreach([
                     [
@@ -287,16 +253,13 @@
                 ] as $i => $step)
                     <div class="artiv-row mx-auto max-w-6xl w-full grid grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-2 gap-4 lg:gap-16 items-center">
 
-                        {{-- Teks --}}
                         <div class="text-center lg:text-left">
                             <div class="text-6xl md:text-8xl font-black text-[#D5FC55] leading-none mb-2 lg:mb-4">{{ $step['n'] }}.</div>
                             <h3 class="text-2xl md:text-4xl lg:text-5xl font-black leading-tight mb-3 lg:mb-5">{{ $step['title'] }}</h3>
                             <p class="text-white/70 max-w-md text-sm md:text-lg mx-auto lg:mx-0">{{ $step['desc'] }}</p>
                         </div>
 
-                        {{-- Kartu --}}
                         <div class="artiv-card relative h-full min-h-0 rounded-3xl overflow-hidden {{ $step['bg'] }} flex items-center justify-center shadow-2xl shadow-black/20">
-
                             <div class="relative w-[84%] h-[76%] bg-white rounded-xl shadow-2xl overflow-hidden">
                                 <div class="h-5 sm:h-6 bg-violet-100 flex items-center gap-1 px-3">
                                     <i class="w-1.5 h-1.5 rounded-full bg-violet-300"></i><i class="w-1.5 h-1.5 rounded-full bg-violet-300"></i><i class="w-1.5 h-1.5 rounded-full bg-violet-300"></i>
@@ -358,7 +321,6 @@
                 @endforeach
             </div>
 
-            {{-- Indikator progres --}}
             <div class="artiv-how-dots absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2" aria-hidden="true">
                 @for ($d = 0; $d < 4; $d++)
                     <span class="artiv-dot"></span>
@@ -368,11 +330,9 @@
         </div>
     </section>
 
-    {{-- ==================== 5. LAYANAN KATEGORI ==================== --}}
 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-    <div class="mb-16 mt-16">
-        <div class="text-center mb-10">
+    <div class="mb-36 mt-16">
+        <div class="text-center mb-20">
             <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">Layanan Kategori Jasa</h2>
             <p class="text-slate-500 max-w-2xl mx-auto">
                 Jelajahi berbagai kategori jasa desain dari desainer pilihan.
@@ -381,19 +341,27 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @foreach($categoryGroups as $label => $group)
-                @php
-                    $categoriesParam = implode(',', $group['items']);
-                @endphp
-                <a href="{{ route('customer.katalog', ['categories' => $categoriesParam]) }}"
-                   aria-label="Lihat kategori {{ $label }}"
-                   class="group block text-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6D28D9]/30">
-                    <div class="transition-transform duration-300 ease-out group-hover:-translate-y-1.5">
+                <a href="{{ route('customer.katalog', ['category' => $label]) }}"
+                aria-label="Lihat kategori {{ $label }}"
+                class="group block text-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6D28D9]/30">
+
+                    {{-- Folder dan teks bergerak bersama --}}
+                    <div class="transition-transform duration-500 ease-out
+                                group-hover:translate-y-16
+                                md:group-hover:translate-y-20">
+
+                        {{-- Folder --}}
                         <x-folder size="xs"
                             imgLeft="{{ $categoryThumbs[$label][0] ?? 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400' }}"
                             imgCenter="{{ $categoryThumbs[$label][1] ?? 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400' }}"
                             imgRight="{{ $categoryThumbs[$label][2] ?? 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400' }}" />
+
+                        {{-- Nama kategori --}}
+                        <p class="font-bold text-slate-900 text-sm mt-8 transition-colors duration-300 group-hover:text-[#6D28D9]">
+                            {{ $label }}
+                        </p>
+
                     </div>
-                    <p class="font-bold text-slate-900 text-sm mt-8 transition-colors group-hover:text-[#6D28D9]">{{ $label }}</p>
                 </a>
             @endforeach
         </div>
@@ -411,13 +379,13 @@
                     $minPrice = $product->tiers->min('price') ?? $product->price ?? 0;
                 @endphp
                 <a href="{{ route('customer.katalog.detail', $product->id) }}"
-                   class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:border-[#6D28D9] hover:shadow-md transition overflow-hidden group">
+                    class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:border-[#6D28D9] hover:shadow-md transition overflow-hidden group">
 
                     <div class="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-violet-100 to-violet-200">
                         @if ($thumbUrl)
                             <img src="{{ $thumbUrl }}" alt="{{ $product->name }}"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="w-full h-full hidden items-center justify-center absolute inset-0">
                                 <span class="text-5xl font-extrabold text-[#6D28D9]/40">
                                     {{ strtoupper(substr($product->name, 0, 1)) }}
@@ -505,15 +473,12 @@
                     </p>
                 </div>
                 <a href="{{ route('customer.katalog') }}"
-                   class="shrink-0 inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
+                    class="shrink-0 inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
                     Jelajahi Katalog Sekarang
                 </a>
             </div>
         </div>
     </div>
-
-    </div>{{-- /max-w-7xl --}}
-
 </div>
 @endsection
 

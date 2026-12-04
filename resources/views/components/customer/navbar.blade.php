@@ -2,10 +2,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
 
-            <div class="flex items-center gap-2">
+            <a href="{{ route('customer.beranda') }}" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
                 <img src="{{ asset('assets/logo-putih.png') }}" alt="Artiv" class="h-8 w-auto">
                 <span class="text-xl font-semibold text-white lowercase">artiv</span>
-            </div>
+            </a>
 
             <div class="hidden lg:flex items-center gap-2 bg-[#FFFFFF]/15 border-2 border-[#FFFFFF]/20 rounded-full px-3 py-1">
                 <a href="{{ route('customer.beranda') }}"

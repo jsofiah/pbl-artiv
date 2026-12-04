@@ -7,9 +7,33 @@
 @endunless
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 py-8">
-
-    {{-- Header --}}
+<div class="max-w-6xl mx-auto px-4 py-8" x-data="{
+    showPreviewModal: false,
+    previewUrl: '',
+    previewType: '',
+    previewName: '',
+    isLoadingPreview: false,
+    openPreview(path, type, name) {
+        this.isLoadingPreview = true;
+        this.showPreviewModal = true;
+        this.previewType = type;
+        this.previewName = name;
+        this.previewUrl = '';
+        
+        // Fetch Signed URL dari controller
+        fetch(`{{ route('customer.pemesanan.preview-file') }}?path=${encodeURIComponent(path)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.url) this.previewUrl = data.url;
+                this.isLoadingPreview = false;
+            })
+            .catch(() => {
+                alert('Gagal memuat file');
+                this.showPreviewModal = false;
+                this.isLoadingPreview = false;
+            });
+    }
+}">
     <div class="mb-8">
         <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-[#6D28D9] text-xs font-bold mb-3">
             TAHAP 2 DARI 3 • KONFIRMASI RINGKASAN
@@ -32,7 +56,7 @@
                         Detail Pesanan
                     </h2>
                     <a href="{{ route('customer.pemesanan.create', $product->id) }}"
-                       class="text-sm font-semibold text-[#6D28D9] hover:underline">
+                        class="text-sm font-semibold text-[#6D28D9] hover:underline">
                         [ Ubah di Form ]
                     </a>
                 </div>
@@ -45,7 +69,7 @@
                     <div class="w-16 h-16 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
                         @if ($thumbUrl)
                             <img src="{{ $thumbUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <span class="hidden w-full h-full items-center justify-center">
                                 {{ strtoupper(substr($product->name, 0, 1)) }}
                             </span>
@@ -118,8 +142,10 @@
                                 $ext = strtoupper(pathinfo($ref['file_name'] ?? '', PATHINFO_EXTENSION));
                             @endphp
 
-                            <a href="{{ \Storage::disk('r2')->temporaryUrl($ref['file_url'], now()->addHour()) }}" target="_blank" rel="noopener"
-                                class="flex items-center gap-3 bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-100 transition cursor-pointer">
+                            <button type="button"
+                                @click="openPreview('{{ $ref['file_url'] }}', '{{ strtolower($ext) === 'pdf' ? 'pdf' : ($isImage ? 'image' : 'document') }}', '{{ $ref['file_name'] }}')"
+                                class="flex items-center gap-3 bg-slate-50 hover:bg-slate-100 rounded-xl p-3 border border-slate-100 transition cursor-pointer text-left w-full">
+                                
                                 <div class="w-10 h-10 rounded-lg {{ $isImage ? 'bg-blue-100' : 'bg-violet-100' }} flex items-center justify-center shrink-0">
                                     @if ($isImage)
                                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -135,16 +161,15 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold text-slate-800 truncate">{{ $ref['file_name'] }}</p>
                                     <p class="text-xs text-slate-400">
-                                        {{ number_format(($ref['file_size'] ?? 0) / 1024 / 1024, 1) }} MB
-                                        • {{ $ext ?: 'FILE' }}
-                                        {{ $isImage ? 'Gambar' : 'Dokumen' }}
+                                        {{ number_format(($ref['file_size'] ?? 0) / 1024 / 1024, 1) }} MB • {{ $ext ?: 'FILE' }}
                                     </p>
                                 </div>
 
-                                <svg class="w-5 h-5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                <svg class="w-5 h-5 text-[#6D28D9] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
-                            </a>
+                            </button>
                         @endforeach
                     </div>
                 @endif
@@ -214,8 +239,11 @@
 
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-slate-600">Jumlah</span>
-                        <span class="font-semibold text-slate-900 whitespace-nowrap">
-                            × {{ $pemesananData['quantity'] }}
+                        <span class="flex items-center gap-1.5 font-semibold text-slate-900 whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            {{ $pemesananData['quantity'] }}
                         </span>
                     </div>
 
@@ -305,6 +333,50 @@
                 </ol>
             </div>
 
+        </div>
+    </div>
+
+    <div x-show="showPreviewModal" x-cloak class="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" @keydown.escape.window="showPreviewModal = false">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden" @click.outside="showPreviewModal = false">
+            
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+                <div class="font-bold text-slate-800 truncate min-w-0 flex-1" x-text="previewName"></div>
+                <button @click="showPreviewModal = false" aria-label="Tutup preview" class="p-2 hover:bg-slate-200 rounded-full transition text-slate-500 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex bg-slate-100/50">
+                <template x-if="isLoadingPreview">
+                    <div class="m-auto py-10 text-slate-500 flex flex-col items-center gap-2">
+                        <svg class="w-8 h-8 animate-spin text-[#6D28D9]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                        <span>Memuat file...</span>
+                    </div>
+                </template>
+
+                <template x-if="!isLoadingPreview && previewUrl">
+                    <div class="m-auto w-full flex justify-center items-center">
+                        <template x-if="previewType === 'image'">
+                            <img :src="previewUrl" class="max-w-full max-h-[calc(90vh-7rem)] w-auto h-auto object-contain rounded-lg shadow-sm" alt="Preview">
+                        </template>
+                        
+                        <template x-if="previewType === 'pdf'">
+                            <div class="w-full flex justify-center items-center">
+                                <iframe :src="previewUrl" class="w-full h-[70vh] max-h-[calc(90vh-7rem)] rounded-lg shadow-sm border border-slate-200 bg-white" title="PDF Preview"></iframe>
+                            </div>
+                        </template>
+
+                        <template x-if="previewType === 'document'">
+                            <div class="flex flex-col items-center justify-center py-10">
+                                <svg class="w-24 h-24 text-slate-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <p class="text-slate-500 font-medium text-center">Pratinjau untuk tipe file ini tidak tersedia.</p>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
         </div>
     </div>
 </div>

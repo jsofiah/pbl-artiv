@@ -5,7 +5,6 @@
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
 
-    {{-- Header --}}
     <div class="text-center mb-8">
         <h1 class="text-4xl font-extrabold text-slate-900 mb-3">Butuh desain?</h1>
         <p class="text-slate-500 max-w-2xl mx-auto">
@@ -13,7 +12,6 @@
         </p>
     </div>
 
-    {{-- Search Bar --}}
     <form method="GET" action="{{ route('customer.katalog') }}" class="mb-6">
         <div class="bg-white rounded-full shadow-sm border border-slate-100 p-2 flex items-center gap-2 max-w-3xl mx-auto">
             <div class="pl-4 text-slate-400">
@@ -31,43 +29,45 @@
         </div>
     </form>
 
-    {{-- Filter Bar --}}
     <div class="mb-6 flex items-center gap-3">
 
-        {{-- Kategori: scroll horizontal --}}
         <div class="flex-1 min-w-0 overflow-x-auto scrollbar-thin">
             <div class="flex items-center gap-2 w-max">
+            @php
+                $activeCategory = trim((string) request('category'));
+                $isAll = $activeCategory === '' || $activeCategory === 'Semua Kategori';
+            @endphp
 
-                {{-- Semua --}}
-                <a href="{{ route('customer.katalog', request()->except('category', 'page')) }}"
+            <a href="{{ route('customer.katalog', request()->except('category', 'categories', 'page')) }}"
+                @if ($isAll) data-active="1" aria-current="true" @endif
                 class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
-                        {{ !request('category') || request('category') === 'Semua Kategori'
+                        {{ $isAll
                                 ? 'bg-[#6D28D9] text-white border-[#6D28D9]'
                                 : 'bg-white text-slate-700 border-slate-200 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                     Semua
                 </a>
 
-                {{-- Kategori dari DB --}}
                 @foreach ($categories as $cat)
-                    <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['category' => $cat])) }}"
+                    @php $isActive = $activeCategory === $cat; @endphp
+                    <a href="{{ route('customer.katalog', array_merge(request()->except('categories', 'page'), ['category' => $cat])) }}"
+                    @if ($isActive) data-active="1" aria-current="true" @endif
                     class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
-                            {{ request('category') === $cat
+                            {{ $isActive
                                     ? 'bg-[#6D28D9] text-white border-[#6D28D9]'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                         {{ $cat }}
                     </a>
                 @endforeach
-
             </div>
         </div>
 
-        {{-- Sort: tetap di kanan --}}
         <div x-data="{ open: false }" class="relative shrink-0">
             <button type="button" @click="open = !open"
                     class="flex items-center gap-2 w-max bg-white border border-slate-200 rounded-full pl-5 pr-4 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[200px] justify-between">
                 <span>
                     @php
                         $sortLabels = [
+                            'popular' => 'Urutkan: Terpopuler',
                             'cheapest' => 'Urutkan: Termurah',
                             'expensive' => 'Urutkan: Termahal',
                         ];
@@ -82,8 +82,9 @@
             <div x-show="open" @click.outside="open = false"
                     class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0"
                     style="display: none;">
-                <a href="{{ route('customer.katalog', request()->except('sort', 'page')) }}"
-                    class="block w-full text-left px-5 py-2 text-sm text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9] transition">
+                <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['sort' => 'popular'])) }}"
+                    class="block w-full text-left px-5 py-2 text-sm transition
+                            {{ request('sort') === 'popular' || !request('sort') ? 'bg-violet-50 text-[#6D28D9] font-semibold' : 'text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]' }}">
                     Terpopuler
                 </a>
                 <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['sort' => 'cheapest'])) }}"
@@ -101,7 +102,6 @@
 
     </div>
 
-    {{-- Info Hasil Pencarian --}}
     @if (request()->hasAny(['q', 'category']))
         <div class="mb-4 text-sm text-slate-500">
             Menampilkan <strong>{{ $products->total() }}</strong> hasil
@@ -114,7 +114,6 @@
         </div>
     @endif
 
-    {{-- Product Grid --}}
     @if ($products->isEmpty())
         <div class="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-100">
             <div class="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-4">
@@ -124,9 +123,12 @@
             </div>
             <p class="text-slate-500 font-semibold">Jasa tidak ditemukan</p>
             <p class="text-sm text-slate-400 mt-1">Coba kata kunci lain atau ubah filter pencarian.</p>
-            <a href="{{ route('customer.katalog') }}"
-                class="inline-block mt-4 text-[#6D28D9] font-semibold hover:underline">
-                ← Lihat semua jasa
+                        <a href="{{ route('customer.katalog') }}"
+                class="inline-flex items-center gap-2 mt-6 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-6 py-2.5 rounded-full transition shadow-sm">
+                Lihat semua jasa
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                </svg>
             </a>
         </div>
     @else
@@ -221,4 +223,12 @@
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const active = document.querySelector('a[data-active="1"]');
+        if (active) {
+            active.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+    });
+</script>
 @endpush
