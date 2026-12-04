@@ -11,4 +11,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('r2:clean-temp-references')->daily();
 Schedule::job(new CalculateDashboardStatsJob)->hourly();
-Schedule::command('orders:cancel-expired')->everyThirtyMinutes();
+Schedule::command('orders:purge-expired')->hourly()->withoutOverlapping()->onOneServer()->runInBackground();
