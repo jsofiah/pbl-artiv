@@ -75,7 +75,7 @@ class DashboardController extends Controller
             })
             ->sum('designer_earning');
 
-        $target = max(5_000_000, round((float) $bulanLalu * 1.1, -5));
+        $target = max(2_000_000, round((float) $bulanLalu * 1.1, -5));
 
         $pendapatan = [
             'bulan_ini'  => (float) $bulanIni,
