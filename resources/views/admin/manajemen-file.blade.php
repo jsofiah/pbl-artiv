@@ -183,23 +183,24 @@
                 x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                 x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+                @keydown.escape.window="previewModalOpen = false"
+                class="fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
                 style="display: none;">
 
                 <div @click.away="previewModalOpen = false"
-                    class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
+                    class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl border border-slate-100 gap-4">
 
                     {{-- Header Modal --}}
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-                        <div class="min-w-0 pr-4">
-                            <h3 class="text-lg font-bold text-slate-900 truncate" x-text="previewName"></h3>
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 truncate" x-text="previewName"></h3>
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
                             {{-- Tombol Unduh --}}
                             <template x-if="downloadUrl">
                                 <a :href="downloadUrl"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-sm rounded-full transition shadow-sm">
+                                    class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs sm:text-sm rounded-full transition shadow-sm">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                     </svg>
@@ -209,6 +210,7 @@
 
                             {{-- Tombol Tutup --}}
                             <button @click="previewModalOpen = false"
+                                aria-label="Tutup preview"
                                 class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -218,7 +220,7 @@
                     </div>
 
                     {{-- Area Pratinjau Konten --}}
-                    <div class="min-h-[280px] max-h-[70vh] flex overflow-auto rounded-2xl bg-slate-50 border border-slate-100 p-3">
+                    <div class="flex-1 min-h-0 flex overflow-auto rounded-2xl bg-slate-50 border border-slate-100 p-3">
                         <template x-if="previewLoading">
                             <div class="m-auto flex flex-col items-center gap-2 text-sm text-slate-400 font-medium py-12">
                                 <svg class="w-6 h-6 animate-spin text-[#6D28D9]" fill="none" viewBox="0 0 24 24">
@@ -230,15 +232,15 @@
                         </template>
 
                         <template x-if="!previewLoading && previewUrl">
-                            <div class="w-full flex m-auto justify-center items-center">
+                            <div class="m-auto w-full flex justify-center items-center">
                                 {{-- Format Gambar --}}
                                 <template x-if="previewName.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)">
-                                    <img :src="previewUrl" :alt="previewName" class="max-h-[62vh] max-w-full w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
+                                    <img :src="previewUrl" :alt="previewName" class="max-w-full max-h-[calc(90vh-10rem)] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
                                 </template>
 
                                 {{-- Format PDF --}}
                                 <template x-if="previewName.match(/\.(pdf)$/i)">
-                                    <iframe :src="previewUrl" class="w-full h-[62vh] rounded-xl border-0 shadow-sm"></iframe>
+                                    <iframe :src="previewUrl" class="w-full h-[62vh] max-h-[calc(90vh-10rem)] rounded-xl border-0 shadow-sm"></iframe>
                                 </template>
 
                                 {{-- Format Lain --}}

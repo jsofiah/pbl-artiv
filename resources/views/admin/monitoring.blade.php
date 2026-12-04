@@ -584,26 +584,27 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+             @keydown.escape.window="openModal = false"
+             class="fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
              style="display: none;">
 
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border border-slate-100" @click.away="openModal = false">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Foto Bukti Transfer</h3>
-                        <p class="text-sm text-slate-500 mt-0.5">Order Code: <span class="font-bold text-[#6D28D9]" x-text="activeOrderCode"></span></p>
+            <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl relative border border-slate-100" @click.away="openModal = false">
+                <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Foto Bukti Transfer</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">Order Code: <span class="font-bold text-[#6D28D9]" x-text="activeOrderCode"></span></p>
                     </div>
-                    <button @click="openModal = false" class="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition">
+                    <button @click="openModal = false" aria-label="Tutup preview" class="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
 
-                <div class="flex bg-slate-50 rounded-2xl p-2 border border-slate-100 max-h-[65vh] overflow-auto">
-                    <img :src="activeImage" alt="Bukti Transfer" class="m-auto max-w-full max-h-[60vh] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
+                <div class="flex-1 min-h-0 flex bg-slate-50 rounded-2xl p-2 sm:p-3 border border-slate-100 overflow-auto my-4">
+                    <img :src="activeImage" alt="Bukti Transfer" class="m-auto max-w-full max-h-[calc(90vh-13.5rem)] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
                 </div>
 
-                <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                    <button @click="openModal = false" type="button" class="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+                <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-4 border-t border-slate-100 shrink-0">
+                    <button @click="openModal = false" type="button" class="px-4 sm:px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition">
                         Tutup
                     </button>
 
@@ -613,7 +614,7 @@
                                         confirmUrl = formRejectUrl; 
                                         confirmAction = 'Tolak'; 
                                         confirmOrderCode = activeOrderCode;"
-                                class="px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-full transition shadow-sm">
+                                class="px-4 sm:px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-full transition shadow-sm">
                             Tolak
                         </button>
                     </template>
@@ -624,7 +625,7 @@
                                         confirmUrl = formApproveUrl; 
                                         confirmAction = 'ACC'; 
                                         confirmOrderCode = activeOrderCode;"
-                                class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition shadow-sm">
+                                class="px-4 sm:px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition shadow-sm">
                             ACC Pembayaran
                         </button>
                     </template>
@@ -869,19 +870,20 @@
     @endif
 @endforeach
 
-<div id="modal-preview-refund" class="hidden fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100">
+<div id="modal-preview-refund" class="hidden fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <p class="font-bold text-slate-900 text-sm">Bukti Transfer Refund</p>
             <button type="button" onclick="document.getElementById('modal-preview-refund').classList.add('hidden')"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">
+                    aria-label="Tutup bukti refund"
+                    class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
         </div>
-        <div class="flex-1 min-h-0 overflow-auto p-4 flex bg-slate-50">
-            <img id="preview-refund-img" src="" alt="Bukti" class="m-auto max-w-full max-h-[70vh] w-auto h-auto object-contain rounded-lg shadow">
+        <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex bg-slate-50">
+            <img id="preview-refund-img" src="" alt="Bukti" class="m-auto max-w-full max-h-[calc(90vh-6rem)] w-auto h-auto object-contain rounded-lg shadow">
         </div>
     </div>
 </div>
@@ -891,5 +893,12 @@ function previewRefundProof(url) {
     document.getElementById('preview-refund-img').src = url;
     document.getElementById('modal-preview-refund').classList.remove('hidden');
 }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('modal-preview-refund');
+        if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
+    }
+});
 </script>
 @endsection

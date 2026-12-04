@@ -178,7 +178,7 @@
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">{{ $tier->name }}</p>
                         <p class="text-3xl font-extrabold text-[#6D28D9] mb-4">
                             Rp {{ number_format($tier->price, 0, ',', '.') }}
-                            <span class="text-sm font-normal text-slate-500">/ paket</span>
+                            <span class="text-sm font-normal text-slate-500">/ desain</span>
                         </p>
 
                         @if ($tier->description)
