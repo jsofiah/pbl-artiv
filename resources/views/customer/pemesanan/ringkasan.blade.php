@@ -336,33 +336,33 @@
         </div>
     </div>
 
-    <div x-show="showPreviewModal" x-cloak class="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" @keydown.escape.window="showPreviewModal = false">
+    <div x-show="showPreviewModal" x-cloak class="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" @keydown.escape.window="showPreviewModal = false">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden" @click.outside="showPreviewModal = false">
             
-            <div class="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50">
-                <div class="font-bold text-slate-800 truncate pr-4" x-text="previewName"></div>
-                <button @click="showPreviewModal = false" class="p-2 hover:bg-slate-200 rounded-full transition text-slate-500">
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+                <div class="font-bold text-slate-800 truncate min-w-0 flex-1" x-text="previewName"></div>
+                <button @click="showPreviewModal = false" aria-label="Tutup preview" class="p-2 hover:bg-slate-200 rounded-full transition text-slate-500 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-100/50 min-h-[300px]">
+            <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex bg-slate-100/50">
                 <template x-if="isLoadingPreview">
-                    <div class="text-slate-500 flex flex-col items-center gap-2">
+                    <div class="m-auto py-10 text-slate-500 flex flex-col items-center gap-2">
                         <svg class="w-8 h-8 animate-spin text-[#6D28D9]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
                         <span>Memuat file...</span>
                     </div>
                 </template>
 
                 <template x-if="!isLoadingPreview && previewUrl">
-                    <div class="w-full h-full flex justify-center">
+                    <div class="m-auto w-full flex justify-center items-center">
                         <template x-if="previewType === 'image'">
-                            <img :src="previewUrl" class="max-w-full max-h-[70vh] object-contain rounded-lg shadow-sm" alt="Preview">
+                            <img :src="previewUrl" class="max-w-full max-h-[calc(90vh-7rem)] w-auto h-auto object-contain rounded-lg shadow-sm" alt="Preview">
                         </template>
                         
                         <template x-if="previewType === 'pdf'">
-                            <div class="w-full h-full flex justify-center items-center">
-                                <iframe :src="previewUrl" class="w-full h-[70vh] rounded-lg shadow-sm border border-slate-200 bg-white" title="PDF Preview"></iframe>
+                            <div class="w-full flex justify-center items-center">
+                                <iframe :src="previewUrl" class="w-full h-[70vh] max-h-[calc(90vh-7rem)] rounded-lg shadow-sm border border-slate-200 bg-white" title="PDF Preview"></iframe>
                             </div>
                         </template>
 
