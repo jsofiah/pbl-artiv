@@ -99,6 +99,7 @@ Route::prefix('customer')->name('customer.')->group(function () {
         Route::get('/pemesanan/{product}/ringkasan', [PemesananController::class, 'showRingkasan'])->name('pemesanan.ringkasan.show');
         Route::post('/pemesanan/{product}/konfirmasi', [PemesananController::class, 'konfirmasi'])->name('pemesanan.konfirmasi');
         Route::post('/pemesanan/{product}/hapus-referensi', [PemesananController::class, 'hapusReferensi'])->name('pemesanan.hapus-referensi');
+        Route::get('/pemesanan/file/preview', [PemesananController::class, 'previewFile'])->name('pemesanan.preview-file');
         Route::get('/pemesanan/{order}/pembayaran', [PembayaranController::class, 'showByOrder'])
             ->middleware(EnsureOrderCanBePaid::class)
             ->name('pemesanan.pembayaran');
