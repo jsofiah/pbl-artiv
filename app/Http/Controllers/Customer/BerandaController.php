@@ -115,13 +115,21 @@ class BerandaController extends Controller
         $query = Product::where('is_active', true)
             ->with(['tiers' => function ($q) {
                 $q->where('is_active', true)->orderBy('price');
-            }]);
+            }])
+            ->withCount([
+                'orders' => function ($query) {
+                    $query->whereNotIn('status', [
+                        \App\Models\Order::STATUS_CANCELLED,
+                        \App\Models\Order::STATUS_REFUNDED,
+                    ]);
+                }
+            ]);
 
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('description', 'ilike', "%{$search}%");
+                    ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
@@ -158,19 +166,17 @@ class BerandaController extends Controller
         $allProducts = $query->get();
 
         match ($request->sort) {
-            'cheapest', 'expensive' => $allProducts = $allProducts->sortBy(function ($product) {
+            'cheapest' => $allProducts = $allProducts->sortBy(function ($product) {
                 $minTier = $product->tiers->min('price');
                 return $minTier !== null ? (float) $minTier : (float) ($product->price ?? PHP_INT_MAX);
-            }, descending: $request->sort === 'expensive')->values(),
-
-            'popular' => $allProducts = $allProducts->sortByDesc(function ($product) {
-                return $product->orders()
-                    ->whereNotIn('status', [
-                        \App\Models\Order::STATUS_CANCELLED,
-                        \App\Models\Order::STATUS_REFUNDED,
-                    ])
-                    ->count();
             })->values(),
+
+            'expensive' => $allProducts = $allProducts->sortByDesc(function ($product) {
+                $minTier = $product->tiers->min('price');
+                return $minTier !== null ? (float) $minTier : (float) ($product->price ?? PHP_INT_MAX);
+            })->values(),
+
+            'popular' => $allProducts = $allProducts->sortByDesc('orders_count')->values(),
 
             default => $allProducts = $allProducts->sortBy('name')->values(),
         };

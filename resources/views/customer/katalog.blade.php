@@ -61,6 +61,7 @@
                 <span>
                     @php
                         $sortLabels = [
+                            'popular' => 'Urutkan: Terpopuler',
                             'cheapest' => 'Urutkan: Termurah',
                             'expensive' => 'Urutkan: Termahal',
                         ];
@@ -75,8 +76,9 @@
             <div x-show="open" @click.outside="open = false"
                     class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0"
                     style="display: none;">
-                <a href="{{ route('customer.katalog', request()->except('sort', 'page')) }}"
-                    class="block w-full text-left px-5 py-2 text-sm text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9] transition">
+                <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['sort' => 'popular'])) }}"
+                    class="block w-full text-left px-5 py-2 text-sm transition
+                            {{ request('sort') === 'popular' || !request('sort') ? 'bg-violet-50 text-[#6D28D9] font-semibold' : 'text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]' }}">
                     Terpopuler
                 </a>
                 <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['sort' => 'cheapest'])) }}"
