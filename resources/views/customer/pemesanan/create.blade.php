@@ -25,7 +25,6 @@
             'briefNote' => old('brief_note', $pemesananData['brief_note'] ?? ''),
         ]))">
 
-    {{-- Header --}}
     <div class="mb-8">
         <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-[#6D28D9] text-xs font-bold mb-3">
             TAHAP 1 DARI 3 • PENGISIAN FORMULIR
@@ -35,7 +34,6 @@
         <p class="text-slate-500 max-w-2xl">Lengkapi detail pesananmu agar desainer dapat memahami kebutuhan</p>
     </div>
 
-    {{-- Info Produk --}}
     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 mb-6">
         <div class="flex items-center gap-4">
             <div class="w-20 h-20 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
@@ -250,9 +248,6 @@
                     <input type="date" name="target_deadline" x-model="targetDeadline"
                             :min="minDate" :max="maxDate"
                             class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
-                    <!-- <p class="text-xs text-slate-400 mt-1">
-                        Minimal <span x-text="2"></span> hari, maksimal <span x-text="maxDuration"></span> hari dari hari ini.
-                    </p> -->
                     <p x-show="durationDays < 2" x-cloak class="text-xs text-red-500 mt-1">
                         Tanggal minimal H+2 dari hari ini.
                     </p>
@@ -314,7 +309,6 @@
                                 <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-2"
                                     id="old-file-{{ $i }}">
                                     
-                                    {{-- Bagian kiri bisa diklik --}}
                                     <a href="{{ \Storage::disk('r2')->temporaryUrl($ref['file_url'], now()->addHour()) }}"
                                     target="_blank" rel="noopener"
                                     class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-80 transition">
@@ -396,7 +390,6 @@
                                     placeholder="https://drive/file/..."
                                     class="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
 
-                                {{-- X dari awal sudah tampil --}}
                                 <button type="button"
                                     onclick="this.parentElement.remove()"
                                     class="shrink-0 w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
@@ -463,14 +456,12 @@
                 @enderror
 
                 <div class="flex justify-between items-start mt-2">
-                    {{-- Pesan Error jika kurang dari 10 karakter --}}
                     <div class="flex flex-col gap-1">
                         <p x-show="briefNote.length > 0 && briefNote.length < 10" x-cloak class="text-xs text-red-500 font-medium">
                             Catatan brief minimal 10 karakter. (Kurang <span x-text="10 - briefNote.length"></span> karakter lagi)
                         </p>
                     </div>
                     
-                    {{-- Counter Karakter --}}
                     <span class="text-xs" :class="briefNote.length > 0 && briefNote.length < 10 ? 'text-red-500' : 'text-slate-400'">
                         <span x-text="briefNote.length"></span> / 1000 Karakter
                     </span>
@@ -480,7 +471,6 @@
 
         <div class="bg-white rounded-2xl px-6 py-4 shadow-sm border border-slate-100">
             <div class="flex items-center justify-between gap-4">
-                {{-- KIRI: Tombol Kembali --}}
                 <a href="{{ route('customer.katalog.detail', $product->id) }}"
                     class="shrink-0 px-5 py-3 rounded-xl border-2 border-[#6D28D9]/30 text-[#6D28D9] font-semibold hover:bg-violet-50 transition inline-flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -490,7 +480,6 @@
                 </a>
 
                 <div class="flex items-center gap-4 ml-auto">
-                    {{-- Total Estimasi --}}
                     <div class="text-right">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
                             Total Estimasi Sementara
