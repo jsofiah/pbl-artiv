@@ -33,25 +33,31 @@
 
         <div class="flex-1 min-w-0 overflow-x-auto scrollbar-thin">
             <div class="flex items-center gap-2 w-max">
+            @php
+                $activeCategory = trim((string) request('category'));
+                $isAll = $activeCategory === '' || $activeCategory === 'Semua Kategori';
+            @endphp
 
-                <a href="{{ route('customer.katalog', request()->except('category', 'page')) }}"
+            <a href="{{ route('customer.katalog', request()->except('category', 'categories', 'page')) }}"
+                @if ($isAll) data-active="1" aria-current="true" @endif
                 class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
-                        {{ !request('category') || request('category') === 'Semua Kategori'
+                        {{ $isAll
                                 ? 'bg-[#6D28D9] text-white border-[#6D28D9]'
                                 : 'bg-white text-slate-700 border-slate-200 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                     Semua
                 </a>
 
                 @foreach ($categories as $cat)
-                    <a href="{{ route('customer.katalog', array_merge(request()->except('page'), ['category' => $cat])) }}"
+                    @php $isActive = $activeCategory === $cat; @endphp
+                    <a href="{{ route('customer.katalog', array_merge(request()->except('categories', 'page'), ['category' => $cat])) }}"
+                    @if ($isActive) data-active="1" aria-current="true" @endif
                     class="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition border
-                            {{ request('category') === $cat
+                            {{ $isActive
                                     ? 'bg-[#6D28D9] text-white border-[#6D28D9]'
                                     : 'bg-white text-slate-700 border-slate-200 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                         {{ $cat }}
                     </a>
                 @endforeach
-
             </div>
         </div>
 
@@ -117,9 +123,12 @@
             </div>
             <p class="text-slate-500 font-semibold">Jasa tidak ditemukan</p>
             <p class="text-sm text-slate-400 mt-1">Coba kata kunci lain atau ubah filter pencarian.</p>
-            <a href="{{ route('customer.katalog') }}"
-                class="inline-block mt-4 text-[#6D28D9] font-semibold hover:underline">
-                ← Lihat semua jasa
+                        <a href="{{ route('customer.katalog') }}"
+                class="inline-flex items-center gap-2 mt-6 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-6 py-2.5 rounded-full transition shadow-sm">
+                Lihat semua jasa
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                </svg>
             </a>
         </div>
     @else
@@ -214,4 +223,12 @@
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const active = document.querySelector('a[data-active="1"]');
+        if (active) {
+            active.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+    });
+</script>
 @endpush

@@ -151,8 +151,8 @@ class BerandaController extends Controller
                 $query->where('name', 'ilike', "%{$request->category}%");
             }
         }
-
-        if ($request->filled('categories')) {
+        
+        elseif ($request->filled('categories')) {
             $categories = array_filter(explode(',', $request->categories));
             if (!empty($categories)) {
                 $query->where(function ($q) use ($categories) {

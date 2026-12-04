@@ -341,10 +341,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @foreach($categoryGroups as $label => $group)
-                @php
-                    $categoriesParam = implode(',', $group['items']);
-                @endphp
-                <a href="{{ route('customer.katalog', ['categories' => $categoriesParam]) }}"
+                <a href="{{ route('customer.katalog', ['category' => $label]) }}"
                 aria-label="Lihat kategori {{ $label }}"
                 class="group block text-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6D28D9]/30">
 
