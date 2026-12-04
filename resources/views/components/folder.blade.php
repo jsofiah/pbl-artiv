@@ -24,6 +24,9 @@
 
 <div
     x-data="{ isOpen: false, isHover: false }"
+    @turbo:before-cache.window="isOpen = false; isHover = false"
+    @turbo:load.window="isOpen = false; isHover = false"
+    @pageshow.window="isOpen = false; isHover = false"
     class="w-full flex items-center justify-center"
 >
     <div
