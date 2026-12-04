@@ -575,10 +575,6 @@ function openRevisionPaymentModal() {
             form.classList.remove('hidden');
 
             document.getElementById('revision-amount-text').textContent = data.amount_text;
-
-            const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' +
-                encodeURIComponent(data.qr_data);
-            document.getElementById('revision-qr-img').src = qrUrl;
         })
         .catch(err => {
             console.error(err);

@@ -206,11 +206,26 @@
 
         <div id="revision-payment-form" class="hidden">
             <div class="bg-slate-50 rounded-2xl p-4 mb-4 flex gap-4 items-center">
-                <div class="w-32 h-32 shrink-0 bg-white rounded-xl p-2 shadow-sm border border-slate-200">
-                    <img id="revision-qr-img"
-                         src=""
-                         alt="QRIS"
-                         class="w-full h-full object-contain">
+                <div class="w-32 h-32 shrink-0 bg-white rounded-xl p-2 shadow-sm border border-slate-200 flex items-center justify-center">
+                    @php
+                        $qrisPath = config('artiv.qris_image');
+                        $qrisAbs  = $qrisPath ? public_path($qrisPath) : null;
+                    @endphp
+
+                    @if ($qrisAbs && file_exists($qrisAbs))
+                        <img id="revision-qr-img"
+                            src="{{ asset($qrisPath) }}?v={{ filemtime($qrisAbs) }}"
+                            alt="QRIS {{ config('artiv.merchant_name') }}"
+                            class="w-full h-full object-contain">
+                    @else
+                        <div class="text-center text-[10px] text-neutral-400 px-1">
+                            <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            QRIS belum tersedia.<br>Hubungi admin.
+                        </div>
+                    @endif
                 </div>
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Bayar</p>
