@@ -452,16 +452,28 @@
             </h3>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
                 <label class="font-semibold text-slate-700 mb-2 block">Deskripsi Kebutuhan Desain</label>
+                
                 <textarea name="brief_note" id="brief_note" rows="6" maxlength="1000"
                     x-model="briefNote"
                     placeholder="Warna, tipografi, nuansa brand, teks yang wajib dicantumkan, target audiens."
-                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30"
-                    oninput="updateCharCount()">{{ old('brief_note', $pemesananData['brief_note'] ?? '') }}</textarea>
-                    @error('brief_note')
-                        <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                    @enderror
-                <div class="flex justify-end mt-2">
-                    <span class="text-xs text-slate-400"><span id="char-count">0</span> / 1000 Karakter</span>
+                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">{{ old('brief_note', $pemesananData['brief_note'] ?? '') }}</textarea>
+
+                @error('brief_note')
+                    <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
+                @enderror
+
+                <div class="flex justify-between items-start mt-2">
+                    {{-- Pesan Error jika kurang dari 10 karakter --}}
+                    <div class="flex flex-col gap-1">
+                        <p x-show="briefNote.length > 0 && briefNote.length < 10" x-cloak class="text-xs text-red-500 font-medium">
+                            Catatan brief minimal 10 karakter. (Kurang <span x-text="10 - briefNote.length"></span> karakter lagi)
+                        </p>
+                    </div>
+                    
+                    {{-- Counter Karakter --}}
+                    <span class="text-xs" :class="briefNote.length > 0 && briefNote.length < 10 ? 'text-red-500' : 'text-slate-400'">
+                        <span x-text="briefNote.length"></span> / 1000 Karakter
+                    </span>
                 </div>
             </div>
         </div>
