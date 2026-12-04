@@ -102,7 +102,7 @@
      class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
      onclick="if(event.target === this) closeImagePreview()">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl flex flex-col overflow-hidden" style="max-height:90vh; max-height:90dvh;">
 
         <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <p id="image-preview-title" class="font-bold text-slate-900 text-sm truncate min-w-0 flex-1">
@@ -121,7 +121,8 @@
             <img id="image-preview-img"
                  src=""
                  alt="Preview"
-                 class="m-auto max-w-full max-h-[calc(90vh-9.5rem)] w-auto h-auto object-contain rounded-lg shadow-lg">
+                 class="m-auto max-w-full w-auto h-auto object-contain rounded-lg shadow-lg"
+                 style="max-height:calc(90vh - 9.5rem); max-height:calc(90dvh - 9.5rem);">
         </div>
 
         <div class="px-4 sm:px-5 py-3 border-t border-slate-100 flex justify-between items-center gap-3 shrink-0">
@@ -143,7 +144,7 @@
 <div id="modal-refund-proof"
      class="hidden fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
      onclick="if(event.target === this) closeRefundProof()">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-3xl w-full flex flex-col overflow-hidden shadow-2xl" style="max-height:90vh; max-height:90dvh;">
         <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <div class="min-w-0 flex-1">
                 <p class="font-bold text-slate-900 text-sm">Bukti Transfer Refund</p>
@@ -162,9 +163,11 @@
         <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex bg-slate-50">
             <div id="refund-proof-loading" class="m-auto text-sm text-slate-400">Memuat...</div>
             <img id="refund-proof-img" src="" alt="Bukti Transfer"
-                 class="hidden m-auto max-w-full max-h-[calc(90vh-6rem)] w-auto h-auto rounded-lg shadow object-contain">
+                 class="hidden m-auto max-w-full w-auto h-auto rounded-lg shadow object-contain"
+                 style="max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);">
             <iframe id="refund-proof-pdf" src=""
-                    class="hidden m-auto w-full h-[70vh] max-h-[calc(90vh-6rem)] rounded-lg"></iframe>
+                    class="hidden m-auto w-full rounded-lg"
+                    style="height:70vh; max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);"></iframe>
         </div>
     </div>
 </div>

@@ -588,7 +588,7 @@
              class="fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
              style="display: none;">
 
-            <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl relative border border-slate-100" @click.away="openModal = false">
+            <div class="bg-white rounded-3xl max-w-lg w-full flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl relative border border-slate-100" style="max-height:90vh; max-height:90dvh;" @click.away="openModal = false">
                 <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100 shrink-0">
                     <div class="min-w-0 flex-1">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900">Foto Bukti Transfer</h3>
@@ -600,7 +600,7 @@
                 </div>
 
                 <div class="flex-1 min-h-0 flex bg-slate-50 rounded-2xl p-2 sm:p-3 border border-slate-100 overflow-auto my-4">
-                    <img :src="activeImage" alt="Bukti Transfer" class="m-auto max-w-full max-h-[calc(90vh-13.5rem)] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
+                    <img :src="activeImage" alt="Bukti Transfer" class="m-auto max-w-full w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200" style="max-height:calc(90vh - 13.5rem); max-height:calc(90dvh - 13.5rem);">
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-4 border-t border-slate-100 shrink-0">
@@ -871,7 +871,7 @@
 @endforeach
 
 <div id="modal-preview-refund" class="hidden fixed inset-0 z-[110] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) this.classList.add('hidden')">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-3xl w-full flex flex-col overflow-hidden shadow-2xl" style="max-height:90vh; max-height:90dvh;">
         <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <p class="font-bold text-slate-900 text-sm">Bukti Transfer Refund</p>
             <button type="button" onclick="document.getElementById('modal-preview-refund').classList.add('hidden')"
@@ -883,7 +883,7 @@
             </button>
         </div>
         <div class="flex-1 min-h-0 overflow-auto p-3 sm:p-4 flex bg-slate-50">
-            <img id="preview-refund-img" src="" alt="Bukti" class="m-auto max-w-full max-h-[calc(90vh-6rem)] w-auto h-auto object-contain rounded-lg shadow">
+            <img id="preview-refund-img" src="" alt="Bukti" class="m-auto max-w-full w-auto h-auto object-contain rounded-lg shadow" style="max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);">
         </div>
     </div>
 </div>

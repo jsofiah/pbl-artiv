@@ -30,10 +30,8 @@ class PembayaranController extends Controller
             abort(403);
         }
 
-        if ($order->created_at->addDay()->isPast()) {
-
-            // $order->update(['status' => 'gagal']); 
-
+        // Batas 24 jam dihitung sejak order dibuat, atau sejak bukti terakhir ditolak admin
+        if ($order->paymentDeadline()->isPast()) {
             return back()->withErrors([
                 'error' => 'Maaf, waktu pembayaran telah kadaluwarsa (lebih dari 1 hari).'
             ]);
@@ -49,13 +47,24 @@ class PembayaranController extends Controller
         $proofPath = null;
         $storage = $this->r2Storage;
 
+        $type = $request->input('type', Payment::TYPE_ORDER);
+
         DB::beginTransaction();
         try {
+            // Kunci baris order supaya dua unggahan bersamaan tidak membuat dua pembayaran pending
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($type === Payment::TYPE_ORDER && $lockedOrder->hasUploadedPayment()) {
+                DB::rollBack();
+
+                return redirect()->route('customer.pemesanan.sukses', $order->id);
+            }
+
             $proofPath = $storage->uploadPrivate($request->file('proof'), 'payment-proofs');
 
             $payment = Payment::create([
                 'order_id'   => $order->id,
-                'type'       => $request->input('type', Payment::TYPE_ORDER),
+                'type'       => $type,
                 'method'     => $request->method,
                 'amount'     => $request->amount,
                 'proof_url'  => $proofPath,

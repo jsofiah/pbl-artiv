@@ -255,14 +255,18 @@
                             Beri Review
                         </a>
                     @elseif ($tab === 'riwayat' && $order->hasReview())
-                        <div class="rounded-full bg-[#D5FC55] bg-opacity-50 border-2 border-[#D5FC55]
-                                    px-4 py-2 text-sm font-semibold text-black-700 
-                                    inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        {{-- Klik untuk melihat ulasan yang sudah diberikan --}}
+                        <a href="{{ route('customer.review.sukses', $order->id) }}"
+                           title="Lihat ulasan yang kamu berikan"
+                           class="rounded-full bg-[#D5FC55] bg-opacity-50 border-2 border-[#D5FC55]
+                                  px-4 py-2 text-sm font-semibold text-neutral-900
+                                  hover:bg-opacity-100 transition
+                                  inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                             </svg>
                             Sudah Direview
-                        </div>
+                        </a>
                     @endif
 
                     <a href="{{ route('customer.pesanan.show', $order->id) }}"

@@ -19,7 +19,7 @@
         @if ($unreadCount > 0)
             <form method="POST" action="{{ route('notifikasi.read-all') }}">
                 @csrf
-                <button type="submit" class="rounded-full border border-[#6D28D9] px-4 py-2 text-sm font-semibold text-[#6D28D9] hover:bg-violet-50">
+                <button type="submit" class="rounded-full bg-[#6D28D9] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5B21B6] focus:outline-none focus:ring-2 focus:ring-[#6D28D9] focus:ring-offset-2">
                     Tandai semua dibaca
                 </button>
             </form>

@@ -2,7 +2,8 @@
      class="hidden fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
      onclick="if(event.target === this) closeImagePreview()">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl flex flex-col overflow-hidden"
+         style="max-height:90vh; max-height:90dvh;">
         <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <p id="image-preview-title" class="font-bold text-slate-900 text-sm truncate min-w-0 flex-1">Preview</p>
             <button type="button" onclick="closeImagePreview()"
@@ -16,7 +17,8 @@
 
         <div class="flex-1 min-h-0 bg-slate-100 flex p-3 sm:p-4 overflow-auto">
             <img id="image-preview-img" src="" alt="Preview"
-                 class="m-auto max-w-full max-h-[calc(90vh-9.5rem)] w-auto h-auto object-contain rounded-lg shadow-lg">
+                 class="m-auto max-w-full w-auto h-auto object-contain rounded-lg shadow-lg"
+                 style="max-height:calc(90vh - 9.5rem); max-height:calc(90dvh - 9.5rem);">
         </div>
 
         <div class="px-4 sm:px-5 py-3 border-t border-slate-100 flex justify-between items-center gap-3 shrink-0">

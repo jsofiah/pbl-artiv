@@ -199,6 +199,68 @@ class NotificationService
 
 
 
+    // ======================= PEMBAYARAN (admin -> customer) =======================
+
+    /** Admin mengonfirmasi pembayaran (order atau biaya revisi) -> customer */
+    public function paymentApproved(Payment $payment): ?Notification
+    {
+        $order = $payment->order;
+
+        if (!$order || !$order->customer_id) {
+            return null;
+        }
+
+        if ($payment->isRevisionFee()) {
+            $title = 'Pembayaran revisi dikonfirmasi';
+            $body  = "Pembayaran revisi untuk pesanan {$order->order_code} dikonfirmasi. Sekarang kamu bisa mengajukan 1x revisi tambahan.";
+        } else {
+            $title = 'Pembayaran dikonfirmasi';
+            $body  = $order->designer_id
+                ? "Pembayaran pesanan {$order->order_code} dikonfirmasi. Pesananmu sedang dikerjakan designer."
+                : "Pembayaran pesanan {$order->order_code} dikonfirmasi. Pesananmu menunggu diambil designer.";
+        }
+
+        return $this->push([
+            'user_id' => $order->customer_id,
+            'type'    => Notification::TYPE_PAYMENT,
+            'title'   => $title,
+            'body'    => $body,
+            'data'    => [
+                'order_id'   => $order->id,
+                'order_code' => $order->order_code,
+                'payment_id' => $payment->id,
+                'result'     => 'approved',
+                'url'        => route('customer.pesanan.show', $order),
+            ],
+        ]);
+    }
+
+    /** Admin menolak pembayaran (order atau biaya revisi) -> customer */
+    public function paymentRejected(Payment $payment): ?Notification
+    {
+        $order = $payment->order;
+
+        if (!$order || !$order->customer_id) {
+            return null;
+        }
+
+        $jenis = $payment->isRevisionFee() ? 'revisi untuk pesanan' : 'pesanan';
+
+        return $this->push([
+            'user_id' => $order->customer_id,
+            'type'    => Notification::TYPE_PAYMENT,
+            'title'   => $payment->isRevisionFee() ? 'Pembayaran revisi ditolak' : 'Pembayaran ditolak',
+            'body'    => "Pembayaran {$jenis} {$order->order_code} ditolak. Periksa detail pesanan atau hubungi admin.",
+            'data'    => [
+                'order_id'   => $order->id,
+                'order_code' => $order->order_code,
+                'payment_id' => $payment->id,
+                'result'     => 'rejected',
+                'url'        => route('customer.pesanan.show', $order),
+            ],
+        ]);
+    }
+
     // ======================= ADMIN =======================
 
     /** Bukti pembayaran masuk -> semua admin */

@@ -208,9 +208,14 @@ class Order extends Model
 
     protected function progress(): Attribute
     {
-        return Attribute::get(
-            fn () => (self::STAGES[$this->status] ?? self::STAGES[self::STATUS_PENDING]) + ['total' => 3]
-        );
+        return Attribute::get(function () {
+            // Bukti bayar ditolak: jangan tampil sebagai "Brief Diterima / Menunggu Konfirmasi"
+            if ($this->hasRejectedPayment()) {
+                return ['step' => 0, 'label' => 'Pembayaran Ditolak', 'percent' => 0, 'total' => 3];
+            }
+
+            return (self::STAGES[$this->status] ?? self::STAGES[self::STATUS_PENDING]) + ['total' => 3];
+        });
     }
 
     public function scopeUrgent($query)
@@ -282,7 +287,13 @@ class Order extends Model
      */
     public function scopeKedaluwarsaPembayaran(Builder $query): Builder
     {
-        return $query->belumDibayar()->where('created_at', '<=', now()->subHours(24));
+        return $query->belumDibayar()
+            ->where('created_at', '<=', now()->subHours(24))
+            // Order yang buktinya baru ditolak masih punya 24 jam baru untuk unggah ulang
+            ->whereDoesntHave('payments', fn ($pq) => $pq
+                ->where('type', Payment::TYPE_ORDER)
+                ->where('status', Payment::STATUS_GAGAL)
+                ->where('updated_at', '>', now()->subHours(24)));
     }
 
     /**
@@ -290,7 +301,13 @@ class Order extends Model
      */
     public function scopeMenungguPembayaran(Builder $query): Builder
     {
-        return $query->belumDibayar()->where('created_at', '>', now()->subHours(24));
+        return $query->belumDibayar()->where(function ($q) {
+            $q->where('created_at', '>', now()->subHours(24))
+              ->orWhereHas('payments', fn ($pq) => $pq
+                  ->where('type', Payment::TYPE_ORDER)
+                  ->where('status', Payment::STATUS_GAGAL)
+                  ->where('updated_at', '>', now()->subHours(24)));
+        });
     }
 
     // ==================== Status Helpers ====================
@@ -390,9 +407,70 @@ class Order extends Model
     }
     
     // ==================== Helper untuk cek order udah ada di payment atau blm ====================
+    /**
+     * Apakah order ini sudah punya pembayaran yang "hidup"
+     * (menunggu verifikasi admin atau sudah berhasil)?
+     *
+     * Pembayaran yang DITOLAK sengaja tidak dihitung, supaya customer
+     * bisa membuka halaman pembayaran lagi dan mengunggah bukti baru.
+     */
     public function hasUploadedPayment(): bool
     {
-        return $this->payments()->where('type', Payment::TYPE_ORDER)->exists();
+        return $this->payments()
+            ->where('type', Payment::TYPE_ORDER)
+            ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_BERHASIL])
+            ->exists();
+    }
+
+    /**
+     * Pembayaran order (bukan biaya revisi) yang paling baru.
+     * Memakai relasi yang sudah di-eager-load kalau ada, supaya tidak N+1 di daftar pesanan.
+     */
+    public function latestOrderPayment(): ?Payment
+    {
+        $payments = $this->relationLoaded('payments')
+            ? $this->payments
+            : $this->payments()->where('type', Payment::TYPE_ORDER)->get();
+
+        return $payments
+            ->where('type', Payment::TYPE_ORDER)
+            ->sortByDesc('created_at')
+            ->first();
+    }
+
+    /**
+     * Order masih 'pending' dan bukti pembayaran terakhirnya ditolak admin.
+     * Status order di database tetap 'pending'; ini hanya penanda untuk tampilan & alur unggah ulang.
+     */
+    public function hasRejectedPayment(): bool
+    {
+        return $this->isPending()
+            && $this->latestOrderPayment()?->status === Payment::STATUS_GAGAL;
+    }
+
+    /**
+     * Batas akhir pembayaran. Normalnya 24 jam sejak order dibuat;
+     * kalau bukti ditolak, customer dapat 24 jam baru sejak waktu penolakan.
+     */
+    public function paymentDeadline(): \Carbon\Carbon
+    {
+        $start = $this->hasRejectedPayment()
+            ? ($this->latestOrderPayment()->updated_at ?? $this->created_at)
+            : $this->created_at;
+
+        return $start->copy()->addDay();
+    }
+
+    /**
+     * Label status untuk ditampilkan ke customer.
+     */
+    public function statusLabel(): string
+    {
+        if ($this->hasRejectedPayment()) {
+            return 'Pembayaran Ditolak';
+        }
+
+        return self::STATUS_LABELS[$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status));
     }
 
     // ==================== Chat ====================
