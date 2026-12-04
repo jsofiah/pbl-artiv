@@ -8,31 +8,15 @@
         <div>
             <h1 class="text-3xl font-extrabold text-slate-900">Pekerjaan Saya</h1>
             <p class="text-slate-500 mt-1.5">
-                Kelola pesanan yang sedang dan sudah kamu kerjakan sebagai designer.
+                Daftar pesanan aktif yang sedang kamu kerjakan dan belum selesai.
             </p>
         </div>
         <span class="px-4 py-2 rounded-full bg-white text-[#6D28D9] text-sm font-semibold shrink-0">
-            Total: {{ $totalSemua }}
+            Aktif: {{ $totalDikerjakan }}
         </span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p class="text-sm text-slate-500">Total Pekerjaan</p>
-            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $totalSemua }}</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p class="text-sm text-slate-500">Dikerjakan</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1">{{ $totalDikerjakan }}</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p class="text-sm text-slate-500">Selesai</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $totalSelesai }}</p>
-        </div>
-    </div>
-
     <form method="GET" action="{{ route('designer.pekerjaan.index') }}" class="mb-6">
-        <input type="hidden" name="status" value="{{ $status }}">
         <div class="flex flex-wrap items-center gap-3">
 
         {{-- Search Bar --}}
@@ -51,38 +35,7 @@
             </button>
         </div>
 
-            <div x-data="{ open: false }" class="relative">
-                <button type="button" @click="open = !open"
-                        class="flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-5 pr-4 py-3.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[200px] justify-between">
-                    <span>
-                        @php
-                            $statusLabels = [
-                                'semua'      => 'Status: Semua',
-                                'dikerjakan' => 'Status: Dikerjakan',
-                                'selesai'    => 'Status: Selesai',
-                            ];
-                        @endphp
-                        {{ $statusLabels[$status] ?? 'Status: Semua' }}
-                    </span>
-                    <svg class="w-4 h-4 text-slate-500 transition" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-
-                <div x-show="open" @click.outside="open = false"
-                    class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 max-h-72 overflow-y-auto"
-                    style="display: none;">
-                    @foreach (['semua' => 'Semua', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai'] as $value => $label)
-                        <a href="{{ route('designer.pekerjaan.index', array_merge(request()->except('status', 'page'), ['status' => $value])) }}"
-                        class="block w-full text-left px-5 py-2 text-sm transition
-                                {{ $status === $value ? 'bg-violet-50 text-[#6D28D9] font-semibold' : 'text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]' }}">
-                            {{ $label }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-
-            @if ($kataKunci !== '' || $status !== 'semua')
+            @if ($kataKunci !== '')
                 <a href="{{ route('designer.pekerjaan.index') }}" title="Reset filter"
                 class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#6D28D9] hover:border-[#6D28D9] transition shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
@@ -94,16 +47,10 @@
         </div>
     </form>
 
-    @if ($kataKunci !== '' || $status !== 'semua')
+    @if ($kataKunci !== '')
         <div class="mb-4 text-sm text-slate-500">
             Menampilkan <strong>{{ $pekerjaan->total() }}</strong> pekerjaan
-            @if ($kataKunci !== '')
-                untuk pencarian "<strong>{{ $kataKunci }}</strong>"
-            @endif
-            @if ($status !== 'semua')
-                dengan status <strong>{{ ucfirst($status) }}</strong>
-            @endif
-            .
+            untuk pencarian "<strong>{{ $kataKunci }}</strong>".
             <a href="{{ route('designer.pekerjaan.index') }}"
                 class="text-[#6D28D9] font-semibold hover:underline ml-2">
                 Reset filter
@@ -120,16 +67,16 @@
                 </svg>
             </div>
             <h3 class="text-lg font-bold text-slate-900">
-                {{ ($kataKunci !== '' || $status !== 'semua') ? 'Tidak Ada Hasil' : 'Belum Ada Pekerjaan' }}
+                {{ $kataKunci !== '' ? 'Tidak Ada Hasil' : 'Belum Ada Pekerjaan Aktif' }}
             </h3>
             <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                @if ($kataKunci !== '' || $status !== 'semua')
+                @if ($kataKunci !== '')
                     Tidak ada pekerjaan yang cocok dengan filter kamu. Coba ubah kata kunci atau reset filter.
                 @else
-                    Pekerjaan yang masuk akan muncul di sini.
+                    Pekerjaan yang belum selesai akan muncul di sini.
                 @endif
             </p>
-            @if ($kataKunci !== '' || $status !== 'semua')
+            @if ($kataKunci !== '')
                 <a href="{{ route('designer.pekerjaan.index') }}"
                     class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#D5FC55] px-5 py-2.5 text-sm font-bold text-neutral-900 hover:bg-[#c5ec45] transition">
                     Reset Filter

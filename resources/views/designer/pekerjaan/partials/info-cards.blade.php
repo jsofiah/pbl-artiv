@@ -62,7 +62,7 @@
                 <x-shared.ui.avatar :user="$customer" size="md" />
                 <div class="min-w-0">
                     <p class="font-semibold text-slate-900 truncate">{{ $customer->full_name }}</p>
-                    <p class="text-xs text-slate-500 truncate">{{ $customer->email }}</p>
+                    <p class="text-xs text-slate-500 truncate">&#64;{{ $customer->username }}</p>
                 </div>
             </div>
         @endif

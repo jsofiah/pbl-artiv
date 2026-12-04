@@ -36,17 +36,11 @@ class PekerjaanController extends Controller
     public function index(Request $request): View
     {
         $kataKunci = trim((string) $request->query('q', ''));
-        $status    = $request->query('status', 'semua');
 
-        $baseQuery = Order::where('designer_id', Auth::id());
+        $baseQuery = Order::where('designer_id', Auth::id())
+            ->whereIn('status', self::STATUS_DIKERJAKAN);
 
         $query = (clone $baseQuery)->with(['product', 'productTier', 'customer']);
-
-        if ($status === 'dikerjakan') {
-            $query->whereIn('status', self::STATUS_DIKERJAKAN);
-        } elseif ($status === 'selesai') {
-            $query->whereIn('status', self::STATUS_SELESAI);
-        }
 
         if ($kataKunci !== '') {
             $query->where(function ($q) use ($kataKunci) {
@@ -60,24 +54,13 @@ class PekerjaanController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $stats = (clone $baseQuery)
-            ->selectRaw('
-                COUNT(*) as total,
-                SUM(CASE WHEN status IN (?, ?, ?, ?, ?) THEN 1 ELSE 0 END) as dikerjakan,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as selesai
-            ', [
-                ...self::STATUS_DIKERJAKAN,
-                ...self::STATUS_SELESAI,
-            ])
-            ->first();
+        $totalDikerjakan = (clone $baseQuery)->count();
 
         return view('designer.pekerjaan.daftar-pekerjaan', [
             'pekerjaan'       => $pekerjaan,
             'kataKunci'       => $kataKunci,
-            'status'          => $status,
-            'totalSemua'      => (int) $stats->total,
-            'totalDikerjakan' => (int) $stats->dikerjakan,
-            'totalSelesai'    => (int) $stats->selesai,
+            'totalSemua'      => $totalDikerjakan,
+            'totalDikerjakan' => $totalDikerjakan,
         ]);
     }
 

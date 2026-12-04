@@ -19,6 +19,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const scrollKey = 'artiv_designer_chat_scroll_{{ $order->id }}';
+    const savedScroll = sessionStorage.getItem(scrollKey);
+    if (savedScroll) {
+        sessionStorage.removeItem(scrollKey);
+        try {
+            const pos = JSON.parse(savedScroll);
+            requestAnimationFrame(() => {
+                if (typeof pos.win === 'number') window.scrollTo({ top: pos.win, behavior: 'instant' });
+                const mainEl = document.querySelector('main');
+                if (mainEl && typeof pos.main === 'number') mainEl.scrollTop = pos.main;
+            });
+        } catch (err) {}
+    }
+
     const container = document.getElementById('chat-container');
     if (container) container.scrollTop = container.scrollHeight;
 
@@ -109,7 +123,9 @@ function showFilePreview(input) {
 }
 
 function clearFileInput() {
-    document.getElementById('attachment-input').value = '';
+    const fileInput = document.getElementById('attachment-input');
+    fileInput.value = '';
+    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('file-preview').classList.add('hidden');
 }
 
@@ -119,6 +135,7 @@ function insertEmoji(emoji) {
     const end = input.selectionEnd;
     input.value = input.value.substring(0, start) + emoji + input.value.substring(end);
     input.selectionStart = input.selectionEnd = start + emoji.length;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     input.focus();
     const picker = document.getElementById('emoji-picker');
     if (picker) picker.classList.add('hidden');
@@ -321,5 +338,18 @@ function updateDeliverablePreview(input) {
         </div>
     `).join('');
 }
+window.closeBriefModal = function () {
+    const el = document.getElementById('brief-modal');
+    if (el) el.style.display = 'none';
+    document.body.style.overflow = '';
+};
+
+window.openBriefModal = function () {
+    const el = document.getElementById('brief-modal');
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+};
 </script>
 @endpush

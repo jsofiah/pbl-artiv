@@ -54,7 +54,6 @@ class GalleryController extends Controller
                     'designer'    => $first->order?->designer?->full_name ?? 'Desainer ARTIV',
                     'tags'        => array_filter([
                         $first->product->name ?? null,
-                        $first->order?->order_code ? 'Order #' . $first->order->order_code : null,
                     ]),
                     'href'        => route('customer.katalog'),
                     'accent'      => self::ACCENTS[$i % count(self::ACCENTS)],

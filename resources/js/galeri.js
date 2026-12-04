@@ -106,6 +106,7 @@ function initFrames() {
             const el = entry.target;
             if (entry.isIntersecting) {
                 inViewport.add(el);
+                el.dataset.revealed = 'true';
                 startSlideshow(el);
             } else {
                 inViewport.delete(el);
