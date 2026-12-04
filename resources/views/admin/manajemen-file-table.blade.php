@@ -7,6 +7,9 @@
                 <th class="py-3 px-4 w-12 text-center">NO</th>
                 <th class="py-3 px-4 w-40">ORDER ID</th>
                 <th class="py-3 px-4 w-auto">NAMA FILE</th>
+                @if ($tab === 'deliverables')
+                    <th class="py-3 px-4 w-36 text-center">STATUS DESAIN</th>
+                @endif
                 <th class="py-3 px-4 w-40">PENGUNGGAH</th>
                 <th class="py-3 px-4 w-36">DIUNGGAH</th>
                 <th class="py-3 px-4 w-36 text-center">AKSI</th>
@@ -53,7 +56,7 @@
                         </a>
                     </td>
 
-                    {{-- Nama File & Subtitle Size --}}
+                    {{-- Nama File & Subtitle Size (HANYA 1 KOLOM) --}}
                     <td class="py-3.5 px-4 min-w-0">
                         <div class="min-w-0 flex-1">
                             <div class="font-semibold text-gray-800 truncate" title="{{ $fileName }}">
@@ -64,6 +67,34 @@
                             </div>
                         </div>
                     </td>
+
+                    {{-- Badge Status Desain --}}
+                    @if ($tab === 'deliverables')
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            @php
+                                $delivStatus = $item->message?->deliverable?->status ?? 'unknown';
+
+                                $statusLabel = match ($delivStatus) {
+                                    'approved' => 'Disetujui',
+                                    'revision', 'revision_needed' => 'Revisi',
+                                    'pending' => 'Menunggu Review',
+                                    'rejected' => 'Ditolak',
+                                    default => ucfirst(str_replace('_', ' ', $delivStatus)),
+                                };
+
+                                $statusClass = match ($delivStatus) {
+                                    'approved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'revision', 'revision_needed' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                    default => 'bg-slate-50 text-slate-700 border-slate-200',
+                                };
+                            @endphp
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $statusClass }}">
+                                {{ $statusLabel }}
+                            </span>
+                        </td>
+                    @endif
 
                     {{-- Pengunggah --}}
                     <td class="py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700">
@@ -99,7 +130,8 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="py-8 text-center text-gray-400">
+                    {{-- Colspan dinamis: 7 untuk deliverables, 6 untuk tab lain --}}
+                    <td colspan="{{ $tab === 'deliverables' ? 7 : 6 }}" class="py-8 text-center text-gray-400">
                         Tidak ada berkas yang ditemukan pada kategori ini.
                     </td>
                 </tr>
