@@ -205,14 +205,96 @@ class MonitoringController extends Controller
     /**
      * Tolak / Reject Pembayaran
      */
+    /**
+     * Tolak / Reject Pembayaran
+     * - type=order       → order dibatalkan (cancelled)
+     * - type=revision_fee → order tetap lanjut, hanya payment yang ditolak
+     */
     public function rejectPayment(Payment $payment)
     {
+        if ($payment->isSuccess()) {
+            return back()->with('error', 'Pembayaran ini sudah terverifikasi, tidak bisa ditolak.');
+        }
+
+        if ($payment->status === Payment::STATUS_GAGAL) {
+            return back()->with('error', 'Pembayaran ini sudah ditolak sebelumnya.');
+        }
+
         DB::beginTransaction();
         try {
             $payment->update([
                 'status'  => Payment::STATUS_GAGAL,
                 'paid_at' => null,
             ]);
+
+            $order     = $payment->order;
+            $cancelled = false;
+
+            // ---------- Pembayaran utama → batalkan order ----------
+            if ($order && $payment->isOrderPayment()) {
+                // Safety: jangan batalkan kalau sudah terminal atau ada payment lain yang sukses
+                $hasOtherSuccess = $order->payments()
+                    ->where('id', '!=', $payment->id)
+                    ->where('type', Payment::TYPE_ORDER)
+                    ->where('status', Payment::STATUS_BERHASIL)
+                    ->exists();
+
+                $cancellable = in_array($order->status, [
+                    Order::STATUS_PENDING,
+                    Order::STATUS_WAITING_DESIGNER,
+                ], true);
+
+                if (! $hasOtherSuccess && $cancellable) {
+                    $order->update([
+                        'status'                 => Order::STATUS_CANCELLED,
+                        'cancelled_at'           => now(),
+                        'cannot_continue_reason' => 'Pembayaran ditolak oleh admin.',
+                        'cannot_continue_at'     => now(),
+                    ]);
+
+                    OrderLog::create([
+                        'order_id' => $order->id,
+                        'actor_id' => Auth::id(),
+                        'action'   => 'payment_rejected',
+                        'status'   => Order::STATUS_CANCELLED,
+                        'note'     => 'Admin menolak pembayaran. Pesanan dibatalkan otomatis.',
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $order->customer_id,
+                        'type'    => Notification::TYPE_PAYMENT,
+                        'title'   => 'Pembayaran Ditolak',
+                        'body'    => "Pembayaran untuk order {$order->order_code} ditolak. Pesanan telah dibatalkan.",
+                        'data'    => ['url' => route('customer.pesanan.show', $order->id)],
+                    ]);
+
+                    $cancelled = true;
+                } else {
+                    Log::warning('Payment ditolak tapi order tidak di-cancel.', [
+                        'order_id'          => $order->id,
+                        'payment_id'        => $payment->id,
+                        'order_status'      => $order->status,
+                        'has_other_success' => $hasOtherSuccess,
+                    ]);
+                }
+            }
+            elseif ($order && $payment->isRevisionFee()) {
+                OrderLog::create([
+                    'order_id' => $order->id,
+                    'actor_id' => Auth::id(),
+                    'action'   => 'revision_payment_rejected',
+                    'status'   => $order->status,
+                    'note'     => 'Admin menolak pembayaran revisi.',
+                ]);
+
+                Notification::create([
+                    'user_id' => $order->customer_id,
+                    'type'    => Notification::TYPE_PAYMENT,
+                    'title'   => 'Pembayaran Revisi Ditolak',
+                    'body'    => "Pembayaran revisi untuk order {$order->order_code} ditolak. Silakan hubungi admin.",
+                    'data'    => ['url' => route('customer.pesanan.show', $order->id)],
+                ]);
+            }
 
             ActivityLog::record(
                 'reject_pembayaran',
@@ -223,7 +305,11 @@ class MonitoringController extends Controller
 
             DB::commit();
 
-            return back()->with('warning', "Pembayaran untuk Order {$payment->order->order_code} telah ditolak.");
+            $message = $cancelled
+                ? "Pembayaran ditolak. Pesanan {$payment->order->order_code} telah dibatalkan."
+                : "Pembayaran untuk Order {$payment->order->order_code} telah ditolak.";
+
+            return back()->with('warning', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Gagal Tolak Pembayaran: ' . $e->getMessage());
