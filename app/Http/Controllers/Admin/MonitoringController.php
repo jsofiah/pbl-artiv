@@ -50,8 +50,11 @@ class MonitoringController extends Controller
             ])->where('deadline', '<', now())->count(),
         ];
 
-        // Query Data Progress Pekerjaan (Server-Side Pagination 10 data per halaman)
-        $query = Order::with(['customer', 'designer', 'product', 'productTier']);
+        // Query Data Progress Pekerjaan
+        $query = Order::with(['customer', 'designer', 'product', 'productTier'])
+            ->withExists(['payments as has_pending_payment' => function ($q) {
+                $q->where('status', Payment::STATUS_PENDING);
+            }]);
 
         // Filter Pencarian
         if ($request->filled('q')) {
@@ -69,8 +72,22 @@ class MonitoringController extends Controller
         }
 
         // Filter Status Order
+        // Filter Status Order
+        // Pengecualian untuk status `pending` yang dipecah 2:
+        //  - pending_unpaid : status pending & BELUM ada payment pending
+        //  - pending_paid   : status pending & SUDAH ada payment pending (menunggu verifikasi admin)
         if ($request->filled('status_order')) {
-            $query->where('status', $request->query('status_order'));
+            $status = $request->query('status_order');
+
+            if ($status === 'pending_unpaid') {
+                $query->where('status', Order::STATUS_PENDING)
+                    ->whereDoesntHave('payments', fn($q) => $q->where('status', Payment::STATUS_PENDING));
+            } elseif ($status === 'pending_paid') {
+                $query->where('status', Order::STATUS_PENDING)
+                    ->whereHas('payments', fn($q) => $q->where('status', Payment::STATUS_PENDING));
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         // Sorting / Urutkan
@@ -142,7 +159,7 @@ class MonitoringController extends Controller
         ]);
     }
 
-       /**
+    /**
      * ACC / Approve Pembayaran
      */
     public function approvePayment(Payment $payment)
@@ -200,10 +217,22 @@ class MonitoringController extends Controller
     /**
      * Tolak / Reject Pembayaran
      */
+    /**
+     * Tolak / Reject Pembayaran
+     * - type=order        → order dibatalkan (cancelled)
+     * - type=revision_fee → order tetap lanjut, hanya payment yang ditolak
+     */
     public function rejectPayment(Payment $payment)
     {
+        if ($payment->isSuccess()) {
+            return back()->with('error', 'Pembayaran ini sudah terverifikasi, tidak bisa ditolak.');
+        }
+
+        if ($payment->status === Payment::STATUS_GAGAL) {
+            return back()->with('error', 'Pembayaran ini sudah ditolak sebelumnya.');
+        }
+
         // Hanya pembayaran yang masih menunggu verifikasi yang bisa ditolak.
-        // Mencegah pembayaran yang sudah di-ACC berubah jadi gagal dan customer menerima notifikasi ganda/keliru.
         if (!$payment->isPending()) {
             return back()->with('error', 'Hanya pembayaran berstatus pending yang bisa ditolak.');
         }
@@ -214,6 +243,75 @@ class MonitoringController extends Controller
                 'status'  => Payment::STATUS_GAGAL,
                 'paid_at' => null,
             ]);
+
+            $order     = $payment->order;
+            $cancelled = false;
+
+            // ---------- Pembayaran utama → batalkan order ----------
+            if ($order && $payment->isOrderPayment()) {
+                // Safety: jangan batalkan kalau sudah terminal atau ada payment lain yang sukses
+                $hasOtherSuccess = $order->payments()
+                    ->where('id', '!=', $payment->id)
+                    ->where('type', Payment::TYPE_ORDER)
+                    ->where('status', Payment::STATUS_BERHASIL)
+                    ->exists();
+
+                $cancellable = in_array($order->status, [
+                    Order::STATUS_PENDING,
+                    Order::STATUS_WAITING_DESIGNER,
+                ], true);
+
+                if (! $hasOtherSuccess && $cancellable) {
+                    $order->update([
+                        'status'                 => Order::STATUS_CANCELLED,
+                        'cancelled_at'           => now(),
+                        'cannot_continue_reason' => 'Pembayaran ditolak oleh admin.',
+                        'cannot_continue_at'     => now(),
+                    ]);
+
+                    OrderLog::create([
+                        'order_id' => $order->id,
+                        'actor_id' => Auth::id(),
+                        'action'   => 'payment_rejected',
+                        'status'   => Order::STATUS_CANCELLED,
+                        'note'     => 'Admin menolak pembayaran. Pesanan dibatalkan otomatis.',
+                    ]);
+
+                    Notification::create([
+                        'user_id' => $order->customer_id,
+                        'type'    => Notification::TYPE_PAYMENT,
+                        'title'   => 'Pembayaran Ditolak',
+                        'body'    => "Pembayaran untuk order {$order->order_code} ditolak. Pesanan telah dibatalkan.",
+                        'data'    => ['url' => route('customer.pesanan.show', $order->id)],
+                    ]);
+
+                    $cancelled = true;
+                } else {
+                    Log::warning('Payment ditolak tapi order tidak di-cancel.', [
+                        'order_id'          => $order->id,
+                        'payment_id'        => $payment->id,
+                        'order_status'      => $order->status,
+                        'has_other_success' => $hasOtherSuccess,
+                    ]);
+                }
+            }
+            elseif ($order && $payment->isRevisionFee()) {
+                OrderLog::create([
+                    'order_id' => $order->id,
+                    'actor_id' => Auth::id(),
+                    'action'   => 'revision_payment_rejected',
+                    'status'   => $order->status,
+                    'note'     => 'Admin menolak pembayaran revisi.',
+                ]);
+
+                Notification::create([
+                    'user_id' => $order->customer_id,
+                    'type'    => Notification::TYPE_PAYMENT,
+                    'title'   => 'Pembayaran Revisi Ditolak',
+                    'body'    => "Pembayaran revisi untuk order {$order->order_code} ditolak. Silakan hubungi admin.",
+                    'data'    => ['url' => route('customer.pesanan.show', $order->id)],
+                ]);
+            }
 
             ActivityLog::record(
                 'reject_pembayaran',
@@ -226,7 +324,11 @@ class MonitoringController extends Controller
 
             $this->notifyCustomer($payment, false);
 
-            return back()->with('warning', "Pembayaran untuk Order {$payment->order->order_code} telah ditolak.");
+            $message = $cancelled
+                ? "Pembayaran ditolak. Pesanan {$payment->order->order_code} telah dibatalkan."
+                : "Pembayaran untuk Order {$payment->order->order_code} telah ditolak.";
+
+            return back()->with('warning', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Gagal Tolak Pembayaran: ' . $e->getMessage());

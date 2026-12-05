@@ -45,7 +45,8 @@
 
         <!-- Form Pembayaran -->
         <form action="{{ route('customer.pemesanan.pembayaran.store', $order->id) }}" method="POST"
-            enctype="multipart/form-data" class="space-y-6" @submit="isSubmitting = true">
+            enctype="multipart/form-data" class="space-y-6"
+            @submit="if (fileError) { $event.preventDefault(); return; } isSubmitting = true;">
             @csrf
 
             <!-- Hidden inputs untuk data pembayaran pendukung -->
@@ -69,8 +70,25 @@
                     <div class="md:col-span-5 flex justify-center">
                         <div
                             class="bg-white p-3 rounded-2xl shadow-sm border border-neutral-200 w-48 h-48 flex items-center justify-center">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=ARTIV-PAYMENT-{{ $order->order_code }}"
-                                alt="QRIS Code" class="w-full h-full object-contain">
+                            @php
+                                $qrisPath = config('artiv.qris_image');
+                                $qrisAbs = $qrisPath ? public_path($qrisPath) : null;
+                            @endphp
+
+                            @if ($qrisAbs && file_exists($qrisAbs))
+                                <img src="{{ asset($qrisPath) }}?v={{ filemtime($qrisAbs) }}"
+                                    alt="QRIS {{ config('artiv.merchant_name') }}"
+                                    class="w-full h-full object-contain">
+                            @else
+                                <div class="text-center text-xs text-neutral-400 px-2">
+                                    <svg class="w-8 h-8 mx-auto mb-1.5" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Gambar QRIS belum tersedia.<br>Hubungi admin.
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -88,7 +106,7 @@
                             <span class="text-xs font-medium text-neutral-500 uppercase tracking-wider">Merchant
                                 Resmi:</span>
                             <div class="text-sm font-semibold text-neutral-900 mt-0.5">
-                                ARTIV Official
+                                {{ config('artiv.merchant_name') }}
                             </div>
                         </div>
 
@@ -114,8 +132,8 @@
                     <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-neutral-600">
                         <li>Pastikan paket, harga, dan total pembayaran sudah sesuai.</li>
                         <li>Pilih menu Scan / Bayar dan arahkan kamera ke kode QR di samping.</li>
-                        <li>Pastikan nama merchant tertera <span class="font-semibold text-neutral-800">ARTIV
-                                Official</span>.</li>
+                        <li>Pastikan nama merchant tertera <span
+                                class="font-semibold text-neutral-800">{{ config('artiv.merchant_name') }}</span>.</li>
                         <li>Ikuti instruksi pembayaran hingga transaksi berhasil diproses.</li>
                         <li>Setelah pembayaran berhasil dikonfirmasi, pesanan akan masuk ke sistem dan tunggu desainer
                             mengambil order.</li>
@@ -123,7 +141,7 @@
                 </div>
             </div>
 
-            <!-- Card 2: Upload Bukti Pembayaran (Format disamakan seperti form pemesanan) -->
+            <!-- Card 2: Upload Bukti Pembayaran -->
             <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
                 <div class="flex items-center gap-3 mb-6">
                     <div
@@ -135,15 +153,20 @@
 
                 <div class="space-y-4">
                     <!-- Dropzone Area -->
-                    <div class="relative border-2 border-dashed rounded-2xl p-6 text-center transition bg-neutral-50/50 hover:bg-neutral-50 group cursor-pointer"
-                        :class="fileName ? 'border-[#745BB8] bg-[#745BB8]/5' : 'border-neutral-300 hover:border-[#745BB8]'">
-                        
+                    <div class="relative border-2 border-dashed rounded-2xl p-6 text-center transition group cursor-pointer"
+                        :class="fileError
+                            ? 'border-red-300 bg-red-50/50'
+                            : (fileName
+                                ? 'border-[#745BB8] bg-[#745BB8]/5'
+                                : 'border-neutral-300 bg-neutral-50/50 hover:bg-neutral-50 hover:border-[#745BB8]')">
+
                         <input type="file" name="proof" id="proof" accept="image/jpeg,image/png,image/jpg"
-                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" @change="handleFileChange"
-                            required>
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            @change="handleFileChange" required>
 
                         <div class="flex flex-col items-center justify-center space-y-2 pointer-events-none">
-                            <div class="w-10 h-10 rounded-full bg-[#745BB8]/10 text-[#745BB8] flex items-center justify-center group-hover:scale-110 transition">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 transition"
+                                :class="fileError ? 'bg-red-100 text-red-500' : 'bg-[#745BB8]/10 text-[#745BB8]'">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
@@ -151,9 +174,11 @@
                             </div>
                             <div>
                                 <p class="text-sm font-semibold text-neutral-800"
-                                    x-text="fileName ? 'File Dipilih: ' + fileName : 'Unggah Struk atau Bukti Transfer'"></p>
+                                    x-text="fileName ? 'File Dipilih: ' + fileName : 'Unggah Struk atau Bukti Transfer'">
+                                </p>
                                 <p class="text-xs text-neutral-500 mt-0.5" x-show="!fileName">
-                                    Seret & letakkan file di sini, atau <span class="text-[#745BB8] font-medium">pilih file</span> (JPG, PNG, Maks. 2MB)
+                                    Seret & letakkan file di sini, atau <span class="text-[#745BB8] font-medium">pilih
+                                        file</span> (JPG, PNG, Maks. 2MB)
                                 </p>
                                 <p class="text-xs text-[#745BB8] font-medium mt-0.5" x-show="fileName">
                                     Klik atau seret file lain untuk mengganti
@@ -162,13 +187,27 @@
                         </div>
                     </div>
 
-                    <!-- File Preview Card (Muncul saat file dipilih) -->
-                    <div class="flex items-center justify-between p-3.5 bg-white border border-neutral-200 rounded-xl shadow-xs" x-show="fileName" style="display: none;">
+                    <!-- Notifikasi File Terlalu Besar -->
+                    <div x-show="fileError" x-transition.opacity.duration.200ms
+                        class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-sm flex items-start gap-2"
+                        style="display: none;">
+                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span x-text="fileError"></span>
+                    </div>
+
+                    <!-- File Preview Card -->
+                    <div class="flex items-center justify-between p-3.5 bg-white border border-neutral-200 rounded-xl shadow-xs"
+                        x-show="fileName" style="display: none;">
                         <div class="flex items-center space-x-3 overflow-hidden">
-                            <div class="w-9 h-9 rounded-lg bg-[#745BB8]/10 text-[#745BB8] flex items-center justify-center shrink-0">
+                            <div
+                                class="w-9 h-9 rounded-lg bg-[#745BB8]/10 text-[#745BB8] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
                                 </svg>
                             </div>
                             <div class="text-xs truncate">
@@ -176,9 +215,11 @@
                                 <p class="text-neutral-500 mt-0.5" x-text="fileSize"></p>
                             </div>
                         </div>
-                        <button type="button" @click="removeFile" class="text-neutral-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
+                        <button type="button" @click="removeFile"
+                            class="text-neutral-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
                         </button>
                     </div>
@@ -200,15 +241,19 @@
                 <h3 class="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-4">Alur Langkah Selanjutnya:</h3>
                 <div class="space-y-3">
                     <div class="flex items-center gap-3 text-sm text-neutral-700">
-                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span
+                            class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
                         <span class="font-medium">Pengisian Formulir</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm text-neutral-700">
-                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span
+                            class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
                         <span class="font-medium">Konfirmasi Ringkasan</span>
                     </div>
-                    <div class="flex items-center gap-3 text-sm font-semibold text-[#745BB8] bg-[#745BB8]/5 p-2.5 rounded-xl border border-[#745BB8]/20">
-                        <span class="w-5 h-5 rounded-full bg-[#745BB8] text-white flex items-center justify-center text-xs font-bold">3</span>
+                    <div
+                        class="flex items-center gap-3 text-sm font-semibold text-[#745BB8] bg-[#745BB8]/5 p-2.5 rounded-xl border border-[#745BB8]/20">
+                        <span
+                            class="w-5 h-5 rounded-full bg-[#745BB8] text-white flex items-center justify-center text-xs font-bold">3</span>
                         <span>Pembayaran Pesanan (Aktif)</span>
                     </div>
                 </div>
@@ -217,8 +262,8 @@
             <!-- Action Button -->
             <div class="flex justify-end pt-2">
                 <button type="submit"
-                    class="px-8 py-3.5 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 disabled:opacity-50"
-                    :disabled="isSubmitting">
+                    class="px-8 py-3.5 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    :disabled="isSubmitting || !!fileError">
                     <span x-show="!isSubmitting">Kirim</span>
                     <span x-show="isSubmitting">Mengirim...</span>
                     <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor"
@@ -261,19 +306,39 @@
                     fileName: '',
                     fileSize: '',
                     isSubmitting: false,
+                    fileError: '',
+                    maxSizeMB: 2,
+
                     handleFileChange(event) {
                         const file = event.target.files[0];
-                        if (file) {
-                            this.fileName = file.name;
-                            this.fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-                        } else {
+                        this.fileError = '';
+
+                        if (!file) {
                             this.fileName = '';
                             this.fileSize = '';
+                            return;
                         }
+
+                        const sizeMB = file.size / (1024 * 1024);
+
+                        // Tolak langsung jika > 2MB, tidak perlu submit dulu
+                        if (sizeMB > this.maxSizeMB) {
+                            this.fileError =
+                                `Ukuran file terlalu besar (${sizeMB.toFixed(2)} MB). Maksimal ${this.maxSizeMB} MB. Silakan pilih file lain.`;
+                            this.fileName = '';
+                            this.fileSize = '';
+                            event.target.value = ''; // reset input agar tidak ikut terkirim
+                            return;
+                        }
+
+                        this.fileName = file.name;
+                        this.fileSize = sizeMB.toFixed(2) + ' MB';
                     },
+
                     removeFile() {
                         this.fileName = '';
                         this.fileSize = '';
+                        this.fileError = '';
                         document.getElementById('proof').value = '';
                     }
                 }

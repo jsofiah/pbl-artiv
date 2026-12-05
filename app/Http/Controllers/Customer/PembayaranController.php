@@ -30,8 +30,33 @@ class PembayaranController extends Controller
             abort(403);
         }
 
+        // Order sudah dibatalkan → tolak
+        if ($order->isCancelled()) {
+            return back()->withErrors([
+                'error' => 'Pesanan ini sudah dibatalkan. Silakan buat pesanan baru.',
+            ]);
+        }
+
         // Batas 24 jam dihitung sejak order dibuat, atau sejak bukti terakhir ditolak admin
         if ($order->paymentDeadline()->isPast()) {
+        // Order sudah dibatalkan → tolak
+        if ($order->isCancelled()) {
+            return back()->withErrors([
+                'error' => 'Pesanan ini sudah dibatalkan. Silakan buat pesanan baru.',
+            ]);
+        }
+
+        // Sudah pernah upload bukti pembayaran utama → tolak
+        if ($order->payments()->where('type', Payment::TYPE_ORDER)->exists()) {
+            return back()->withErrors([
+                'error' => 'Bukti pembayaran untuk pesanan ini sudah pernah diunggah.',
+            ]);
+        }
+
+        if ($order->created_at->addDay()->isPast()) {
+
+            // $order->update(['status' => 'gagal']); 
+
             return back()->withErrors([
                 'error' => 'Maaf, waktu pembayaran telah kadaluwarsa (lebih dari 1 hari).'
             ]);
@@ -92,7 +117,7 @@ class PembayaranController extends Controller
         }
     }
     /**
-     * Admin memverifikasi pembayaran (buat nanti waktu udah ada).
+     * Admin memverifikasi pembayaran.
      */
     // public function updateStatus(Request $request, Payment $payment)
     // {
@@ -103,8 +128,9 @@ class PembayaranController extends Controller
     //     return DB::transaction(function () use ($request, $payment) {
     //         $newStatus = $request->status;
 
+    //         // ---------- Update Payment ----------
     //         if ($newStatus === Payment::STATUS_BERHASIL) {
-    //             $payment->markAsSuccess(); 
+    //             $payment->markAsSuccess();
     //         } else {
     //             $payment->update([
     //                 'status'  => Payment::STATUS_GAGAL,
@@ -112,23 +138,43 @@ class PembayaranController extends Controller
     //             ]);
     //         }
 
-    //         // Jika pembayaran utama order berhasil diverifikasi, ubah status order menjadi 'in_progress'
-    //         if ($payment->isSuccess() && $payment->isOrderPayment()) {
-    //             $order = $payment->order;
-    //             if ($order && $order->isPending()) { 
+    //         $order = $payment->order;
+
+    //         if ($order) {
+    //             // ACC pembayaran utama → order siap cari designer
+    //             if ($payment->isSuccess() && $payment->isOrderPayment() && $order->isPending()) {
     //                 $order->update([
-    //                     'status' => Order::STATUS_IN_PROGRESS,
+    //                     'status'      => Order::STATUS_WAITING_DESIGNER,
     //                     'assigned_at' => $order->assigned_at ?? now(),
+    //                 ]);
+    //             }
+
+    //             // TOLAK pembayaran utama → order langsung cancelled
+    //             if (
+    //                 $newStatus === Payment::STATUS_GAGAL
+    //                 && $payment->isOrderPayment()
+    //                 && ! in_array($order->status, [
+    //                     Order::STATUS_CANCELLED,
+    //                     Order::STATUS_COMPLETED,
+    //                     Order::STATUS_REFUNDED,
+    //                 ], true)
+    //             ) {
+    //                 $order->update([
+    //                     'status'                 => Order::STATUS_CANCELLED,
+    //                     'cancelled_at'           => now(),
+    //                     'cannot_continue_reason' => 'Pembayaran ditolak oleh admin.',
+    //                     'cannot_continue_at'     => now(),
     //                 ]);
     //             }
     //         }
 
     //         return response()->json([
     //             'message' => "Status pembayaran berhasil diperbarui menjadi {$newStatus}.",
-    //             'data'    => $payment
+    //             'data'    => $payment->fresh(),
     //         ]);
     //     });
     // }
+    }
 
     /**
      * Menampilkan riwayat pembayaran berdasarkan order.

@@ -29,18 +29,12 @@ class CalculateDashboardStatsJob implements ShouldQueue
         $unpaidActive  = Order::menungguPembayaran()->count();
 
         // Pemisahan Order Berjalan:
-        // A. Mencari Desainer (Order lunas tapi belum ada desainer)
-        $waitingDesignerOrders = Order::whereIn('status', [
-            Order::STATUS_PENDING,
-            Order::STATUS_WAITING_DESIGNER
-        ])->count();
+        // Pemisahan Order Berjalan:
+        // A. Mencari Desainer (sama dengan filter monitoring: status_order=waiting_designer)
+        $waitingDesignerOrders = Order::where('status', Order::STATUS_WAITING_DESIGNER)->count();
 
-        // B. Sedang Dikerjakan (Desainer sudah ada & dalam proses pengerjaan/revisi/review)
-        $inProgressOrders = Order::whereIn('status', [
-            Order::STATUS_IN_PROGRESS,
-            Order::STATUS_REVISION_NEEDED,
-            Order::STATUS_DELIVERABLE_SENT
-        ])->count();
+        // B. Sedang Dikerjakan (sama dengan filter monitoring: status_order=in_progress)
+        $inProgressOrders = Order::where('status', Order::STATUS_IN_PROGRESS)->count();
 
         // 2. Data Performa KHUSUS BULAN INI
         $completedOrdersMonthly = Order::where('status', Order::STATUS_COMPLETED)

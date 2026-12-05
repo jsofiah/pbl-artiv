@@ -218,6 +218,21 @@ class Order extends Model
         });
     }
 
+    protected function displayStatusLabel(): Attribute
+{
+    return Attribute::get(function () {
+        if ($this->status === self::STATUS_PENDING) {
+            $hasPending = array_key_exists('has_pending_payment', $this->attributes)
+                ? (bool) $this->attributes['has_pending_payment']
+                : $this->payments()->where('status', Payment::STATUS_PENDING)->exists();
+
+            return $hasPending ? 'Menunggu Konfirmasi' : 'Menunggu Pembayaran';
+        }
+
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
+    });
+}
+
     public function scopeUrgent($query)
     {
         return $query->where('is_urgent', true);
