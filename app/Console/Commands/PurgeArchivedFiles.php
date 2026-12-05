@@ -8,7 +8,6 @@ use App\Models\Order;
 use App\Models\OrderReference;
 use App\Services\R2StorageService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class PurgeArchivedFiles extends Command
@@ -17,7 +16,7 @@ class PurgeArchivedFiles extends Command
                             {--months=3 : Umur file (dalam bulan) sebelum dihapus}
                             {--dry-run : Tampilkan saja tanpa eksekusi}';
 
-    protected $description = 'Hapus file fisik (R2 & DB) dari order yang sudah selesai > X bulan. Order tetap utuh.';
+    protected $description = 'Hapus file fisik (R2 & DB) dari order yang sudah selesai > X bulan. Order & hasil desain approved tetap utuh.';
 
     public function __construct(protected R2StorageService $r2Service)
     {
@@ -37,7 +36,6 @@ class PurgeArchivedFiles extends Command
                 Order::STATUS_REFUNDED,
             ])
             ->where(function ($q) use ($cutoff) {
-                // Pakai completed_at kalau ada, kalau tidak pakai updated_at/cancelled_at
                 $q->where('completed_at', '<=', $cutoff)
                   ->orWhere(function ($q2) use ($cutoff) {
                       $q2->whereNull('completed_at')->where('updated_at', '<=', $cutoff);
@@ -45,13 +43,15 @@ class PurgeArchivedFiles extends Command
             })
             ->pluck('id');
 
-        // 2. Query Referensi & Attachment dari order tersebut
+        // 2. Query Referensi (tetap dihapus semua)
         $refQuery = OrderReference::whereIn('order_id', $finishedOrderIds)
             ->where('type', OrderReference::TYPE_FILE);
-        
+
+        // 3. Query Attachment: tetap hapus file chat & deliverable non-approved, kecualikan deliverable dengan status 'approved'
         $attQuery = MessageAttachment::whereHas('message', function ($m) use ($finishedOrderIds) {
             $m->whereIn('type', [Message::TYPE_FILE, Message::TYPE_DELIVERABLE])
-              ->whereHas('conversation', fn($c) => $c->whereIn('order_id', $finishedOrderIds));
+              ->whereHas('conversation', fn ($c) => $c->whereIn('order_id', $finishedOrderIds))
+              ->whereDoesntHave('deliverable', fn ($d) => $d->where('status', 'approved'));
         });
 
         $countRef = $refQuery->count();
@@ -73,7 +73,7 @@ class PurgeArchivedFiles extends Command
         $deleted = 0;
         $failed = 0;
 
-        // 3. Proses Hapus Referensi
+        // 4. Proses Hapus Referensi
         foreach ($refQuery->cursor() as $ref) {
             try {
                 $this->deleteFileAndRecord($ref, R2StorageService::DISK_PRIVATE);
@@ -84,7 +84,7 @@ class PurgeArchivedFiles extends Command
             }
         }
 
-        // 4. Proses Hapus Attachment
+        // 5. Proses Hapus Attachment
         foreach ($attQuery->cursor() as $att) {
             try {
                 $this->deleteFileAndRecord($att, R2StorageService::DISK_PRIVATE);
@@ -99,7 +99,7 @@ class PurgeArchivedFiles extends Command
         if ($failed > 0) {
             $this->warn("⚠️ {$failed} file gagal dihapus. Cek log.");
         }
-        
+
         Log::info("Purge archived files: {$deleted} dihapus, {$failed} gagal.");
         return Command::SUCCESS;
     }
@@ -112,13 +112,11 @@ class PurgeArchivedFiles extends Command
         }
 
         if ($cleanPath) {
-            // Hapus dari R2
             if ($this->r2Service->existsPrivate($cleanPath)) {
                 $this->r2Service->deletePrivate($cleanPath);
             }
         }
 
-        // Hapus record dari DB
         $model->delete();
     }
 }
