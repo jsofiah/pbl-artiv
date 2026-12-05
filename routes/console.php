@@ -12,3 +12,4 @@ Artisan::command('inspire', function () {
 Schedule::command('r2:clean-temp-references')->daily();
 Schedule::job(new CalculateDashboardStatsJob)->hourly();
 Schedule::command('orders:cancel-expired')->everyThirtyMinutes();
+Schedule::command('files:purge-archived --months=3')->dailyAt('02:00')->withoutOverlapping()->onOneServer()->runInBackground();
