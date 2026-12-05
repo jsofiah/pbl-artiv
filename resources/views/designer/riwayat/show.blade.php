@@ -71,12 +71,12 @@
 @endphp
 
 @section('content')
-<div class="space-y-5">
+<div class="space-y-5 ">
 
     {{-- Kembali + judul halaman --}}
     <div>
         <a href="{{ route('designer.riwayat') }}"
-           class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:border-lime hover:bg-lime">
+           class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm text-ink transition hover:border-lime hover:bg-lime">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
             </svg>
@@ -145,7 +145,7 @@
     <div class="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
 
         {{-- ================= Kolom kiri ================= --}}
-        <div class="space-y-5">
+        <div class="space-y-5 min-w-0">
 
             {{-- Ulasan customer --}}
             <section class="rounded-3xl border border-line bg-white p-6">
@@ -228,7 +228,7 @@
                             </span>
 
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-semibold text-ink">
+                                <p class="break-all text-sm font-semibold text-ink">
                                     {{ $ref->isLink() ? $ref->external_url : ($ref->file_name ?: 'Referensi ' . $loop->iteration) }}
                                 </p>
                                 @if ($ref->note)
@@ -260,7 +260,7 @@
         </div>
 
         {{-- ================= Kolom kanan ================= --}}
-        <div class="space-y-5">
+        <div class="space-y-5 ">
 
             {{-- Riwayat status pesanan --}}
             <section class="rounded-3xl border border-line bg-white p-6">
@@ -282,7 +282,7 @@
                                 </span>
                             </div>
                             @if (!empty($t['catatan']))
-                                <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ $t['catatan'] }}</p>
+                                <p class="mt-1.5 text-sm leading-relaxed text-muted break-words">{{ $t['catatan'] }}</p>
                             @endif
                         </li>
                     @endforeach
@@ -298,7 +298,7 @@
                         </span>
                         <h2 class="text-lg font-bold text-ink">Hasil Akhir Pekerjaan</h2>
                     </div>
-                    <span class="rounded-full bg-lime px-3 py-1 text-[11px] font-bold text-ink">Final Approved</span>
+                    <span class="shrink-0 whitespace-nowrap rounded-full bg-lime px-3 py-1 text-[11px] font-bold text-ink">Final Approved</span>
                 </div>
 
                 <div class="mt-4 space-y-3">
@@ -308,7 +308,9 @@
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-semibold text-ink">{{ $file->file_name }}</p>
+                                <p class="break-all line-clamp-2 text-sm font-semibold text-ink" title="{{ $file->file_name }}">
+                                    {{ $file->file_name }}
+                                </p>
                                 <p class="text-[11px] text-muted">
                                     {{ $file->humanSize() }}
                                     @if ($hasil?->approved_at) · disetujui {{ $hasil->approved_at->translatedFormat('d M Y, H:i') }} @endif
