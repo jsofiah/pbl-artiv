@@ -56,7 +56,11 @@ class ReviewController extends Controller
             'is_public'   => $request->boolean('is_public'),
         ]);
 
-        return redirect()->route('customer.review.sukses', $order);
+        // Penanda: halaman berikutnya dibuka tepat setelah mengirim review
+        // (ucapan terima kasih). Tanpa penanda = dibuka belakangan dari riwayat.
+        return redirect()
+            ->route('customer.review.sukses', $order)
+            ->with('review_submitted', true);
     }
 
     public function sukses(Order $order)
@@ -68,7 +72,11 @@ class ReviewController extends Controller
 
         $order->loadMissing(['product', 'designer']);
 
-        return view('customer.review.sukses', compact('order', 'review'));
+        return view('customer.review.sukses', [
+            'order'         => $order,
+            'review'        => $review,
+            'justSubmitted' => (bool) session('review_submitted', false),
+        ]);
     }
 
     private function authorizeOrder(Order $order): void

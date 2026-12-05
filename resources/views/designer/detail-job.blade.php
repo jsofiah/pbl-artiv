@@ -93,7 +93,7 @@
 
                             <template x-if="!loading && imgUrl">
                                 <img :src="imgUrl" alt="{{ $imageRef->file_name }}"
-                                     class="w-full h-full object-cover">
+                                     class="w-full h-full object-contain">
                             </template>
 
                             <template x-if="!loading && !imgUrl">

@@ -85,6 +85,19 @@ class Notification extends Model
         $warning = 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z';
         $bell    = 'M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0';
 
+        // Notifikasi hasil verifikasi pembayaran (untuk customer): hijau = dikonfirmasi, merah = ditolak.
+        // Tanpa 'result' (mis. "Pembayaran baru" untuk admin) tetap memakai ikon koin di bawah.
+        if ($this->type === self::TYPE_PAYMENT) {
+            $result = $this->data['result'] ?? null;
+
+            if ($result === 'approved') {
+                return ['bg-[#D5FC55]/60 text-slate-900', $check];
+            }
+            if ($result === 'rejected') {
+                return ['bg-red-100 text-red-600', $warning];
+            }
+        }
+
         return match ($this->type) {
             self::TYPE_ORDER_COMPLETED, self::TYPE_REFUND_COMPLETED => ['bg-[#D5FC55]/60 text-slate-900', $check],
             self::TYPE_NEW_ORDER                                    => ['bg-violet-100 text-[#5B21B6]', $plus],

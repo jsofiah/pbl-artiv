@@ -37,6 +37,15 @@ class PembayaranController extends Controller
             ]);
         }
 
+        // Batas 24 jam dihitung sejak order dibuat, atau sejak bukti terakhir ditolak admin
+        if ($order->paymentDeadline()->isPast()) {
+        // Order sudah dibatalkan → tolak
+        if ($order->isCancelled()) {
+            return back()->withErrors([
+                'error' => 'Pesanan ini sudah dibatalkan. Silakan buat pesanan baru.',
+            ]);
+        }
+
         // Sudah pernah upload bukti pembayaran utama → tolak
         if ($order->payments()->where('type', Payment::TYPE_ORDER)->exists()) {
             return back()->withErrors([
@@ -63,13 +72,24 @@ class PembayaranController extends Controller
         $proofPath = null;
         $storage = $this->r2Storage;
 
+        $type = $request->input('type', Payment::TYPE_ORDER);
+
         DB::beginTransaction();
         try {
+            // Kunci baris order supaya dua unggahan bersamaan tidak membuat dua pembayaran pending
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($type === Payment::TYPE_ORDER && $lockedOrder->hasUploadedPayment()) {
+                DB::rollBack();
+
+                return redirect()->route('customer.pemesanan.sukses', $order->id);
+            }
+
             $proofPath = $storage->uploadPrivate($request->file('proof'), 'payment-proofs');
 
             $payment = Payment::create([
                 'order_id'   => $order->id,
-                'type'       => $request->input('type', Payment::TYPE_ORDER),
+                'type'       => $type,
                 'method'     => $request->method,
                 'amount'     => $request->amount,
                 'proof_url'  => $proofPath,
@@ -154,6 +174,7 @@ class PembayaranController extends Controller
     //         ]);
     //     });
     // }
+    }
 
     /**
      * Menampilkan riwayat pembayaran berdasarkan order.

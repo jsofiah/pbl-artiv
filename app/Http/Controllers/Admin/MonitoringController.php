@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\OrderRefund;
 use App\Models\OrderLog;
-use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ActivityLog;
 
@@ -192,14 +192,6 @@ class MonitoringController extends Controller
                     'status'   => $order->status,
                     'note'     => 'Admin menyetujui pembayaran revisi. Customer kini punya 1 kuota revisi tambahan.',
                 ]);
-
-                Notification::create([
-                    'user_id' => $order->customer_id,
-                    'type'    => Notification::TYPE_PAYMENT,
-                    'title'   => 'Pembayaran Revisi Disetujui',
-                    'body'    => "Pembayaran revisi untuk order {$order->order_code} disetujui. Sekarang Anda bisa mengajukan 1x revisi tambahan.",
-                    'data'    => ['url' => route('customer.pesanan.show', $order->id)],
-                ]);
             }
 
             ActivityLog::record(
@@ -210,6 +202,9 @@ class MonitoringController extends Controller
             );
 
             DB::commit();
+
+            // Setelah commit, supaya queue worker (web push) tidak membaca data yang belum tersimpan
+            $this->notifyCustomer($payment, true);
 
             return back()->with('success', "Pembayaran untuk Order {$payment->order->order_code} berhasil di-ACC!");
         } catch (\Exception $e) {
@@ -224,7 +219,7 @@ class MonitoringController extends Controller
      */
     /**
      * Tolak / Reject Pembayaran
-     * - type=order       → order dibatalkan (cancelled)
+     * - type=order        → order dibatalkan (cancelled)
      * - type=revision_fee → order tetap lanjut, hanya payment yang ditolak
      */
     public function rejectPayment(Payment $payment)
@@ -235,6 +230,11 @@ class MonitoringController extends Controller
 
         if ($payment->status === Payment::STATUS_GAGAL) {
             return back()->with('error', 'Pembayaran ini sudah ditolak sebelumnya.');
+        }
+
+        // Hanya pembayaran yang masih menunggu verifikasi yang bisa ditolak.
+        if (!$payment->isPending()) {
+            return back()->with('error', 'Hanya pembayaran berstatus pending yang bisa ditolak.');
         }
 
         DB::beginTransaction();
@@ -322,6 +322,8 @@ class MonitoringController extends Controller
 
             DB::commit();
 
+            $this->notifyCustomer($payment, false);
+
             $message = $cancelled
                 ? "Pembayaran ditolak. Pesanan {$payment->order->order_code} telah dibatalkan."
                 : "Pembayaran untuk Order {$payment->order->order_code} telah ditolak.";
@@ -331,6 +333,23 @@ class MonitoringController extends Controller
             DB::rollBack();
             Log::error('Gagal Tolak Pembayaran: ' . $e->getMessage());
             return back()->with('error', 'Gagal menolak pembayaran.');
+        }
+    }
+
+    /**
+     * Beri tahu customer hasil verifikasi pembayaran (notifikasi + email + web push).
+     * Kegagalan di sini tidak boleh membatalkan hasil verifikasi yang sudah tersimpan.
+     */
+    private function notifyCustomer(Payment $payment, bool $approved): void
+    {
+        try {
+            $service = app(NotificationService::class);
+
+            $approved
+                ? $service->paymentApproved($payment)
+                : $service->paymentRejected($payment);
+        } catch (\Throwable $e) {
+            Log::error('Gagal kirim notifikasi pembayaran ke customer: ' . $e->getMessage());
         }
     }
 }

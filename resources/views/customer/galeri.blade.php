@@ -166,7 +166,7 @@
         <div id="gt-lightbox" class="fixed inset-0 z-[900] hidden justify-center overflow-y-auto bg-[#17122B]/90 backdrop-blur-sm p-4 sm:p-6" role="dialog" aria-modal="true">
             <button type="button" id="gt-lb-close" class="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl flex items-center justify-center backdrop-blur-sm transition" aria-label="Tutup">✕</button>
             <figure class="m-auto max-w-4xl w-full flex flex-col items-center pt-10 sm:pt-0">
-                <img id="gt-lb-img" src="" alt="" class="max-w-full max-h-[70vh] sm:max-h-[75vh] w-auto h-auto object-contain rounded-2xl shadow-2xl">
+                <img id="gt-lb-img" src="" alt="" class="max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl" style="max-height:calc(100vh - 10rem); max-height:calc(100dvh - 10rem);">
                 <figcaption class="mt-4 text-center text-white px-2">
                     <p id="gt-lb-title" class="font-bold text-lg"></p>
                     <p id="gt-lb-meta" class="text-white/60 text-sm"></p>

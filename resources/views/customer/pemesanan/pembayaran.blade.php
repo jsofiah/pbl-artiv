@@ -18,6 +18,31 @@
             </p>
         </div>
 
+        {{-- Bukti pembayaran sebelumnya ditolak admin --}}
+        @if ($order->hasRejectedPayment())
+            <div class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                </svg>
+                <div>
+                    <p class="font-bold">Pembayaran sebelumnya ditolak</p>
+                    <p class="mt-0.5">Bukti pembayaran yang kamu kirim belum bisa diverifikasi admin. Pastikan nominal dan bukti transfer jelas, lalu unggah ulang bukti pembayaran di bawah.</p>
+                </div>
+            </div>
+        @endif
+
+        {{-- <!-- Error / Success Alert -->
+        @if ($errors->any())
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-sm">
+                <ul class="list-disc list-inside">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif --}}
+
         <!-- Form Pembayaran -->
         <form action="{{ route('customer.pemesanan.pembayaran.store', $order->id) }}" method="POST"
             enctype="multipart/form-data" class="space-y-6"
@@ -87,7 +112,7 @@
 
                         <!-- Batas Waktu Bayar -->
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center justify-between"
-                            x-data="paymentCountdown('{{ $order->created_at->addDay()->toIso8601String() }}')" x-init="init()">
+                            x-data="paymentCountdown('{{ $order->paymentDeadline()->toIso8601String() }}')" x-init="init()">
                             <div>
                                 <p class="text-xs font-bold text-amber-800 uppercase tracking-wide">Batas Waktu Pembayaran
                                 </p>

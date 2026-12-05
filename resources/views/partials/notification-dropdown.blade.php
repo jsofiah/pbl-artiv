@@ -26,11 +26,11 @@
 
     {{-- Panel popup --}}
     <div id="notif-panel"
-         style="width:400px; max-width:92vw;"
-         class="absolute right-0 top-full z-50 mt-3 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
+         style="width:min(400px, calc(100vw - 1.5rem)); max-height:calc(100vh - 6rem); max-height:calc(100dvh - 6rem);"
+         class="absolute right-0 top-full z-50 mt-3 hidden flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
 
         {{-- Header --}}
-        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <div class="flex items-center gap-2 whitespace-nowrap">
                 <h3 class="text-lg font-bold text-slate-900">Notifikasi</h3>
                 @if ($notifUnread > 0)
@@ -56,7 +56,7 @@
         </div>
 
         {{-- Daftar --}}
-        <div class="max-h-[420px] overflow-y-auto">
+        <div class="min-h-0 max-h-[420px] flex-1 overflow-y-auto overscroll-contain">
             @foreach ($sections as $key => $label)
                 @if (isset($notifItems[$key]))
                     <p class="border-b border-slate-200 bg-slate-50 px-5 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
@@ -109,7 +109,7 @@
         </div>
 
         {{-- ===== WEB PUSH: ajakan aktifkan notifikasi browser ===== --}}
-        <div id="push-prompt" class="hidden border-t border-slate-200 bg-violet-50/60 px-5 py-3">
+        <div id="push-prompt" class="hidden shrink-0 border-t border-slate-200 bg-violet-50/60 px-5 py-3">
             <div class="flex items-center justify-between gap-3">
                 <p class="text-xs text-slate-600">Terima notifikasi langsung di browser, walau tab sedang ditutup.</p>
                 <button type="button" id="push-enable"
@@ -120,7 +120,7 @@
         </div>
 
         <a href="{{ route('notifikasi.index') }}"
-           class="block border-t border-slate-200 px-5 py-3 text-center text-sm font-semibold text-[#6D28D9] hover:bg-slate-50">
+           class="block shrink-0 border-t border-slate-200 px-5 py-3 text-center text-sm font-semibold text-[#6D28D9] hover:bg-slate-50">
             Lihat semua notifikasi
         </a>
     </div>
@@ -133,13 +133,27 @@
         const panel  = document.getElementById('notif-panel');
         const close  = document.getElementById('notif-close');
 
+        // Sesuaikan tinggi panel dengan sisa ruang layar di bawah posisi panel,
+        // supaya footer ("Aktifkan", "Lihat semua notifikasi") tidak terpotong
+        // walau header bersifat fixed/sticky dan jendela browser pendek.
+        const fitPanel = () => {
+            if (panel.classList.contains('hidden')) return;
+            const top = panel.getBoundingClientRect().top;
+            const room = window.innerHeight - Math.max(top, 0) - 16;
+            panel.style.maxHeight = Math.max(room, 240) + 'px';
+        };
+
         const setOpen = (open) => {
             panel.classList.toggle('hidden', !open);
+            panel.classList.toggle('flex', open);
             toggle.setAttribute('aria-expanded', open);
+            if (open) fitPanel();
         };
 
         toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
         close.addEventListener('click', () => setOpen(false));
+        window.addEventListener('resize', fitPanel);
+        window.addEventListener('scroll', fitPanel, { passive: true });
         document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 

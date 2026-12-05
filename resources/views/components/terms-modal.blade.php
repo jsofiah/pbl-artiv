@@ -50,8 +50,22 @@
 
         <div class="px-5 py-3 border-t border-slate-100 shrink-0">
             <form @submit.prevent="accept()">
-                <label class="flex items-start gap-2 mb-3 cursor-pointer">
-                    <input type="checkbox" x-model="agreed" class="mt-0.5 accent-[#6D28D9]">
+                <label class="flex items-start gap-3 mb-3 cursor-pointer select-none">
+                    {{-- Input asli tetap ada (aksesibilitas, keyboard, x-model), tapi disembunyikan.
+                         Kotak & centang digambar sendiri di bawah agar tidak bergantung pada
+                         style bawaan browser / plugin @tailwindcss/forms. --}}
+                    <input type="checkbox" x-model="agreed" class="peer sr-only">
+
+                    <span aria-hidden="true"
+                          class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition
+                                 peer-focus-visible:ring-2 peer-focus-visible:ring-[#6D28D9] peer-focus-visible:ring-offset-2"
+                          :class="agreed ? 'border-[#6D28D9] bg-[#6D28D9]' : 'border-slate-400 bg-white'">
+                        <svg x-show="agreed" class="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor"
+                             stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+                        </svg>
+                    </span>
+
                     <span class="text-sm text-slate-600">
                         Saya telah membaca dan menyetujui Ketentuan Layanan di atas.
                     </span>
