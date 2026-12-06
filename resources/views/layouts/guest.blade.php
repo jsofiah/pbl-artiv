@@ -20,8 +20,9 @@
         </style>
     </head>
     <body class="bg-[#F3F1FA] antialiased">
-        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6">
-            <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-xl shadow-purple-900/5 p-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {{-- [RESPONSIVE] gunakan 100dvh & padding lebih ringkas di mobile --}}
+        <div class="min-h-[100dvh] flex items-center justify-center p-3 sm:p-6">
+            <div class="w-full max-w-5xl bg-white rounded-[24px] sm:rounded-[28px] shadow-xl shadow-purple-900/5 p-2.5 sm:p-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {{ $slot }}
             </div>
         </div>

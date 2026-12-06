@@ -14,14 +14,15 @@
 @endunless
 
 @section('content')
-    <div class="flex items-start justify-between gap-4 flex-wrap mb-8">
-        <div>
-            <h1 class="text-3xl font-extrabold text-slate-900">
+    {{-- [RESPONSIVE] skala heading & wrap aksi header di mobile --}}
+    <div class="flex items-start justify-between gap-4 flex-wrap mb-6 sm:mb-8">
+        <div class="min-w-0">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words">
                 Halo, {{ auth()->user()?->full_name ?? 'Designer' }}!
             </h1>
-            <p class="text-slate-500 mt-1.5">Ringkasan pekerjaan, pendapatan, dan aktivitas terbarumu hari ini.</p>
+            <p class="text-slate-500 mt-1.5 text-sm sm:text-base">Ringkasan pekerjaan, pendapatan, dan aktivitas terbarumu hari ini.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
             <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18"/></svg>
                 {{ now()->format('d/m/Y') }}
@@ -104,7 +105,8 @@
                 };
             @endphp
             <a href="{{ $k['href'] }}"
-               class="group flex flex-col justify-between bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:border-[#6D28D9]/30 transition-all cursor-pointer">
+               {{-- [RESPONSIVE] padding kartu lebih ringkas di mobile & cegah overflow --}}
+               class="group flex flex-col justify-between bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5 hover:shadow-md hover:border-[#6D28D9]/30 transition-all cursor-pointer min-w-0">
                 <div>
                     <div class="flex items-start justify-between">
                         <p class="text-sm text-slate-500 group-hover:text-slate-700 transition-colors">{{ $k['label'] }}</p>
@@ -160,8 +162,9 @@
 
     <div class="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
         <div class="space-y-6 min-w-0">
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-center justify-between mb-3">
+            {{-- [RESPONSIVE] padding kartu ringkas di mobile --}}
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
                     <h3 class="text-sm font-semibold text-slate-900">Kapasitas Order</h3>
                     <span class="text-xs font-bold
                                 @if ($persenKapasitas >= 100) text-red-600
@@ -198,16 +201,17 @@
                 </p>
             </section>
 
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-center justify-between mb-4">
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
                     <h2 class="text-lg font-semibold text-slate-900">Status Order Aktif</h2>
                     <span class="text-xs text-slate-500">{{ $orderAktif->count() }} total</span>
                 </div>
 
                 @if ($orderAktif->count() > 0)
                     <div class="flex flex-col sm:flex-row items-center gap-6">
-                        <div class="relative w-40 h-40 shrink-0">
-                            <canvas id="statusChart"></canvas>
+                        {{-- [RESPONSIVE] cegah canvas 300px default melebihi wadah w-40 di mobile --}}
+                        <div class="relative w-40 h-40 shrink-0 overflow-hidden">
+                            <canvas id="statusChart" class="w-full h-full max-w-full"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                                 <p class="text-2xl font-extrabold text-slate-900">{{ $orderAktif->count() }}</p>
                                 <p class="text-[10px] text-slate-500 uppercase tracking-wide">Total</p>
@@ -238,19 +242,20 @@
                 @endif
             </section>
 
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 flex-wrap pb-4 border-b border-slate-100 mb-4">
                     <h2 class="text-xl font-semibold text-slate-900 flex items-center gap-2">
                         Order Aktif
                         <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-[#6D28D9]">{{ $orderAktif->count() }}</span>
                     </h2>
-                    <a href="{{ route('designer.pekerjaan.index') }}" class="text-xs font-medium text-slate-500 hover:text-[#6D28D9]">Lihat Semua &rsaquo;</a>
+                    <a href="{{ route('designer.pekerjaan.index') }}" class="text-xs font-medium text-slate-500 hover:text-[#6D28D9] py-2 sm:py-0 inline-flex items-center">Lihat Semua &rsaquo;</a>
                 </div>
 
                 <div class="space-y-3">
                     @forelse ($orderAktif as $order)
                         @php $progress = $order->progress; @endphp
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 flex items-start justify-between gap-4 hover:border-[#6D28D9]/30 transition">
+                        {{-- [RESPONSIVE] stack item order aktif di mobile agar tidak sempit --}}
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 hover:border-[#6D28D9]/30 transition">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600">
@@ -269,13 +274,14 @@
                                     <span class="text-xs text-slate-500">{{ $progress['percent'] }}%</span>
                                 </div>
                             </div>
-                            <div class="flex flex-col items-end justify-between self-stretch shrink-0">
+                            {{-- [RESPONSIVE] sejajarkan deadline & tombol di mobile dengan tap area >=40px --}}
+                            <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:self-stretch shrink-0 gap-2 pt-2 sm:pt-0 border-t border-slate-200/70 sm:border-0">
                                 <span class="text-xs text-slate-500 flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
                                     {{ $order->deadline?->translatedFormat('d M') ?? '-' }}
                                 </span>
                                 <a href="{{ route('designer.pekerjaan.show', $order->id) }}"
-                                class="mt-3 text-xs font-semibold px-4 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                                class="sm:mt-3 text-xs font-semibold px-4 py-2 sm:py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9] transition min-h-[40px] sm:min-h-0 inline-flex items-center justify-center">
                                     Lihat Detail
                                 </a>
                             </div>
@@ -286,18 +292,19 @@
                 </div>
             </section>
 
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 flex-wrap pb-4 border-b border-slate-100 mb-4">
                     <h2 class="text-xl font-semibold text-slate-900 flex items-center gap-2">
                         Pekerjaan Terbaru
                         <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-[#6D28D9]">{{ $pekerjaanTerbaru->count() }} baru</span>
                     </h2>
-                    <a href="{{ route('designer.job-pool') }}" class="text-xs font-medium text-slate-500 hover:text-[#6D28D9]">Lihat Semua &rsaquo;</a>
+                    <a href="{{ route('designer.job-pool') }}" class="text-xs font-medium text-slate-500 hover:text-[#6D28D9] py-2 sm:py-0 inline-flex items-center">Lihat Semua &rsaquo;</a>
                 </div>
 
                 <div class="space-y-3">
                     @forelse ($pekerjaanTerbaru as $order)
-                        <div class="rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-4 hover:border-[#6D28D9]/30 transition">
+                        {{-- [RESPONSIVE] stack item pekerjaan terbaru di mobile --}}
+                        <div class="rounded-xl border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:border-[#6D28D9]/30 transition">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2.5 flex-wrap">
                                     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-300 bg-slate-50 text-slate-600">
@@ -318,7 +325,7 @@
                                 </p>
                             </div>
                             <a href="{{ route('designer.job-pool') }}"
-                            class="shrink-0 text-xs font-semibold px-5 py-2 rounded-full bg-[#6D28D9] text-white hover:bg-[#5B21B6] transition">
+                            class="shrink-0 w-full sm:w-auto text-center text-xs font-semibold px-5 py-2.5 sm:py-2 rounded-full bg-[#6D28D9] text-white hover:bg-[#5B21B6] transition min-h-[40px] sm:min-h-0 inline-flex items-center justify-center">
                                 Ambil
                             </a>
                         </div>
@@ -329,15 +336,16 @@
             </section>
         </div>
 
-        <div class="space-y-6">
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+        <div class="space-y-6 min-w-0">
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
                 <h2 class="text-lg font-semibold text-slate-900">Pendapatan Bulanan</h2>
                 <p class="text-xs text-slate-500 mt-1 pb-4 border-b border-slate-100">
                     Tren 6 bulan terakhir (penghasilan bersih)
                 </p>
 
-                <div class="mt-4 relative h-40">
-                    <canvas id="trenChart"></canvas>
+                {{-- [RESPONSIVE] cegah canvas chart melebar sebelum Chart.js aktif --}}
+                <div class="mt-4 relative h-40 w-full overflow-hidden">
+                    <canvas id="trenChart" class="w-full h-full max-w-full"></canvas>
                 </div>
 
                 <div class="border-t border-slate-100 pt-4 mt-4 space-y-3">
@@ -377,8 +385,9 @@
                 </div>
             </section>
 
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            {{-- [RESPONSIVE] padding kartu ringkas & wrap header aktivitas di mobile --}}
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900">Aktivitas Terbaru</h2>
                     <a href="{{ route('designer.notifikasi') }}" class="text-[11px] font-medium text-slate-500 hover:text-[#6D28D9]">Lihat Semua</a>
                 </div>
@@ -387,8 +396,8 @@
                     @forelse ($notifikasi as $n)
                         <li class="pl-5 relative">
                             <span class="absolute -left-[4.5px] top-1.5 w-2 h-2 rounded-full bg-[#6D28D9]"></span>
-                            <p class="text-sm font-semibold text-slate-800 leading-snug">{{ $n->judul }}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ $n->isi }}</p>
+                            <p class="text-sm font-semibold text-slate-800 leading-snug break-words">{{ $n->judul }}</p>
+                            <p class="text-xs text-slate-500 mt-0.5 break-words">{{ $n->isi }}</p>
                             <p class="text-[11px] text-slate-400 mt-1">{{ $n->waktu }}</p>
                         </li>
                     @empty

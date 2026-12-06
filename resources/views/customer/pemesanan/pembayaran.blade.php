@@ -3,7 +3,7 @@
 @section('title', 'Pembayaran Pesanan')
 
 @section('content')
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full" x-data="paymentForm()">
+    <div class="max-w-4xl mx-auto px-0 sm:px-6 lg:px-8 py-4 lg:py-8 w-full" x-data="paymentForm()">
 
         <!-- Header / Breadcrumb -->
         <div class="mb-6">
@@ -45,7 +45,7 @@
 
         <!-- Form Pembayaran -->
         <form action="{{ route('customer.pemesanan.pembayaran.store', $order->id) }}" method="POST"
-            enctype="multipart/form-data" class="space-y-6"
+            enctype="multipart/form-data" class="space-y-6 pb-24 lg:pb-0"
             @submit="if (fileError) { $event.preventDefault(); return; } isSubmitting = true;">
             @csrf
 
@@ -55,17 +55,17 @@
             <input type="hidden" name="type" value="order">
 
             <!-- Card 1: Informasi Pembayaran (QRIS) -->
-            <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-4 sm:p-6 lg:p-8">
                 <div class="flex items-center gap-3 mb-6">
                     <div
-                        class="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-sm">
+                        class="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-sm shrink-0">
                         1
                     </div>
                     <h2 class="text-lg font-bold text-neutral-900">Informasi Pembayaran</h2>
                 </div>
 
                 <div
-                    class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-neutral-50/50 border border-neutral-100 rounded-2xl p-6">
+                    class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center bg-neutral-50/50 border border-neutral-100 rounded-2xl p-4 sm:p-6">
                     <!-- QR Code Section -->
                     <div class="md:col-span-5 flex justify-center">
                         <div
@@ -111,14 +111,14 @@
                         </div>
 
                         <!-- Batas Waktu Bayar -->
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center justify-between"
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 sm:p-4 mb-0 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                             x-data="paymentCountdown('{{ $order->paymentDeadline()->toIso8601String() }}')" x-init="init()">
                             <div>
                                 <p class="text-xs font-bold text-amber-800 uppercase tracking-wide">Batas Waktu Pembayaran
                                 </p>
                                 <p class="text-sm text-amber-600">Selesaikan pembayaran sebelum waktu habis.</p>
                             </div>
-                            <div class="text-right">
+                            <div class="text-left sm:text-right shrink-0">
                                 <span class="text-lg font-extrabold text-amber-900" x-text="timeLeft">Memuat...</span>
                             </div>
                         </div>
@@ -142,7 +142,7 @@
             </div>
 
             <!-- Card 2: Upload Bukti Pembayaran -->
-            <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-4 sm:p-6 lg:p-8">
                 <div class="flex items-center gap-3 mb-6">
                     <div
                         class="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-sm">
@@ -216,7 +216,7 @@
                             </div>
                         </div>
                         <button type="button" @click="removeFile"
-                            class="text-neutral-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
+                            class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center shrink-0 text-neutral-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M6 18L18 6M6 6l12 12"></path>
@@ -259,19 +259,26 @@
                 </div>
             </div>
 
-            <!-- Action Button -->
-            <div class="flex justify-end pt-2">
-                <button type="submit"
-                    class="px-8 py-3.5 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    :disabled="isSubmitting || !!fileError">
-                    <span x-show="!isSubmitting">Kirim</span>
-                    <span x-show="isSubmitting">Mengirim...</span>
-                    <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                    </svg>
-                </button>
+            <div class="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-neutral-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)] lg:static lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:pt-2">
+                <div class="flex items-center justify-between lg:justify-end gap-3 max-w-4xl mx-auto">
+                    <div class="lg:hidden min-w-0">
+                        <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Total Nominal</p>
+                        <p class="text-lg font-extrabold text-[#745BB8] whitespace-nowrap">
+                            Rp {{ number_format($order->total_price, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    <button type="submit"
+                        class="shrink-0 sm:w-auto justify-center px-6 sm:px-8 py-3 min-h-[44px] bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="isSubmitting || !!fileError">
+                        <span x-show="!isSubmitting">Kirim</span>
+                        <span x-show="isSubmitting">Mengirim...</span>
+                        <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </form>
     </div>

@@ -1,21 +1,21 @@
-{{-- Tabel Berkas --}}
-<div class="overflow-x-auto rounded-xl border border-gray-100">
-    <table class="w-full text-left border-collapse table-fixed">
+<div class="rounded-xl border border-gray-100 overflow-hidden">
+<div class="overflow-x-auto">
+    <table class="w-full min-w-[820px] text-left border-separate border-spacing-0 table-fixed">
         <thead>
             <tr
-                class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
-                <th class="py-3 px-4 w-12 text-center">NO</th>
-                <th class="py-3 px-4 w-40">ORDER ID</th>
-                <th class="py-3 px-4 w-auto">NAMA FILE</th>
+                class="bg-gray-50 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                <th class="sticky left-0 z-20 bg-gray-50 border-b border-gray-100 py-3 px-2 sm:px-4 w-12 min-w-[3rem] text-center">NO</th>
+                <th class="sticky left-12 z-20 bg-gray-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-gray-100 py-3 px-3 sm:px-4 w-28 sm:w-40">ORDER ID</th>
+                <th class="border-b border-gray-100 py-3 px-4 w-auto">NAMA FILE</th>
                 @if ($tab === 'deliverables')
-                    <th class="py-3 px-4 w-36 text-center">STATUS DESAIN</th>
+                    <th class="border-b border-gray-100 py-3 px-4 w-36 text-center">STATUS DESAIN</th>
                 @endif
-                <th class="py-3 px-4 w-40">PENGUNGGAH</th>
-                <th class="py-3 px-4 w-36">DIUNGGAH</th>
-                <th class="py-3 px-4 w-36 text-center">AKSI</th>
+                <th class="border-b border-gray-100 py-3 px-4 w-40">PENGUNGGAH</th>
+                <th class="border-b border-gray-100 py-3 px-4 w-36">DIUNGGAH</th>
+                <th class="border-b border-gray-100 py-3 px-4 w-36 text-center">AKSI</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 text-xs sm:text-sm text-gray-700">
+        <tbody class="text-xs sm:text-sm text-gray-700">
             @forelse ($files as $index => $item)
                 @php
                     if ($tab === 'references') {
@@ -43,13 +43,13 @@
                             ? number_format($item->file_size / 1048576, 1) . ' MB'
                             : 'N/A';
                 @endphp
-                <tr class="hover:bg-gray-50/50 transition">
-                    <td class="py-3.5 px-4 font-medium text-gray-400 text-center">
+                <tr class="group hover:bg-gray-50 transition">
+                    <td class="sticky left-0 z-10 bg-white group-hover:bg-gray-50 border-b border-gray-100 py-3.5 px-2 sm:px-4 font-medium text-gray-400 text-center">
                         {{ $files->firstItem() + $index }}
                     </td>
 
                     {{-- Order ID --}}
-                    <td class="py-3.5 px-4 font-bold text-gray-900 truncate">
+                    <td class="sticky left-12 z-10 bg-white group-hover:bg-gray-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-gray-100 py-3.5 px-3 sm:px-4 font-bold text-gray-900 truncate">
                         <a href="{{ route('admin.monitoring', ['q' => $order?->order_code]) }}"
                             class="hover:text-[#745BB8] hover:underline">
                             #{{ $order?->order_code ?? '-' }}
@@ -57,7 +57,7 @@
                     </td>
 
                     {{-- Nama File & Subtitle Size (HANYA 1 KOLOM) --}}
-                    <td class="py-3.5 px-4 min-w-0">
+                    <td class="border-b border-gray-100 py-3.5 px-4 min-w-0">
                         <div class="min-w-0 flex-1">
                             <div class="font-semibold text-gray-800 truncate" title="{{ $fileName }}">
                                 {{ $fileName }}
@@ -70,7 +70,7 @@
 
                     {{-- Badge Status Desain --}}
                     @if ($tab === 'deliverables')
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td class="border-b border-gray-100 py-3.5 px-4 text-center whitespace-nowrap">
                             @php
                                 $delivStatus = $item->message?->deliverable?->status ?? 'unknown';
 
@@ -97,7 +97,7 @@
                     @endif
 
                     {{-- Pengunggah --}}
-                    <td class="py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700">
+                    <td class="border-b border-gray-100 py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700">
                         <div class="truncate">{{ $uploader }}</div>
                         @if ($tab === 'attachment')
                             <div class="text-[10px] text-gray-400 mt-0.5">{{ $uploaderRole }}</div>
@@ -105,12 +105,12 @@
                     </td>
 
                     {{-- Tanggal Upload --}}
-                    <td class="py-3.5 px-4 text-gray-500 text-xs whitespace-nowrap">
+                    <td class="border-b border-gray-100 py-3.5 px-4 text-gray-500 text-xs whitespace-nowrap">
                         {{ $item->created_at ? $item->created_at->translatedFormat('d/m/Y H:i') . ' WIB' : '-' }}
                     </td>
 
                     {{-- Tombol Aksi --}}
-                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                    <td class="border-b border-gray-100 py-3.5 px-4 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5 justify-center">
                             {{-- Lihat --}}
                             <button type="button"
@@ -139,32 +139,47 @@
         </tbody>
     </table>
 </div>
+</div>
 
-<div class="mt-2 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap px-4 pb-4">
-    <p class="text-sm text-slate-500">
+<div class="mt-2 pt-4 border-t border-slate-100 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between px-4 pb-4">
+    <p class="text-sm text-slate-500 text-center sm:text-left">
         Menampilkan {{ $files->firstItem() ?? 0 }} - {{ $files->lastItem() ?? 0 }} dari {{ $files->total() }} file
     </p>
 
     @if ($files->hasPages())
-        <div class="flex items-center gap-2">
-            <a href="{{ $files->previousPageUrl() ?? '#' }}" data-ajax-page
-                class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $files->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
-                &lt; Sebelumnya
+        @php
+            $cur = $files->currentPage();
+            $last = $files->lastPage();
+            $winPages = collect([1, $cur - 1, $cur, $cur + 1, $last])
+                ->filter(fn ($p) => $p >= 1 && $p <= $last)
+                ->unique()->sort()->values();
+        @endphp
+        <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-2">
+            <a href="{{ $files->previousPageUrl() ?? '#' }}" data-ajax-page aria-label="Sebelumnya"
+                class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $files->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
+                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                <span class="hidden sm:inline">&lt; Sebelumnya</span>
             </a>
 
-            @for ($i = 1; $i <= $files->lastPage(); $i++)
+            @php $prevP = null; @endphp
+            @foreach ($winPages as $i)
+                @if ($prevP !== null && $i - $prevP > 1)
+                    <span class="px-0.5 sm:px-1 text-xs sm:text-sm text-slate-400 shrink-0">...</span>
+                @endif
                 <a href="{{ $files->url($i) }}" data-ajax-page
-                    class="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition
-                            {{ $i === $files->currentPage()
+                    class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-xs sm:text-sm font-semibold shrink-0 transition
+                            {{ $i === $cur
                                 ? 'bg-[#6D28D9] text-white shadow-sm'
                                 : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                     {{ $i }}
                 </a>
-            @endfor
+                @php $prevP = $i; @endphp
+            @endforeach
 
-            <a href="{{ $files->nextPageUrl() ?? '#' }}" data-ajax-page
-                class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $files->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
-                Selanjutnya &gt;
+            <a href="{{ $files->nextPageUrl() ?? '#' }}" data-ajax-page aria-label="Selanjutnya"
+                class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $files->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
+                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                <span class="hidden sm:inline">Selanjutnya &gt;</span>
             </a>
         </div>
     @endif

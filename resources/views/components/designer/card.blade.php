@@ -23,7 +23,8 @@
     $isUrgent = $context === 'job-pool' && $order->is_urgent;
 @endphp
 
-<div class="bg-white rounded-2xl border {{ $isUrgent ? 'border-red-300 shadow-md' : 'border-slate-100 shadow-sm' }} overflow-hidden flex flex-col">
+{{-- [RESPONSIVE] min-w-0 cegah card mendorong lebar grid --}}
+<div class="min-w-0 bg-white rounded-2xl border {{ $isUrgent ? 'border-red-300 shadow-md' : 'border-slate-100 shadow-sm' }} overflow-hidden flex flex-col">
 
     <div class="relative h-40 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center overflow-hidden">
         @if ($thumbUrl)
@@ -55,10 +56,11 @@
         <p class="text-xs font-semibold text-[#6D28D9] mb-1 truncate">
             {{ $order->order_code }}
         </p>
-        <h3 class="font-bold text-slate-900 leading-snug mb-2 line-clamp-2">
+        {{-- [RESPONSIVE] izinkan judul & metadata wrap aman di layar sempit --}}
+        <h3 class="font-bold text-slate-900 leading-snug mb-2 line-clamp-2 break-words">
             {{ $order->product->name ?? 'Layanan tidak tersedia' }}
         </h3>
-        <p class="text-sm text-slate-500 leading-relaxed mb-4">
+        <p class="text-sm text-slate-500 leading-relaxed mb-4 break-words">
             {{ $order->customer->full_name ?? 'Customer' }}
             • {{ $order->productTier->name ?? '-' }}
             @if ($order->is_express)
@@ -80,7 +82,7 @@
                 </span>
             </div>
 
-            <div class="flex items-center justify-between text-sm mt-2.5 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm mt-2.5 mb-4">
                 <span class="text-slate-500">Biaya:</span>
                 <span class="font-bold text-slate-900">
                     Rp {{ number_format($order->total_price, 0, ',', '.') }}

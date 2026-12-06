@@ -51,19 +51,20 @@
     x-transition:leave="transition ease-in duration-200"
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 -translate-y-2"
-    class="mb-4 px-4 py-3 rounded-2xl border {{ $styles['bg'] }} flex items-start gap-3"
+    {{-- [RESPONSIVE] break-words & perluas area tap tombol tutup di mobile --}}
+    class="mb-4 px-3.5 sm:px-4 py-3 rounded-2xl border {{ $styles['bg'] }} flex items-start gap-2.5 sm:gap-3"
 >
     <svg class="w-5 h-5 shrink-0 mt-0.5 {{ $styles['icon'] }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $styles['svg'] }}"/>
     </svg>
 
-    <div class="flex-1 min-w-0 {{ $styles['text'] }}">
+    <div class="flex-1 min-w-0 break-words {{ $styles['text'] }}">
         {{ $message ?? $slot }}
     </div>
 
     @if ($dismissible)
         <button type="button" @click="show = false"
-                class="shrink-0 {{ $styles['icon'] }} hover:opacity-70 transition">
+                class="shrink-0 {{ $styles['icon'] }} hover:opacity-70 transition p-2.5 -m-2.5 flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
             </svg>

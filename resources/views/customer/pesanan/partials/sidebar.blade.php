@@ -38,10 +38,11 @@
     [$statusVariant, $statusLabel] = $statusMap[$order->status] ?? ['slate', $order->status];
 @endphp
 
-<div class="space-y-6">
+{{-- [RESPONSIVE] min-w-0 mencegah pelebaran grid item dan jarak lebih rapat di mobile --}}
+<div class="space-y-4 sm:space-y-6 min-w-0">
 
     <x-shared.ui.card title="LAYANAN TERPESAN">
-        <div class="flex gap-4">
+        <div class="flex gap-3 sm:gap-4 min-w-0">
             <div class="w-14 h-14 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
                 @if ($thumbUrl)
                     <img src="{{ $thumbUrl }}" alt="{{ $order->product->name }}" class="w-full h-full object-cover">
@@ -49,9 +50,9 @@
                     {{ strtoupper(substr($order->product->name, 0, 1)) }}
                 @endif
             </div>
-            <div>
+            <div class="min-w-0 flex-1">
                 <div>
-                    <h3 class="font-bold text-lg text-slate-900 leading-snug">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 leading-snug break-words">
                         {{ $order->product?->name ?? 'Layanan tidak tersedia' }}
                     </h3>
                     <p class="text-sm text-slate-500 mt-0.5">
@@ -69,7 +70,7 @@
             </div>
         </div>
 
-        <div class="border-t border-slate-100 mt-4 pt-4 flex items-center justify-between">
+        <div class="border-t border-slate-100 mt-4 pt-4 flex items-center justify-between gap-2 flex-wrap">
             <span class="text-sm text-slate-500">Status Pengerjaan</span>
             <x-shared.ui.badge :variant="$statusVariant" dot>{{ $statusLabel }}</x-shared.ui.badge>
         </div>
@@ -111,11 +112,12 @@
         @endif
 
         @if ($designer)
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <x-shared.ui.avatar :user="$designer" size="lg" />
 
-                <div>
-                    <p class="font-semibold text-slate-900">{{ $designer->full_name }}</p>
+                {{-- [RESPONSIVE] min-w-0 agar nama desainer panjang tidak mendorong layout --}}
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold text-slate-900 truncate">{{ $designer->full_name }}</p>
                     <p class="text-sm text-slate-500">
                         Rating: {{ number_format($stats->average_rating ?? 0, 1) }} ★
                         ({{ $stats->completed_orders ?? 0 }} pesanan)
@@ -128,17 +130,17 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-2 gap-3 mt-4">
-            <div class="bg-slate-50 rounded-xl p-3">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 mt-4">
+            <div class="bg-slate-50 rounded-xl p-3 min-w-0">
                 <p class="text-xs text-slate-500 mb-1">Target Tenggat</p>
-                <p class="font-bold text-slate-900 text-sm">
+                <p class="font-bold text-slate-900 text-sm break-words">
                     {{ $order->deadline?->translatedFormat('d M Y') ?? '-' }}
                 </p>
                 <p class="text-xs text-slate-400">
                     {{ $order->deadline?->format('H:i') }} WIB
                 </p>
             </div>
-            <div class="bg-slate-50 rounded-xl p-3">
+            <div class="bg-slate-50 rounded-xl p-3 min-w-0">
                 <p class="text-xs text-slate-500 mb-1">Sisa Waktu</p>
                 @if ($order->deadline && $order->status !== 'completed')
                     <p class="font-bold text-[#6D28D9] text-sm">
@@ -157,15 +159,16 @@
     @if ($order->brief_note)
         <x-shared.ui.card title="BRIEF PESANAN KLIEN">
             <x-slot:action>
+                {{-- [RESPONSIVE] area tap tombol detail diperbesar di mobile --}}
                 <button type="button"
                         onclick="document.getElementById('brief-modal').style.display = 'flex'"
-                        class="text-xs font-semibold text-[#6D28D9] hover:underline">
+                        class="text-xs font-semibold text-[#6D28D9] hover:underline py-1.5 px-2 -mr-2 inline-flex items-center min-h-[36px] lg:min-h-0 lg:p-0 lg:mr-0">
                     Detail Penuh
                 </button>
             </x-slot:action>
 
-            <div class="bg-slate-50 rounded-xl p-4">
-                <p class="text-sm text-slate-600 leading-relaxed line-clamp-4">
+            <div class="bg-slate-50 rounded-xl p-3.5 sm:p-4">
+                <p class="text-sm text-slate-600 leading-relaxed line-clamp-4 break-words">
                     {{ $order->brief_note }}
                 </p>
             </div>
@@ -187,8 +190,9 @@
                         $isImage    = $ref->type === 'file' && in_array(strtolower($ref->mime_type ?? ''), $imageMimes);
                     @endphp
 
-                    <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3">
-                        <div class="flex items-center gap-3 min-w-0">
+                    {{-- [RESPONSIVE] flex-1 min-w-0 dan area tap >= 40px untuk tombol referensi di mobile --}}
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl p-3 min-w-0">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
                             <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
                                 @if ($ref->type === 'file')
                                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -223,7 +227,7 @@
                                                 '{{ route('customer.pesanan.reference.download', ['order' => $order->id, 'reference' => $ref->id]) }}',
                                                 {{ \Illuminate\Support\Js::from($ref->file_name ?? 'Gambar') }}
                                             )"
-                                            class="w-9 h-9 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-[#6D28D9] transition flex items-center justify-center"
+                                            class="w-10 h-10 lg:w-9 lg:h-9 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-[#6D28D9] transition flex items-center justify-center"
                                             title="Lihat gambar">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
@@ -233,7 +237,7 @@
                                 @endif
 
                                 <a href="{{ route('customer.pesanan.reference.download', ['order' => $order->id, 'reference' => $ref->id]) }}"
-                                   class="w-9 h-9 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-[#6D28D9] transition flex items-center justify-center"
+                                   class="w-10 h-10 lg:w-9 lg:h-9 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-[#6D28D9] transition flex items-center justify-center"
                                    title="Unduh file">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
@@ -242,7 +246,7 @@
                             </div>
                         @else
                             <a href="{{ $ref->external_url }}" target="_blank"
-                               class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9] transition shrink-0">
+                               class="text-xs font-semibold px-3 py-2 lg:py-1.5 min-h-[36px] lg:min-h-0 inline-flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9] transition shrink-0">
                                 Buka
                             </a>
                         @endif
@@ -298,10 +302,11 @@
                             </div>
 
                             @if ($log->note)
-                                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">{{ $log->note }}</p>
+                                {{-- [RESPONSIVE] break-words agar catatan panjang tidak melebar --}}
+                                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed break-words">{{ $log->note }}</p>
                             @endif
 
-                            <p class="text-xs text-slate-400 mt-1">
+                            <p class="text-xs text-slate-400 mt-1 break-words">
                                 {{ $formatLogTime($log->created_at) }}
                                 @if ($log->actor) · oleh {{ $log->actor->full_name }} @endif
                             </p>
@@ -319,7 +324,7 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="font-bold text-emerald-800 text-sm">Refund telah ditransfer</p>
-                            <p class="text-xs text-emerald-700 mt-0.5">
+                            <p class="text-xs text-emerald-700 mt-0.5 break-words">
                                 Rp {{ number_format($order->refund->amount, 0, ',', '.') }} ke
                                 {{ $order->refund->bank_name }} · {{ $order->refund->bank_account_number }}
                             </p>
@@ -327,7 +332,7 @@
                             @if ($order->refund->proof_url)
                                 <button type="button"
                                         onclick="previewRefundProof('{{ route('customer.pesanan.refund.proof', $order->id) }}')"
-                                        class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition">
+                                        class="inline-flex items-center gap-1.5 mt-2 px-3 py-2 lg:py-1.5 min-h-[40px] lg:min-h-0 text-xs font-semibold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

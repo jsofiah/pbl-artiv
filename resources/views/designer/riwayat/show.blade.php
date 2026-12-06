@@ -75,23 +75,24 @@
 
     {{-- Kembali + judul halaman --}}
     <div>
+        {{-- [RESPONSIVE] tap target minimal 40px di mobile & skala heading --}}
         <a href="{{ route('designer.riwayat') }}"
-           class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm text-ink transition hover:border-lime hover:bg-lime">
+           class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 lg:py-2 text-sm text-ink transition hover:border-lime hover:bg-lime min-h-[40px] lg:min-h-0">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
             </svg>
             Kembali ke Riwayat Pekerjaan
         </a>
 
-        <h1 class="text-3xl font-extrabold tracking-tight text-ink">Detail Riwayat Pekerjaan</h1>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">Detail Riwayat Pekerjaan</h1>
         <p class="mt-1.5 text-sm text-muted">Informasi lengkap mengenai hasil pekerjaan yang telah diselesaikan.</p>
     </div>
 
     {{-- Ringkasan pekerjaan --}}
-    <section class="rounded-3xl border border-line bg-white p-6 sm:p-8">
+    <section class="rounded-3xl border border-line bg-white p-4 sm:p-8">
         <span class="inline-block rounded-full bg-lime px-3 py-1 text-xs font-bold text-ink">Selesai</span>
 
-        <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{{ $order->product->name ?? 'Pekerjaan' }}</h2>
+        <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-ink md:text-4xl break-words">{{ $order->product->name ?? 'Pekerjaan' }}</h2>
         <p class="mt-3 text-sm text-ink">Kode <span class="font-bold">#{{ $order->order_code }}</span></p>
         <p class="mt-1 text-sm text-muted">Hasil dan penilaian untuk pekerjaan yang sudah kamu selesaikan.</p>
 
@@ -105,7 +106,7 @@
                 </span>
                 <div class="min-w-0">
                     <p class="text-xs text-muted">Pendapatan</p>
-                    <p class="text-2xl font-extrabold text-ink">Rp {{ number_format($pendapatan, 0, ',', '.') }}</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-ink">Rp {{ number_format($pendapatan, 0, ',', '.') }}</p>
                     <p class="text-xs text-muted">{{ $komisi !== null ? "Setelah komisi platform {$komisi}%" : 'Belum ada data pembagian' }}</p>
                 </div>
             </div>
@@ -119,7 +120,7 @@
                 </span>
                 <div class="min-w-0">
                     <p class="text-xs text-muted">Jumlah produk</p>
-                    <p class="text-2xl font-extrabold text-ink">{{ $order->quantity ?? 1 }} pcs</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-ink">{{ $order->quantity ?? 1 }} pcs</p>
                     <p class="text-xs text-muted">Dipesan customer</p>
                 </div>
             </div>
@@ -133,7 +134,7 @@
                 </span>
                 <div class="min-w-0">
                     <p class="text-xs text-muted">Durasi pengerjaan</p>
-                    <p class="text-2xl font-extrabold text-ink">{{ $durasi }}</p>
+                    <p class="text-xl sm:text-2xl font-extrabold text-ink">{{ $durasi }}</p>
                     <p class="text-xs text-muted">
                         Mulai {{ $mulai?->format('H:i') ?? '-' }} · Selesai {{ $selesai?->format('H:i') ?? '-' }}
                     </p>
@@ -148,12 +149,12 @@
         <div class="space-y-5 min-w-0">
 
             {{-- Ulasan customer --}}
-            <section class="rounded-3xl border border-line bg-white p-6">
+            <section class="rounded-3xl border border-line bg-white p-4 sm:p-6">
                 <h2 class="text-center text-xl font-bold text-ink">Ulasan customer</h2>
 
                 @if ($review)
                     <div class="mt-4 text-center">
-                        <p class="text-6xl font-extrabold leading-none text-ink">
+                        <p class="text-5xl sm:text-6xl font-extrabold leading-none text-ink">
                             {{ number_format($review->rating, 1) }}<span class="ml-1 text-base font-medium text-muted">/ 5</span>
                         </p>
                         <div class="mt-3 flex justify-center gap-1">
@@ -194,13 +195,14 @@
             </section>
 
             {{-- Informasi pekerjaan --}}
-            <section class="rounded-3xl border border-line bg-white p-6">
-                <div class="flex items-center justify-between gap-3">
+            <section class="rounded-3xl border border-line bg-white p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <h2 class="text-xl font-bold text-ink">Informasi pekerjaan</h2>
                     <span class="text-xs text-muted">Hanya lihat</span>
                 </div>
 
-                <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
+                {{-- [RESPONSIVE] 1 kolom di mobile agar teks panjang tidak terhimpit --}}
+                <dl class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5 text-sm">
                     <div><dt class="text-xs text-muted">Kode pesanan</dt><dd class="mt-0.5 font-semibold text-ink">{{ $order->order_code }}</dd></div>
                     <div><dt class="text-xs text-muted">Layanan</dt><dd class="mt-0.5 font-semibold text-ink">{{ $order->product->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs text-muted">Paket</dt><dd class="mt-0.5 font-semibold text-ink">{{ $order->productTier->name ?? 'Tanpa paket' }}</dd></div>
@@ -218,7 +220,8 @@
                 <p class="mt-6 text-xs text-muted">Lampiran dan referensi customer</p>
                 <div class="mt-2 space-y-3">
                     @forelse ($order->references as $ref)
-                        <div class="flex items-center gap-3 rounded-2xl bg-primary/10 p-3">
+                        {{-- [RESPONSIVE] wrap tombol aksi lampiran di mobile dengan tap area memadai --}}
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-primary/10 p-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
                                 @if ($ref->isLink())
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
@@ -240,13 +243,13 @@
 
                             @if ($ref->isLink())
                                 <a href="{{ $ref->external_url }}" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime">
+                                   class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime w-full sm:w-auto min-h-[40px] sm:min-h-0">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M10 14L20 4M20 14v6H4V4h6"/></svg>
                                     Kunjungi
                                 </a>
                             @else
                                 <a href="{{ route('designer.pekerjaan.reference.download', [$order, $ref]) }}"
-                                   class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime">
+                                   class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime w-full sm:w-auto min-h-[40px] sm:min-h-0">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
                                     Unduh
                                 </a>
@@ -260,10 +263,11 @@
         </div>
 
         {{-- ================= Kolom kanan ================= --}}
-        <div class="space-y-5 ">
+        {{-- [RESPONSIVE] min-w-0 mencegah kolom kanan mendorong lebar grid --}}
+        <div class="space-y-5 min-w-0">
 
             {{-- Riwayat status pesanan --}}
-            <section class="rounded-3xl border border-line bg-white p-6">
+            <section class="rounded-3xl border border-line bg-white p-4 sm:p-6">
                 <h2 class="text-xl font-bold text-ink">Riwayat status pesanan</h2>
                 <p class="mt-1 text-sm text-muted">Dari order dibuat sampai disetujui customer.</p>
 
@@ -290,10 +294,10 @@
             </section>
 
             {{-- Hasil akhir pekerjaan --}}
-            <section class="rounded-3xl border border-line bg-white p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
+            <section class="rounded-3xl border border-line bg-white p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </span>
                         <h2 class="text-lg font-bold text-ink">Hasil Akhir Pekerjaan</h2>
@@ -303,7 +307,8 @@
 
                 <div class="mt-4 space-y-3">
                     @forelse ($filesHasil as $file)
-                        <div class="flex items-center gap-3 rounded-2xl bg-artiv-bg p-3">
+                        {{-- [RESPONSIVE] wrap tombol unduh di layar kecil --}}
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl bg-artiv-bg p-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-muted">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
                             </span>
@@ -317,7 +322,7 @@
                                 </p>
                             </div>
                             <a href="{{ route('designer.riwayat.hasil.download', [$order, $file]) }}"
-                               class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lime px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime-hover">
+                               class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-lime px-4 py-2 text-xs font-bold text-ink transition hover:bg-lime-hover w-full sm:w-auto min-h-[40px] sm:min-h-0">
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
                                 Unduh
                             </a>

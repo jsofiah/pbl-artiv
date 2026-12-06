@@ -20,11 +20,11 @@
             @csrf
             @method('DELETE')
             <button type="button" @click="showDeleteModal = false"
-                    class="w-1/2 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">
+                    class="w-1/2 min-h-[40px] py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">
                 Batal
             </button>
             <button type="submit"
-                    class="w-1/2 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-sm">
+                    class="w-1/2 min-h-[40px] py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-sm">
                 Ya, Hapus
             </button>
         </form>

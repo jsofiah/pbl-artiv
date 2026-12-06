@@ -22,7 +22,8 @@
     $iconSizeCls = $size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
 
     if ($layout === 'row') {
-        $wrapCls = 'flex items-center justify-between gap-3';
+        // [RESPONSIVE] izinkan wrap di layar sempit agar label & value panjang tidak berdempetan
+        $wrapCls = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-3';
         $labelCls = 'text-sm text-slate-500 ' . ($size === 'sm' ? 'text-xs' : '');
         $valueCls = 'font-semibold text-slate-900 ' . ($size === 'sm' ? 'text-xs' : 'text-sm');
     } else {
@@ -45,9 +46,9 @@
     </div>
 
     <div class="min-w-0">
-        <p class="{{ $valueCls }}">{{ $value }}</p>
+        <p class="{{ $valueCls }} break-words">{{ $value }}</p>
         @if ($sub)
-            <p class="text-xs text-slate-400">{{ $sub }}</p>
+            <p class="text-xs text-slate-400 break-words">{{ $sub }}</p>
         @endif
     </div>
 </div>

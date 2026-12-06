@@ -4,8 +4,9 @@
     $isDark = $variant === 'dark';
 @endphp
 
+{{-- [RESPONSIVE] pastikan area tap minimal 40px di mobile --}}
 <a href="#"
-   class="relative p-2 rounded-full border-2 transition
+   class="relative inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:p-2 rounded-full border-2 transition
           {{ $isDark
                 ? 'bg-[#745BB8]/10 border-[#745BB8]/20 text-[#745BB8] hover:text-[#5F52A8]'
                 : 'bg-[#FFFFFF]/15 border-[#FFFFFF]/20 text-white hover:text-[#D5FC55]' }}">

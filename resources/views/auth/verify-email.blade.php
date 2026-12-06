@@ -1,10 +1,11 @@
 <x-guest-layout>
 
     <!-- Form (full-width, center) -->
-    <div class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:col-span-2 max-w-md mx-auto w-full">
+    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
+    <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 lg:col-span-2 max-w-md mx-auto w-full min-w-0">
 
         <!-- Brand -->
-        <div class="mb-8 flex items-center gap-2">
+        <div class="mb-6 sm:mb-8 flex items-center gap-2">
             <img
                 src="{{ asset('assets/logo.png') }}"
                 alt="Artiv"
@@ -24,7 +25,7 @@
             Verifikasi email kamu
         </h1>
 
-        <p class="text-gray-500 mt-2 mb-8 text-sm leading-relaxed">
+        <p class="text-gray-500 mt-2 mb-6 sm:mb-8 text-sm leading-relaxed">
             Terima kasih sudah mendaftar! Sebelum memulai, silakan verifikasi alamat email kamu dengan mengklik link yang baru saja kami kirimkan. Kalau tidak menerima emailnya, kami akan dengan senang hati mengirim ulang.
         </p>
 

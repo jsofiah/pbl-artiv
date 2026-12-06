@@ -92,7 +92,7 @@
 
             {{-- Topbar --}}
             <header
-                class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6 sticky top-0 z-30">
+                class="h-16 bg-white border-b border-gray-100 flex items-center justify-between pl-16 pr-4 sm:pr-6 lg:px-6 sticky top-0 z-30">
                 <h1 class="text-lg font-semibold text-gray-900">
                     @yield('title', 'Dashboard')
                 </h1>

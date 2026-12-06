@@ -6,8 +6,8 @@
     {{-- Header Dashboard --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
         <div>
-            <h1 class="text-3xl font-extrabold text-slate-900">Halo, Admin!</h1>
-            <p class="text-slate-500 mt-1.5">Pantau operasional, transaksi, dan performa ARTIV hari ini.</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Halo, Admin!</h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">Pantau operasional, transaksi, dan performa ARTIV hari ini.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <span
@@ -196,18 +196,16 @@
 
         </div>
 
-        {{-- Bagian Tengah: Grafik Pendapatan (2/3) & Performa Bulanan (1/3) --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            {{-- Left (2/3): Grafik Pendapatan Harian --}}
             <div
-                class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-full">
+                class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-full min-w-0">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900 mb-2">Statistik Pendapatan Harian</h2>
                 </div>
-                <div id="chart-statistik" class="w-full flex-1 flex flex-col justify-end"></div>
+                <div id="chart-statistik" class="w-full flex-1 flex flex-col justify-end min-w-0"></div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between min-w-0">
                 <div>
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                         <h3 class="text-sm font-bold text-slate-900">{{ now()->translatedFormat('F Y') }}</h3>
@@ -220,7 +218,7 @@
                     <div class="space-y-4">
                         <div>
                             <p class="text-[11px] font-medium text-slate-500 mb-1">Total omset</p>
-                            <h4 class="text-2xl font-extrabold text-slate-900">Rp
+                            <h4 class="text-xl sm:text-2xl font-extrabold text-slate-900 break-words">Rp
                                 {{ number_format($stats['monthly_revenue'] ?? 0, 0, ',', '.') }}</h4>
                         </div>
 
@@ -295,8 +293,7 @@
             </div>
         </div>
 
-        {{-- Bagian Kategori Jasa --}}
-        <div class="w-full bg-white p-5 rounded-2xl border border-slate-100 shadow-sm mb-6">
+        <div class="w-full bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm mb-6 min-w-0">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-sm font-bold text-slate-900">Jumlah Order Terjual per Kategori Jasa</h2>
@@ -305,45 +302,44 @@
             <div id="chart-kategori" class="w-full min-h-[280px]"></div>
         </div>
 
-        {{-- Bagian Bawah: Tabel Transaksi Terbaru --}}
         <div
             class="w-full bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between">
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
                 <h2 class="text-sm font-bold text-slate-900">Ringkasan Order & Transaksi Terbaru</h2>
                 <a href="{{ route('admin.monitoring') }}"
                     class="text-xs font-semibold text-purple-600 hover:text-purple-700">Lihat Semua</a>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-600">
-                    <thead class="bg-slate-50 border-b border-slate-200">
+                <table class="w-full min-w-[640px] text-left text-sm text-slate-600 border-separate border-spacing-0">
+                    <thead class="bg-slate-50">
                         <tr>
-                            <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="sticky left-0 z-20 bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-200 px-4 sm:px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider w-[135px] max-w-[135px] sm:w-auto sm:max-w-none">
                                 Kode Order</th>
-                            <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="border-b border-slate-200 px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 Customer & Layanan</th>
-                            <th class="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <th class="border-b border-slate-200 px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 Nominal</th>
                             <th
-                                class="px-5 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                class="border-b border-slate-200 px-5 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 Status</th>
                             <th
-                                class="px-5 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                class="border-b border-slate-200 px-5 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody>
                         @forelse($recentOrders as $order)
-                            <tr class="hover:bg-slate-50/50 transition">
-                                <td class="px-5 py-4 font-bold text-slate-900">#{{ $order->order_code }}</td>
-                                <td class="px-5 py-4">
+                            <tr class="group hover:bg-slate-50 transition">
+                                <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-4 sm:px-5 py-4 font-bold text-slate-900 w-[135px] max-w-[135px] sm:w-auto sm:max-w-none break-words">#{{ $order->order_code }}</td>
+                                <td class="border-b border-slate-100 px-5 py-4">
                                     <div class="font-medium text-slate-900">{{ $order->product->name ?? 'Jasa Kreatif' }}
                                     </div>
                                     <div class="text-xs text-slate-400">{{ $order->customer->full_name ?? '-' }}</div>
                                 </td>
-                                <td class="px-5 py-4 font-bold text-slate-900">Rp
+                                <td class="border-b border-slate-100 px-5 py-4 font-bold text-slate-900">Rp
                                     {{ number_format($order->total_price, 0, ',', '.') }}</td>
-                                <td class="px-5 py-4 text-center">
+                                <td class="border-b border-slate-100 px-5 py-4 text-center">
                                     @php
                                         $statusColor = match ($order->status) {
                                             'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -362,7 +358,7 @@
                                         {{ str_replace('_', ' ', $order->status) }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-4 text-center">
+                                <td class="border-b border-slate-100 px-5 py-4 text-center">
                                     <a href="{{ route('admin.monitoring') }}"
                                         class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#6D28D9] hover:text-[#6D28D9] hover:shadow-sm">
                                         Lihat Detail
@@ -389,11 +385,11 @@
         </div>
 
         <div x-show="exportModal" x-cloak
-            class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative" @click.away="exportModal = false">
-                <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+            class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative max-h-[90dvh] overflow-y-auto" @click.away="exportModal = false">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-100 mb-4">
                     <h3 class="text-base font-bold text-gray-900">Ekspor Laporan Transaksi</h3>
-                    <button @click="exportModal = false" class="text-gray-400 hover:text-gray-600">&times;</button>
+                    <button @click="exportModal = false" class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600">&times;</button>
                 </div>
 
                 <form action="{{ route('admin.laporan.export') }}" method="POST"
@@ -438,11 +434,11 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2">
+                    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
                         <button type="button" @click="exportModal = false"
-                            class="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">Batal</button>
+                            class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">Batal</button>
                         <button type="submit"
-                            class="px-4 py-2 text-xs font-semibold text-white bg-[#745BB8] hover:bg-[#5C469C] rounded-xl transition shadow-sm">Mulai
+                            class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-[#745BB8] hover:bg-[#5C469C] rounded-xl transition shadow-sm">Mulai
                             Ekspor</button>
                     </div>
                 </form>

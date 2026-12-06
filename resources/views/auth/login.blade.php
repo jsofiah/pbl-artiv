@@ -1,13 +1,14 @@
 <x-guest-layout>
 
-    <div class="flex flex-col justify-center px-6 py-10 sm:px-12">
-        <div class="mb-10 flex items-center gap-2">
+    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
+    <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 min-w-0">
+        <div class="mb-6 sm:mb-10 flex items-center gap-2">
             <img src="{{ asset('assets/logo.png') }}" alt="Artiv" class="h-10 w-auto object-contain object-left">
             <span class="text-3xl font-semibold text-[#7C3AED] lowercase tracking-tight">artiv</span>
         </div>
 
         <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Selamat datang kembali</h1>
-        <p class="text-gray-500 mt-1 mb-8">Masuk untuk melanjutkan ke akunmu</p>
+        <p class="text-gray-500 mt-1 mb-6 sm:mb-8">Masuk untuk melanjutkan ke akunmu</p>
 
         @if (session('status'))
             <div class="mb-6 text-sm font-medium text-green-600">{{ session('status') }}</div>
@@ -57,7 +58,7 @@
                         autofocus
                         autocomplete="username"
                         placeholder="nama@email.com"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
                 </div>
 
@@ -83,13 +84,14 @@
                         required
                         autocomplete="current-password"
                         placeholder="••••••••"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
 
+                    {{-- [RESPONSIVE] perbesar area tap tombol toggle password tanpa ubah layout visual --}}
                     <button
                         type="button"
                         onclick="const i=document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password';"
-                        class="text-gray-400 hover:text-gray-600 shrink-0"
+                        class="text-gray-400 hover:text-gray-600 shrink-0 p-2.5 -m-2.5 flex items-center justify-center"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
@@ -104,8 +106,9 @@
                 @enderror
             </div>
 
-            <div class="flex items-center justify-between pt-1">
-                <label class="inline-flex items-center gap-2 text-sm text-gray-600">
+            {{-- [RESPONSIVE] izinkan wrap & area tap minimal 40px di mobile --}}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-2 text-sm text-gray-600 min-h-[40px] sm:min-h-0">
                     <input
                         type="checkbox"
                         name="remember"
@@ -115,7 +118,7 @@
                 </label>
 
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-sm text-[#7C3AED] hover:underline">
+                    <a href="{{ route('password.request') }}" class="text-sm text-[#7C3AED] hover:underline inline-flex items-center min-h-[40px] sm:min-h-0">
                         Lupa kata sandi?
                     </a>
                 @endif

@@ -3,16 +3,16 @@
 @section('title', 'Beri Ulasan')
 
 @section('content')
-<div class="min-h-[70vh] bg-slate-100 px-4 py-10">
+<div class="min-h-[70dvh] bg-slate-100 px-0 sm:px-4 py-4 sm:py-10">
     <form method="POST" action="#"
-          class="mx-auto w-full max-w-2xl rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+          class="mx-auto w-full max-w-2xl rounded-2xl bg-white p-4 shadow-sm sm:p-8">
         @csrf
 
         <div class="text-center">
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#D5FC55] shadow">
                 <svg class="h-7 w-7 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
-            <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Pesanan Selesai! Bagaimana Pengalaman Anda?</h1>
+            <h1 class="mt-5 text-xl sm:text-2xl font-extrabold text-slate-900">Pesanan Selesai! Bagaimana Pengalaman Anda?</h1>
             <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
                 Berikan penilaian untuk membantu Kreator berkembang dan menjaga standar kualitas kurasi di ARTIV.
             </p>
@@ -29,19 +29,19 @@
         <hr class="my-5 border-slate-200">
 
         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Skor Kepuasan Keseluruhan</p>
-        <div class="mt-2 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
+        <div class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 sm:px-5 py-4">
             <div class="flex gap-1" id="stars" role="radiogroup" aria-label="Skor kepuasan">
                 @for ($i = 1; $i <= 5; $i++)
                     <button type="button" data-value="{{ $i }}" role="radio" aria-checked="false"
                             aria-label="{{ $i }} bintang"
-                            class="star rounded text-slate-300 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D28D9]">
+                            class="star w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center rounded text-slate-300 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D28D9]">
                         <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                     </button>
                 @endfor
             </div>
             <input type="hidden" name="rating" id="rating" value="{{ old('rating') }}">
 
-            <div class="border-l border-slate-200 pl-5 text-right">
+            <div class="border-t sm:border-t-0 sm:border-l border-slate-200 pt-3 sm:pt-0 sm:pl-5 w-full sm:w-auto text-center sm:text-right">
                 <p class="text-2xl font-extrabold text-[#6D28D9]">
                     <span id="rating-number">0.0</span>
                     <span class="text-sm font-medium text-slate-400">/ 5.0</span>
@@ -81,13 +81,13 @@
 
         <hr class="my-6 border-slate-200">
 
-        <div class="flex justify-end gap-3">
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
             <a href="{{ route('customer.pesanan') }}"
-                class="rounded-full border border-[#6D28D9] px-6 py-2.5 text-xs font-semibold text-[#6D28D9] hover:bg-violet-50">
+                class="w-full sm:w-auto text-center min-h-[40px] inline-flex items-center justify-center rounded-full border border-[#6D28D9] px-6 py-2.5 text-xs font-semibold text-[#6D28D9] hover:bg-violet-50">
                 Lewati
             </a>
             <button type="submit" id="btn-submit" disabled
-                    class="rounded-full bg-[#D5FC55] px-6 py-2.5 text-xs font-bold text-slate-900 shadow transition hover:bg-[#C5EC45] disabled:cursor-not-allowed disabled:opacity-50">
+                    class="w-full sm:w-auto min-h-[40px] rounded-full bg-[#D5FC55] px-6 py-2.5 text-xs font-bold text-slate-900 shadow transition hover:bg-[#C5EC45] disabled:cursor-not-allowed disabled:opacity-50">
                 Kirim Review →
             </button>
         </div>

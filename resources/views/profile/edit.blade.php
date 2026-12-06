@@ -14,11 +14,13 @@
 @section('title', 'Profil Saya')
 
 @section('content')
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+    {{-- [RESPONSIVE] hilangkan double padding horizontal di mobile (admin/designer layout sudah p-6) & rapikan jarak vertikal --}}
+    <div class="max-w-4xl mx-auto px-0 sm:px-6 lg:px-8 py-2 sm:py-8 w-full space-y-6 sm:space-y-8">
 
         <!-- Card 1: Informasi Pribadi & Kontak -->
-        <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
-            <div class="flex items-center justify-between mb-6 pb-4 border-b border-neutral-100">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200/80 p-4 sm:p-8">
+            {{-- [RESPONSIVE] izinkan header card wrap di mobile agar badge peran tidak terpotong --}}
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-neutral-100">
                 <div>
                     <h2 class="text-lg font-bold text-neutral-900">Informasi Pribadi & Kontak</h2>
                 </div>
@@ -42,9 +44,9 @@
                 @method('patch')
 
                 <!-- Avatar & Status Section -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-neutral-50/60 border border-neutral-100 rounded-2xl p-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5 bg-neutral-50/60 border border-neutral-100 rounded-2xl p-4 sm:p-5">
                     <!-- Kiri: Foto Profil & Upload Form -->
-                    <div class="flex items-center gap-5">
+                    <div class="flex items-center gap-4 sm:gap-5 min-w-0">
                         <div class="relative shrink-0">
                             @if ($user->avatar_url)
                                 <img src="{{ \App\Helpers\R2Helper::url($user->avatar_url) }}" alt="{{ $user->full_name }}"
@@ -61,8 +63,9 @@
 
                         <div class="space-y-2">
                             <!-- Form Upload Foto -->
-                            <div class="flex items-center gap-3">
-                                <label class="cursor-pointer font-semibold text-sm text-[#745BB8] hover:underline">
+                            {{-- [RESPONSIVE] tap target minimal 40px untuk aksi foto --}}
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label class="cursor-pointer font-semibold text-sm text-[#745BB8] hover:underline inline-flex items-center min-h-[40px] sm:min-h-0">
                                     <span>Ubah Foto</span>
                                     <input type="file" form="form-avatar-upload" name="avatar" accept="image/png, image/jpeg, image/jpg, image/gif"
                                         class="hidden" onchange="document.getElementById('form-avatar-upload').submit()">
@@ -71,7 +74,7 @@
                                 @if ($user->avatar_url)
                                     <span class="text-neutral-300">|</span>
                                     <button type="button" onclick="document.getElementById('form-avatar-destroy').submit()" 
-                                        class="text-xs text-neutral-500 hover:text-red-600 transition">Hapus Foto</button>
+                                        class="text-xs text-neutral-500 hover:text-red-600 transition inline-flex items-center min-h-[40px] sm:min-h-0">Hapus Foto</button>
                                 @endif
                             </div>
 
@@ -83,7 +86,8 @@
 
                     <!-- Kanan: Status Ketersediaan (Khusus Designer) -->
                     @if ($user->isDesigner() && $user->designerStat)
-                        <div class="min-w-[220px] md:border-l md:border-neutral-200 md:pl-6">
+                        {{-- [RESPONSIVE] lebar penuh di mobile tanpa min-w tetap --}}
+                        <div class="w-full md:w-auto min-w-0 md:min-w-[220px] md:border-l md:border-neutral-200 md:pl-6">
                             <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">
                                 Status Ketersediaan
                             </label>
@@ -179,7 +183,7 @@
                 <!-- Single Submit Button -->
                 <div class="flex justify-end pt-2">
                     <button type="submit"
-                        class="px-6 py-3 bg-[#745BB8] hover:bg-[#6349a7] text-white font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2">
+                        class="w-full sm:w-auto justify-center px-6 py-3 bg-[#745BB8] hover:bg-[#6349a7] text-white font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 min-h-[44px]">
                         
                         <span>Simpan Perubahan</span>
                     </button>
@@ -200,7 +204,7 @@
         </div>
 
         <!-- Card 2: Keamanan Akun & Kata Sandi -->
-        <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-6 sm:p-8">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200/80 p-4 sm:p-8">
             <div class="mb-6 pb-4 border-b border-neutral-100">
                 <h2 class="text-lg font-bold text-neutral-900">Keamanan Akun & Kata Sandi</h2>
                 <p class="text-xs sm:text-sm text-neutral-500 mt-0.5">Pastikan kata sandi Anda menggunakan kombinasi
@@ -218,10 +222,11 @@
                         class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                         <input id="current_password" type="password" name="current_password" required
                             placeholder="••••••••••••"
-                            class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
+                            class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
+                        {{-- [RESPONSIVE] perbesar area tap tombol toggle password --}}
                         <button type="button"
                             onclick="const i=document.getElementById('current_password'); i.type = i.type === 'password' ? 'text' : 'password';"
-                            class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none"
+                            class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none p-2.5 -m-2.5 flex items-center justify-center"
                             aria-label="Tampilkan atau sembunyikan kata sandi">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                 stroke-width="1.6">
@@ -244,10 +249,10 @@
                             class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                             <input id="new_password" type="password" name="password" required
                                 placeholder="Minimal 8 karakter"
-                                class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
+                                class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
                             <button type="button"
                                 onclick="const i=document.getElementById('new_password'); i.type = i.type === 'password' ? 'text' : 'password';"
-                                class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none"
+                                class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none p-2.5 -m-2.5 flex items-center justify-center"
                                 aria-label="Tampilkan atau sembunyikan kata sandi">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.6">
@@ -269,10 +274,10 @@
                             class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#745BB8] focus-within:ring-2 focus-within:ring-[#745BB8]/15 transition bg-neutral-50">
                             <input id="new_password_confirmation" type="password" name="password_confirmation" required
                                 placeholder="Ulangi password baru"
-                                class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
+                                class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm bg-transparent">
                             <button type="button"
                                 onclick="const i=document.getElementById('new_password_confirmation'); i.type = i.type === 'password' ? 'text' : 'password';"
-                                class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none"
+                                class="text-gray-400 hover:text-gray-600 shrink-0 focus:outline-none p-2.5 -m-2.5 flex items-center justify-center"
                                 aria-label="Tampilkan atau sembunyikan kata sandi">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.6">
@@ -291,7 +296,7 @@
 
                 <div class="flex justify-end pt-2">
                     <button type="submit"
-                        class="px-6 py-3 bg-[#745BB8] hover:bg-[#6349a7] text-white font-bold text-sm rounded-2xl shadow-sm transition">
+                        class="w-full sm:w-auto px-6 py-3 bg-[#745BB8] hover:bg-[#6349a7] text-white font-bold text-sm rounded-2xl shadow-sm transition min-h-[44px]">
                         Perbarui Password
                     </button>
                 </div>

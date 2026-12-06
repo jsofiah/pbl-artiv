@@ -6,14 +6,14 @@
 
 <div class="mb-6">
     <a href="{{ route('admin.katalog.edit', $product->id) }}"
-       class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3 py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
+       class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3.5 py-2.5 lg:px-3 lg:py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
         </svg>
         Kembali ke Edit Katalog
     </a>
-    <h1 class="text-3xl font-extrabold text-slate-900">Varian Tipe Paket</h1>
-    <p class="text-slate-500 mt-1.5">{{ $product->name }}</p>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Varian Tipe Paket</h1>
+    <p class="text-sm sm:text-base text-slate-500 mt-1.5 break-words">{{ $product->name }}</p>
 </div>
 
 @if (session('status'))
@@ -38,7 +38,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-4"
                  x-data="{ edit: false }">
 
-                <div x-show="!edit" class="flex items-start gap-4">
+                <div x-show="!edit" class="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
                     <div class="w-20 h-20 rounded-xl bg-slate-100 border border-slate-200 shrink-0 overflow-hidden flex items-center justify-center">
                         @if ($tier->thumbnail_url)
                             <img src="{{ \App\Helpers\R2Helper::url($tier->thumbnail_url) }}"
@@ -68,17 +68,18 @@
                         @endif
                     </div>
 
-                    <div class="flex flex-col gap-1 shrink-0">
+                    <div class="flex flex-row sm:flex-col gap-2 sm:gap-1 w-full sm:w-auto shrink-0">
                         <button type="button" @click="edit = true"
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                                class="flex-1 sm:flex-none min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
                             Edit
                         </button>
                         <form method="POST" action="{{ route('admin.katalog.tiers.destroy', [$product->id, $tier->id]) }}"
+                                class="flex-1 sm:flex-none"
                                 onsubmit="return confirm('Hapus tier {{ e($tier->name) }}?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-600 transition">
+                                    class="w-full min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-600 transition">
                                 Hapus
                             </button>
                         </form>
@@ -97,7 +98,7 @@
                         <p class="text-sm font-bold text-slate-900">Edit Tier: {{ $tier->name }}</p>
                     </div>
 
-                    <div class="flex items-start gap-3">
+                    <div class="flex flex-col sm:flex-row items-start gap-3">
                         <div class="w-20 h-20 rounded-xl bg-slate-100 border border-slate-200 shrink-0 overflow-hidden flex items-center justify-center">
                             <img x-ref="previewImg"
                                     src="{{ $tier->thumbnail_url ? \App\Helpers\R2Helper::url($tier->thumbnail_url) : '' }}"
@@ -176,13 +177,13 @@
                         </span>
                     </div>
 
-                    <div class="flex gap-2 pt-2 border-t border-slate-100">
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
                         <button type="submit"
-                                class="px-4 py-2 rounded-lg bg-[#6D28D9] text-white text-xs font-semibold hover:bg-[#5B21B6] transition">
+                                class="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-[#6D28D9] text-white text-xs font-semibold hover:bg-[#5B21B6] transition">
                             Simpan Perubahan
                         </button>
                         <button type="button" @click="edit = false"
-                                class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
+                                class="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
                             Batal
                         </button>
                     </div>
@@ -196,7 +197,7 @@
     </div>
 
     <div class="space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
             <h2 class="text-lg font-bold text-slate-900 mb-4">Tambah Tier Baru</h2>
 
             <form method="POST" action="{{ route('admin.katalog.tiers.store', $product->id) }}"

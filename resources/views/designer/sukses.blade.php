@@ -32,11 +32,12 @@
     }
 </style>
 
-<div class="mx-auto py-8">
-    <div class="mb-10 text-center">
-        <div class="relative mx-auto mb-6 flex h-28 w-28 items-center justify-center">
+{{-- [RESPONSIVE] padding vertikal ringkas di mobile --}}
+<div class="mx-auto py-4 sm:py-8">
+    <div class="mb-8 sm:mb-10 text-center">
+        <div class="relative mx-auto mb-6 flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
             <span class="sukses-pulse absolute inset-0 rounded-full bg-[#D5FC55]/60"></span>
-            <span class="sukses-ring relative flex h-24 w-24 items-center justify-center rounded-full bg-[#6D28D9] shadow-xl shadow-[#6D28D9]/30 ring-8 ring-[#6D28D9]/10">
+            <span class="sukses-ring relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-[#6D28D9] shadow-xl shadow-[#6D28D9]/30 ring-8 ring-[#6D28D9]/10">
                 <svg class="h-12 w-12 text-[#D5FC55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <path class="sukses-check" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -47,7 +48,7 @@
             Berhasil
         </span>
 
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#1E1B39] mb-3">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#1E1B39] mb-3">
             Order Berhasil Diambil!
         </h1>
         <p class="mx-auto max-w-md text-slate-500 leading-relaxed">
@@ -57,8 +58,9 @@
 
     <section class="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
 
-        <div class="relative flex items-center gap-5 p-6 border-b border-slate-100 bg-gradient-to-br from-[#F3F1FA] to-white">
-            <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#6D28D9]/10">
+        {{-- [RESPONSIVE] stack header card di mobile & padding ringkas --}}
+        <div class="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 sm:p-6 border-b border-slate-100 bg-gradient-to-br from-[#F3F1FA] to-white">
+            <div class="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#6D28D9]/10">
                 @if ($thumbUrl)
                     <img src="{{ $thumbUrl }}" alt="Thumbnail {{ $order->product->name ?? '' }}"
                          class="h-full w-full object-cover"
@@ -77,12 +79,12 @@
                         Sedang Dikerjakan
                     </span>
                 </div>
-                <h2 class="truncate text-2xl font-bold text-[#1E1B39]">{{ $order->product->name ?? 'Jasa' }}</h2>
+                <h2 class="truncate text-xl sm:text-2xl font-bold text-[#1E1B39]">{{ $order->product->name ?? 'Jasa' }}</h2>
                 <p class="text-sm text-slate-500">{{ $order->productTier->name ?? '-' }}</p>
             </div>
         </div>
 
-        <div class="grid gap-3 p-6 sm:grid-cols-3">
+        <div class="grid gap-3 p-4 sm:p-6 sm:grid-cols-3">
             <div class="flex items-center gap-3 rounded-2xl border border-slate-100 p-4 transition hover:border-[#6D28D9]/30 hover:bg-[#F3F1FA]/50">
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F1FA] text-[#6D28D9]">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -138,20 +140,20 @@
             </div>
         </div>
 
-        <div class="relative mx-6 mb-6 overflow-hidden rounded-2xl bg-[#6D28D9] px-6 py-5">
+        <div class="relative mx-4 sm:mx-6 mb-5 sm:mb-6 overflow-hidden rounded-2xl bg-[#6D28D9] px-4 sm:px-6 py-4 sm:py-5">
             <span class="absolute inset-y-0 left-0 w-1.5 bg-[#D5FC55]"></span>
-            <div class="flex items-center justify-between gap-4 pl-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 pl-2">
                 <div class="flex items-center gap-2">
                     <p class="text-sm font-medium text-white/70">Total Budget</p>
                 </div>
 
-                <p class="text-3xl font-extrabold tracking-tight text-[#D5FC55]">
+                <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#D5FC55]">
                     Rp {{ number_format($order->total_price ?? 0, 0, ',', '.') }}
                 </p>
             </div>
         </div>
 
-        <div class="border-t border-slate-100 px-6 pb-7 pt-5">
+        <div class="border-t border-slate-100 px-4 sm:px-6 pb-6 sm:pb-7 pt-5">
             <h3 class="mb-4 font-bold text-[#1E1B39]">Langkah Berikutnya</h3>
             <ol class="relative space-y-5">
                 <span class="absolute left-3 top-3 bottom-3 w-px bg-[#6D28D9]/15" aria-hidden="true"></span>

@@ -45,11 +45,10 @@
         }
     }" class="space-y-6">
 
-        {{-- Header Halaman --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-2">
             <div>
-                <h1 class="text-3xl font-extrabold text-slate-900">Monitoring Pesanan</h1>
-                <p class="text-slate-500 mt-1.5">Pantau progress pekerjaan desainer dan verifikasi bukti pembayaran customer.
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Monitoring Pesanan</h1>
+                <p class="text-sm sm:text-base text-slate-500 mt-1.5">Pantau progress pekerjaan desainer dan verifikasi bukti pembayaran customer.
                 </p>
             </div>
         </div>
@@ -157,19 +156,18 @@
             </div>
         </div>
 
-        {{-- Main Tab Switcher Utama --}}
-        <div class="border-b border-slate-200 mb-6 flex items-center gap-8">
+        <div class="border-b border-slate-200 mb-6 flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar">
             <button type="button" @click="tab = 'pekerjaan'"
                 :class="tab === 'pekerjaan' ? 'border-[#6D28D9] text-[#6D28D9]' :
                     'border-transparent text-slate-500 hover:text-slate-700'"
-                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2">
+                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap shrink-0">
                 Progress Pekerjaan
             </button>
 
             <button type="button" @click="tab = 'pembayaran'"
                 :class="tab === 'pembayaran' ? 'border-[#6D28D9] text-[#6D28D9]' :
                     'border-transparent text-slate-500 hover:text-slate-700'"
-                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 relative">
+                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 relative whitespace-nowrap shrink-0">
                 Verifikasi Pembayaran
                 @if (($stats['pending_payments'] ?? 0) > 0)
                     <span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -187,7 +185,7 @@
             <button type="button" @click="tab = 'refund'"
                 :class="tab === 'refund' ? 'border-purple-600 text-purple-600' :
                     'border-transparent text-gray-500 hover:text-gray-700'"
-                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 relative">
+                class="pb-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 relative whitespace-nowrap shrink-0">
                 Refund
                 @if ($refunds->count() > 0)
                     <span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -200,33 +198,31 @@
         {{-- ==================== TAB 1: PROGRESS PEKERJAAN ==================== --}}
         <div x-show="tab === 'pekerjaan'" x-cloak>
             <form action="{{ route('admin.monitoring') }}" method="GET"
-                class="flex flex-wrap items-center justify-end gap-3 mb-6 w-full">
+                class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-end gap-3 mb-6 w-full">
                 <input type="hidden" name="tab" value="pekerjaan">
 
-                {{-- Search Bar --}}
                 <div
-                    class="bg-white rounded-full shadow-sm border border-slate-200 p-1.5 flex items-center gap-2 w-full flex-1">
-                    <div class="pl-3 text-slate-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="size-4">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                        </svg>
-                    </div>
+                    class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm w-full lg:flex-1 min-w-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
                     <input type="text" name="q" value="{{ request('q') }}"
                         placeholder="Cari order, customer..."
-                        class="flex-1 bg-transparent border-none focus:outline-none text-slate-700 placeholder:text-slate-400 px-1 py-1.5 text-sm">
+                        class="min-w-0 flex-1 border-none bg-transparent px-1 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                     <button type="submit"
-                        class="bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-4 py-1.5 rounded-full transition text-sm whitespace-nowrap">
+                        class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#D5FC55] px-4 text-sm font-bold text-neutral-900 transition hover:bg-[#c5ec45] sm:px-6">
                         Cari
                     </button>
                 </div>
 
+                <div class="grid grid-cols-2 gap-2 w-full lg:w-auto lg:flex lg:items-center lg:gap-3">
                 {{-- Filter Status Order --}}
-                <div x-data="{ open: false }" class="relative">
-                    <button type="button" @click="open = !open"
-                        class="flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-4 pr-3 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[190px] justify-between">
-                        <span>
+                <div x-data="{ open: false }" class="relative min-w-0 lg:w-auto">
+                    <button type="button" @click="open = !open" aria-label="Filter Status Order"
+                        class="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto h-11 bg-white border border-slate-200 rounded-full pl-3.5 sm:pl-4 pr-3 text-xs sm:text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-0 lg:min-w-[190px] justify-between">
+                        <span class="truncate">
                             @php
                                 $statusLabels = [
                                     '' => 'Semua Status',
@@ -242,13 +238,13 @@
                             @endphp
                             {{ $statusLabels[request('status_order')] ?? 'Semua Status' }}
                         </span>
-                        <svg class="w-4 h-4 text-slate-500 transition" :class="open ? 'rotate-180' : ''" fill="none"
+                        <svg class="w-4 h-4 text-slate-500 transition shrink-0" :class="open ? 'rotate-180' : ''" fill="none"
                             stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
                     <div x-show="open" @click.outside="open = false"
-                        class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0"
+                        class="absolute z-30 mt-2 left-0 lg:left-auto lg:right-0 w-full min-w-[12rem] bg-white border border-slate-200 rounded-2xl shadow-lg py-2"
                         style="display: none;">
                         @foreach ($statusLabels as $val => $label)
                             <a href="{{ route('admin.monitoring', array_merge(request()->except('status_order', 'page'), ['tab' => 'pekerjaan', 'status_order' => $val])) }}"
@@ -260,10 +256,10 @@
                 </div>
 
                 {{-- Urutkan --}}
-                <div x-data="{ open: false }" class="relative">
-                    <button type="button" @click="open = !open"
-                        class="flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-4 pr-3 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[190px] justify-between">
-                        <span>
+                <div x-data="{ open: false }" class="relative min-w-0 lg:w-auto">
+                    <button type="button" @click="open = !open" aria-label="Urutkan"
+                        class="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto h-11 bg-white border border-slate-200 rounded-full pl-3.5 sm:pl-4 pr-3 text-xs sm:text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-0 lg:min-w-[190px] justify-between">
+                        <span class="truncate">
                             @php
                                 $sortLabels = [
                                     'terbaru' => 'Terbaru',
@@ -271,15 +267,15 @@
                                     'deadline' => 'Mendekati Deadline',
                                 ];
                             @endphp
-                            Urutkan: {{ $sortLabels[request('sort')] ?? 'Terbaru' }}
+                            <span class="hidden sm:inline">Urutkan: </span>{{ $sortLabels[request('sort')] ?? 'Terbaru' }}
                         </span>
-                        <svg class="w-4 h-4 text-slate-500 transition" :class="open ? 'rotate-180' : ''" fill="none"
+                        <svg class="w-4 h-4 text-slate-500 transition shrink-0" :class="open ? 'rotate-180' : ''" fill="none"
                             stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
                     <div x-show="open" @click.outside="open = false"
-                        class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0"
+                        class="absolute z-30 mt-2 right-0 w-full min-w-[12rem] bg-white border border-slate-200 rounded-2xl shadow-lg py-2"
                         style="display: none;">
                         @foreach ($sortLabels as $val => $label)
                             <a href="{{ route('admin.monitoring', array_merge(request()->except('sort', 'page'), ['tab' => 'pekerjaan', 'sort' => $val])) }}"
@@ -289,40 +285,41 @@
                         @endforeach
                     </div>
                 </div>
+                </div>
             </form>
 
             {{-- Tabel Pekerjaan --}}
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-slate-600">
-                        <thead class="bg-slate-50 border-b border-slate-100">
+                    <table class="w-full min-w-[780px] text-left text-sm text-slate-600 border-separate border-spacing-0">
+                        <thead class="bg-slate-50">
                             <tr>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Kode &
+                                <th class="sticky left-0 z-20 bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-3 sm:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[155px] max-w-[155px] sm:w-auto sm:max-w-none">Kode &
                                     Produk</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                     Customer</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                     Desainer</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Total Harga</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Tenggat Waktu</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Status Pengerjaan</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Detail</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody>
                             @forelse($orders as $order)
-                                <tr class="hover:bg-slate-50/50 transition">
-                                    <td class="px-4 py-3">
-                                        <div class="font-bold text-slate-900 text-sm">{{ $order->order_code }}</div>
-                                        <div class="text-slate-500 mt-0.5 text-xs">
+                                <tr class="group hover:bg-slate-50 transition">
+                                    <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-3 sm:px-4 py-3 w-[155px] max-w-[155px] sm:w-auto sm:max-w-none">
+                                        <div class="font-bold text-slate-900 text-sm break-words">{{ $order->order_code }}</div>
+                                        <div class="text-slate-500 mt-0.5 text-xs break-words">
                                             {{ $order->product->name ?? 'Produk' }}
                                             @if ($order->productTier)
                                                 <span
@@ -332,12 +329,12 @@
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="border-b border-slate-100 px-4 py-3">
                                         <div class="font-medium text-slate-900 text-sm">
                                             {{ $order->customer->full_name ?? '-' }}</div>
                                         <div class="text-slate-400 text-xs">{{ $order->customer->email ?? '' }}</div>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="border-b border-slate-100 px-4 py-3">
                                         @if ($order->designer)
                                             <div class="font-medium text-slate-900 text-sm">
                                                 {{ $order->designer->full_name }}</div>
@@ -349,10 +346,10 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 font-semibold text-slate-900 text-sm text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900 text-sm text-center">
                                         Rp {{ number_format($order->total_price, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-sm text-center">
                                         @if ($order->deadline)
                                             <div
                                                 class="{{ $order->isDeadlineMissed() ? 'text-rose-600 font-bold' : 'text-slate-700' }}">
@@ -366,7 +363,7 @@
                                             <span class="text-slate-400">-</span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         @php
                                             $statusClass = match ($order->status) {
                                                 'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -382,7 +379,7 @@
                                             {{ $order->display_status_label }}
                                         </span>
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         <button type="button"
                                             @click="fetchDetail('{{ route('admin.monitoring.detail', $order->id) }}')"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#6D28D9] bg-purple-50 hover:bg-purple-100 rounded-full transition shadow-sm">
@@ -401,30 +398,44 @@
                     </table>
                 </div>
 
-                <div class="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap p-4">
-                    <p class="text-sm text-slate-500">
+                <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between p-4">
+                    <p class="text-sm text-slate-500 text-center sm:text-left">
                         Menampilkan {{ $orders->firstItem() ?? 0 }} - {{ $orders->lastItem() ?? 0 }} dari
                         {{ $orders->total() }} data
                     </p>
 
                     @if ($orders->hasPages())
-                        <div class="flex items-center gap-2">
-                            <a href="{{ $orders->previousPageUrl() ?? '#' }}"
-                                class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $orders->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
-                                &lt; Sebelumnya
+                        @php
+                            $cur = $orders->currentPage();
+                            $last = $orders->lastPage();
+                            $winPages = collect([1, $cur - 1, $cur, $cur + 1, $last])
+                                ->filter(fn ($p) => $p >= 1 && $p <= $last)
+                                ->unique()->sort()->values();
+                        @endphp
+                        <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-2">
+                            <a href="{{ $orders->previousPageUrl() ?? '#' }}" aria-label="Sebelumnya"
+                                class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $orders->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
+                                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                <span class="hidden sm:inline">&lt; Sebelumnya</span>
                             </a>
-                            @for ($i = 1; $i <= $orders->lastPage(); $i++)
+                            @php $prevP = null; @endphp
+                            @foreach ($winPages as $i)
+                                @if ($prevP !== null && $i - $prevP > 1)
+                                    <span class="px-0.5 sm:px-1 text-xs sm:text-sm text-slate-400 shrink-0">...</span>
+                                @endif
                                 <a href="{{ $orders->url($i) }}"
-                                    class="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition
-                                        {{ $i === $orders->currentPage()
+                                    class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-xs sm:text-sm font-semibold shrink-0 transition
+                                        {{ $i === $cur
                                             ? 'bg-[#6D28D9] text-white shadow-sm'
                                             : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                                     {{ $i }}
                                 </a>
-                            @endfor
-                            <a href="{{ $orders->nextPageUrl() ?? '#' }}"
-                                class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $orders->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
-                                Selanjutnya &gt;
+                                @php $prevP = $i; @endphp
+                            @endforeach
+                            <a href="{{ $orders->nextPageUrl() ?? '#' }}" aria-label="Selanjutnya"
+                                class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $orders->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
+                                <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                <span class="hidden sm:inline">Selanjutnya &gt;</span>
                             </a>
                         </div>
                     @endif
@@ -465,54 +476,54 @@
 
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-slate-600">
-                        <thead class="bg-slate-50 border-b border-slate-100">
+                    <table class="w-full min-w-[760px] text-left text-sm text-slate-600 border-separate border-spacing-0">
+                        <thead class="bg-slate-50">
                             <tr>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="sticky left-0 z-20 bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-3 sm:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center w-[130px] max-w-[130px] sm:w-auto sm:max-w-none">
                                     Kode Order</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Pembeli
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Pembeli
                                 </th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Tipe & Metode</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Nominal</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Bukti Transfer</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Status</th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Aksi Verifikasi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody>
                             @forelse($payments as $payment)
                                 <tr x-show="subtab === 'semua' || subtab === '{{ $payment->status }}'" x-cloak
-                                    class="hover:bg-slate-50/50 transition">
-                                    <td class="px-4 py-3 font-bold text-slate-900 text-center">
+                                    class="group hover:bg-slate-50 transition">
+                                    <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-3 sm:px-4 py-3 font-bold text-slate-900 text-center w-[130px] max-w-[130px] sm:w-auto sm:max-w-none break-words">
                                         {{ $payment->order->order_code ?? '-' }}
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="border-b border-slate-100 px-4 py-3">
                                         <div class="font-medium text-slate-900 text-sm">
                                             {{ $payment->order->customer->full_name ?? 'Customer' }}</div>
                                         <div class="text-slate-400 text-xs">{{ $payment->order->customer->email ?? '' }}
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         <span class="capitalize font-medium text-slate-800 text-sm">
                                             {{ str_replace('_', ' ', $payment->type) }}
                                         </span>
                                         <div class="text-slate-400 text-xs uppercase mt-0.5">{{ $payment->method }}</div>
                                     </td>
-                                    <td class="px-4 py-3 font-bold text-slate-900 text-sm text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 font-bold text-slate-900 text-sm text-center">
                                         Rp {{ number_format($payment->amount, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         @if ($payment->proof_url_temp)
                                             <button type="button"
                                                 @click="openModal = true; 
@@ -527,7 +538,7 @@
                                             <span class="text-slate-400 italic text-xs">Tidak ada foto</span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         @if ($payment->status === 'pending')
                                             <span
                                                 class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
@@ -545,7 +556,7 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="border-b border-slate-100 px-4 py-3 text-center">
                                         @if ($payment->isPending())
                                             <div class="flex items-center justify-center gap-2">
                                                 <button type="button"
@@ -584,56 +595,55 @@
             </div>
         </div>
 
-        {{-- ==================== TAB 3: REFUND ==================== --}}
         <div x-show="tab === 'refund'" x-cloak>
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto no-scrollbar">
-                    <table class="w-full text-left text-sm text-slate-600">
-                        <thead class="bg-slate-50 border-b border-slate-100">
+                    <table class="w-full min-w-[680px] text-left text-sm text-slate-600 border-separate border-spacing-0">
+                        <thead class="bg-slate-50">
                             <tr>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="sticky left-0 z-20 bg-slate-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-slate-100 px-3 sm:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center w-[130px] max-w-[130px] sm:w-auto sm:max-w-none">
                                     Kode Order</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                     Customer</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Bank
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Bank
                                     Tujuan</th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Nominal
                                 </th>
-                                <th class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status
+                                <th class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status
                                 </th>
                                 <th
-                                    class="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
+                                    class="border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">
                                     Aksi Verifikasi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody>
                             @forelse($refunds as $refund)
-                                <tr class="hover:bg-gray-50/50 transition">
-                                    <td class="px-6 py-4 font-bold text-slate-900">
+                                <tr class="group hover:bg-gray-50 transition">
+                                    <td class="sticky left-0 z-10 bg-white group-hover:bg-gray-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-gray-100 px-3 sm:px-6 py-4 font-bold text-slate-900 w-[130px] max-w-[130px] sm:w-auto sm:max-w-none break-words">
                                         {{ $refund->order->order_code ?? '-' }}
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="border-b border-gray-100 px-6 py-4">
                                         <div class="font-medium text-slate-900">
                                             {{ $refund->order->customer->full_name ?? '-' }}</div>
                                         <div class="text-slate-400 text-xs">{{ $refund->order->customer->email ?? '' }}
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="border-b border-gray-100 px-6 py-4">
                                         <div class="font-medium text-slate-800">{{ $refund->bank_name }}</div>
                                         <div class="text-slate-500 text-xs">{{ $refund->bank_account_number }}</div>
                                         <div class="text-slate-400 text-xs">a.n. {{ $refund->bank_account_name }}</div>
                                     </td>
-                                    <td class="px-6 py-4 font-bold text-slate-900">
+                                    <td class="border-b border-gray-100 px-6 py-4 font-bold text-slate-900">
                                         Rp {{ number_format($refund->amount, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="border-b border-gray-100 px-6 py-4">
                                         <span
                                             class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                             {{ ucfirst($refund->status) }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="border-b border-gray-100 px-6 py-4 text-center">
                                         @if (!$refund->isCompleted())
                                             <button type="button"
                                                 onclick="document.getElementById('modal-refund-{{ $refund->id }}').classList.remove('hidden')"
@@ -737,7 +747,7 @@
                 style="display: none;">
 
                 <div @click.away="confirmModalOpen = false"
-                    class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4 text-center">
+                    class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto">
                     <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl font-bold"
                         :class="confirmAction === 'ACC' ? 'bg-emerald-50 text-emerald-500' : 'bg-red-50 text-red-500'">
                         <svg x-show="confirmAction === 'ACC'" class="w-7 h-7" fill="none" stroke="currentColor"
@@ -784,20 +794,20 @@
                 x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                 x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+                class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
 
                 <div @click.away="detailModalOpen = false"
-                    class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 space-y-6">
+                    class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-100 space-y-4 sm:space-y-6 max-h-[90dvh] flex flex-col overflow-hidden">
 
                     {{-- Modal Header --}}
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">Detail Monitoring Pengerjaan</h3>
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 sm:pb-4 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Detail Monitoring Pengerjaan</h3>
                             <p class="text-xs text-slate-400 mt-0.5">Informasi lengkap status dan rekam jejak progres
                                 pesanan.</p>
                         </div>
                         <button @click="detailModalOpen = false"
-                            class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition">
+                            class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M6 18L18 6M6 6l12 12" />
@@ -821,10 +831,10 @@
 
                     {{-- Modal Body Data --}}
                     <template x-if="!detailLoading && detailData">
-                        <div class="space-y-6 max-h-[75vh] overflow-y-auto pr-1 no-scrollbar">
+                        <div class="space-y-4 sm:space-y-6 flex-1 min-h-0 max-h-[75dvh] overflow-y-auto pr-1 no-scrollbar">
 
                             {{-- Section 1: Informasi Pesanan --}}
-                            <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-100 space-y-4">
+                            <div class="p-4 sm:p-5 bg-slate-50/80 rounded-2xl border border-slate-100 space-y-4">
                                 <h4
                                     class="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200/60 pb-2">
                                     Informasi Pesanan</h4>
@@ -876,8 +886,8 @@
                             </div>
 
                             {{-- Section 2: Timeline Progress --}}
-                            <div class="p-5 bg-white rounded-2xl border border-slate-100 space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <div class="p-4 sm:p-5 bg-white rounded-2xl border border-slate-100 space-y-4">
+                                <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2">
                                     <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Timeline Progress
                                     </h4>
                                     <span
@@ -888,7 +898,7 @@
                                 <div
                                     class="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
                                     <template x-for="(log, idx) in detailData.logs" :key="log.id || idx">
-                                        <div class="relative flex items-start justify-between gap-4">
+                                        <div class="relative flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-4">
 
                                             {{-- Node Marker Icon --}}
                                             <span
@@ -947,10 +957,10 @@
     @foreach ($refunds as $refund)
         @if (!$refund->isCompleted())
             <div id="modal-refund-{{ $refund->id }}"
-                class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
+                class="hidden fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+                <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative max-h-[90dvh] overflow-y-auto">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="min-w-0">
                             <h3 class="text-lg font-bold text-slate-900">Selesaikan Refund</h3>
                             <p class="text-xs text-slate-500 mt-0.5">
                                 Order: <strong>{{ $refund->order->order_code }}</strong> ·
@@ -959,7 +969,7 @@
                         </div>
                         <button type="button"
                             onclick="document.getElementById('modal-refund-{{ $refund->id }}').classList.add('hidden')"
-                            class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100">
+                            class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M6 18L18 6M6 6l12 12" />
@@ -985,20 +995,20 @@
                             </label>
                             <input type="file" name="proof" accept="image/png,image/jpeg,image/webp,application/pdf"
                                 required
-                                class="w-full text-sm border border-slate-200 rounded-xl file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-[#6D28D9] hover:file:bg-violet-100">
+                                class="w-full min-w-0 max-w-full text-sm border border-slate-200 rounded-xl file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-[#6D28D9] hover:file:bg-violet-100">
                             <p class="text-xs text-slate-400 mt-1.5">
                                 Format: PNG, JPG, WEBP, PDF · Maks. 5 MB
                             </p>
                         </div>
 
-                        <div class="flex gap-2">
+                        <div class="flex flex-col-reverse sm:flex-row gap-2">
                             <button type="button"
                                 onclick="document.getElementById('modal-refund-{{ $refund->id }}').classList.add('hidden')"
-                                class="flex-1 px-4 py-2.5 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50">
+                                class="flex-1 min-h-[40px] px-4 py-2.5 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50">
                                 Batal
                             </button>
                             <button type="submit"
-                                class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">
+                                class="flex-1 min-h-[40px] px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">
                                 Selesaikan & Kirim
                             </button>
                         </div>
@@ -1014,7 +1024,7 @@
             <p class="font-bold text-slate-900 text-sm">Bukti Transfer Refund</p>
             <button type="button" onclick="document.getElementById('modal-preview-refund').classList.add('hidden')"
                     aria-label="Tutup bukti refund"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
+                    class="w-10 h-10 sm:w-8 sm:h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>

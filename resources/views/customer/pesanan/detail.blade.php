@@ -3,11 +3,12 @@
 @section('title', 'Detail Pesanan')
 
 @section('content')
-<div class="max-w-[1280px] mx-auto py-8">
-    <div class="mb-8">
-        <h1 class="text-4xl font-extrabold text-slate-900">Detail Pesanan</h1>
+{{-- [RESPONSIVE] padding dan ukuran heading responsif agar muat di mobile --}}
+<div class="max-w-[1280px] mx-auto py-4 lg:py-8">
+    <div class="mb-5 lg:mb-8">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">Detail Pesanan</h1>
         <div class="w-14 h-1.5 bg-[#6D28D9] rounded-full mt-2 mb-4"></div>
-        <p class="text-slate-500 max-w-2xl">
+        <p class="text-sm sm:text-base text-slate-500 max-w-2xl">
             Pantau perkembangan pengerjaan proyek dan komunikasi langsung dengan desainer.
         </p>
     </div>
@@ -31,14 +32,16 @@
             Sistem sedang mencarikan designer baru dengan prioritas <strong>Urgent</strong>. Jika kamu tidak ingin menunggu lebih lama, kamu memiliki hak untuk mengajukan pengembalian dana.
         </p>
     </div>
+    {{-- [RESPONSIVE] tinggi tombol refund >= 40px dan full-width di mobile --}}
     <button type="button" onclick="document.getElementById('modal-refund').classList.remove('hidden')"
-            class="whitespace-nowrap px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-xl hover:bg-rose-700 transition shadow-sm">
+            class="w-full md:w-auto text-center whitespace-nowrap px-4 py-2.5 min-h-[40px] bg-rose-600 text-white text-sm font-semibold rounded-xl hover:bg-rose-700 transition shadow-sm">
         Ajukan Refund
     </button>
 </div>
 
-<div id="modal-refund" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+{{-- [RESPONSIVE] modal refund dibatasi max-h-[90dvh] dengan overflow-y-auto dan padding adaptif --}}
+<div id="modal-refund" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative max-h-[90dvh] overflow-y-auto">
         <h3 class="text-xl font-bold text-slate-900 mb-2">Ajukan Pengembalian Dana</h3>
         <p class="text-sm text-slate-500 mb-5">Silakan isi data rekening tujuan. Admin akan memproses pengembalian dana dalam 1-3 hari kerja.</p>
 

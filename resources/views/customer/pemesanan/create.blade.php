@@ -11,7 +11,7 @@
 @endunless
 
 @section('content')
-<div class="max-w-5xl mx-auto py-8">
+<div class="max-w-5xl mx-auto py-4 lg:py-8">
         <div x-data="pemesananForm" x-init="setup(@js([
             'tiers' => $tiers,
             'expressFees' => $expressFeeMap,
@@ -25,18 +25,19 @@
             'briefNote' => old('brief_note', $pemesananData['brief_note'] ?? ''),
         ]))">
 
-    <div class="mb-8">
+    <div class="mb-6 lg:mb-8">
         <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-[#6D28D9] text-xs font-bold mb-3">
             TAHAP 1 DARI 3 • PENGISIAN FORMULIR
         </span>
-        <h1 class="text-4xl font-extrabold text-slate-900">Form Pemesanan</h1>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">Form Pemesanan</h1>
         <div class="w-14 h-1.5 bg-[#6D28D9] rounded-full mt-2 mb-3"></div>
-        <p class="text-slate-500 max-w-2xl">Lengkapi detail pesananmu agar desainer dapat memahami kebutuhan</p>
+        <p class="text-sm sm:text-base text-slate-500 max-w-2xl">Lengkapi detail pesananmu agar desainer dapat memahami kebutuhan</p>
     </div>
 
-    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 mb-6">
-        <div class="flex items-center gap-4">
-            <div class="w-20 h-20 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+    {{-- [RESPONSIVE] stack vertikal di mobile agar info jasa dan tombol ubah tidak berhimpitan --}}
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
                 @php
                     $thumbUrl = \App\Helpers\R2Helper::url($product->thumbnail_url);
                 @endphp
@@ -50,11 +51,11 @@
                     {{ strtoupper(substr($product->name, 0, 1)) }}
                 @endif
             </div>
-            <div class="flex-1">
-                <span class="inline-block px-2.5 py-0.5 rounded-md bg-violet-50 text-[#6D28D9] text-xs font-semibold mb-1">
+            <div class="flex-1 min-w-0">
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-violet-50 text-[#6D28D9] text-xs font-semibold mb-1 max-w-full truncate">
                     {{ $product->name }}
                 </span>
-                <h2 class="font-bold text-xl text-slate-900">{{ $product->name }}</h2>
+                <h2 class="font-bold text-lg sm:text-xl text-slate-900 break-words">{{ $product->name }}</h2>
                 <p class="text-sm text-slate-500">
                     @if ($hasTiers)
                         Harga mulai dari Rp {{ number_format($product->tiers->min('price'), 0, ',', '.') }}
@@ -64,29 +65,49 @@
                 </p>
             </div>
             <a href="{{ route('customer.katalog.detail', $product->id) }}"
-                class="shrink-0 px-4 py-2 rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
+                class="w-full sm:w-auto text-center shrink-0 px-4 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9] transition">
                 Ubah Jasa
             </a>
         </div>
     </div>
 
-    <form action="{{ route('customer.pemesanan.ringkasan', $product->id) }}" method="POST" enctype="multipart/form-data">
+    @php
+        $qtyStep = $hasTiers ? 2 : 1;
+        $deadlineStep = $hasTiers ? 3 : 2;
+    @endphp
+    <form action="{{ route('customer.pemesanan.ringkasan', $product->id) }}" method="POST" enctype="multipart/form-data"
+          x-data="{ activeSection: 1, showExpressFees: false }"
+          @invalid.capture="const s = $event.target.closest('[data-section]')?.dataset.section; if (s) activeSection = Number(s);"
+          class="pb-28 lg:pb-0">
         @csrf
 
         @if ($hasTiers)
-            <div class="mb-8">
-                <h3 class="flex items-center gap-2 font-bold text-lg text-slate-900 mb-4">
-                    <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold">1</span>
-                    Pilih Paket Desain
-                </h3>
+            <div data-section="1" class="mb-4 lg:mb-8 rounded-2xl lg:rounded-none border border-slate-100 lg:border-0 bg-white lg:bg-transparent p-3.5 sm:p-4 lg:p-0 shadow-sm lg:shadow-none">
+                <button type="button"
+                        @click="if (window.innerWidth < 1024) activeSection = activeSection === 1 ? 0 : 1"
+                        class="w-full flex items-center justify-between gap-2 text-left lg:cursor-default lg:mb-4">
+                    <span class="flex items-center gap-2 min-w-0 font-bold text-base sm:text-lg text-slate-900">
+                        <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold shrink-0">1</span>
+                        <span class="truncate">Pilih Paket Desain</span>
+                    </span>
+                    <span class="flex items-center gap-2 shrink-0 lg:hidden">
+                        <span x-show="activeSection !== 1" class="text-xs font-semibold text-[#6D28D9] max-w-[155px] truncate">
+                            <span x-text="selectedTierName"></span> · Rp <span x-text="formatNumber(tierPrice)"></span>
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 transition-transform" :class="activeSection === 1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </span>
+                </button>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div x-show="activeSection === 1" class="mt-3 lg:mt-0 lg:!block">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                     @foreach ($product->tiers as $tier)
                         @php
                             $isPopular = $loop->index === 1;
                             $isSelected = old('product_tier_id', $defaultTier?->id) == $tier->id;
                         @endphp
-                        <label class="relative border-2 rounded-2xl p-5 cursor-pointer transition"
+                        <label class="relative border-2 rounded-2xl p-3.5 sm:p-5 cursor-pointer transition"
                                 :class="selectedTier === '{{ $tier->id }}' ? 'border-[#6D28D9] bg-violet-50/50' : 'border-slate-200 hover:border-[#6D28D9]/50'">
 
                             @if ($isPopular)
@@ -96,9 +117,9 @@
                             @endif
 
                             <input type="radio" name="product_tier_id" value="{{ $tier->id }}" class="hidden"
-                                    x-model="selectedTier" required>
+                                    x-model="selectedTier" @change="if (window.innerWidth < 1024) activeSection = 2" required>
 
-                            <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center justify-between mb-2 sm:mb-3">
                                 <span class="text-xs font-bold text-slate-500 uppercase">{{ $tier->name }}</span>
                                 <span class="w-5 h-5 rounded-full flex items-center justify-center transition"
                                         :class="selectedTier === '{{ $tier->id }}' ? 'bg-[#6D28D9]' : 'border-2 border-slate-300'">
@@ -108,13 +129,13 @@
                                 </span>
                             </div>
 
-                            <p class="text-2xl font-extrabold text-[#6D28D9]">
+                            <p class="text-xl sm:text-2xl font-extrabold text-[#6D28D9]">
                                 Rp {{ number_format($tier->price, 0, ',', '.') }}
-                                <span class="text-sm font-normal text-slate-500">/ desain</span>
+                                <span class="text-xs sm:text-sm font-normal text-slate-500">/ desain</span>
                             </p>
 
                             @if ($tier->description)
-                                <ul class="mt-4 space-y-1.5 text-sm text-slate-600">
+                                <ul class="mt-2.5 sm:mt-4 space-y-1 sm:space-y-1.5 text-xs sm:text-sm text-slate-600 line-clamp-2 lg:line-clamp-none">
                                     @foreach (explode("\n", $tier->description) as $feature)
                                         @if (trim($feature))
                                             <li class="flex items-start gap-2">
@@ -133,61 +154,89 @@
                 @error('product_tier_id')
                     <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
                 @enderror
+                </div>
             </div>
         @else
             <input type="hidden" name="product_tier_id" value="">
         @endif
 
-        <div class="mb-8">
-            <h3 class="flex items-center gap-2 font-bold text-lg text-slate-900 mb-4">
-                <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold">
-                    {{ $hasTiers ? 2 : 1 }}
+        <div data-section="{{ $qtyStep }}" class="mb-4 lg:mb-8 rounded-2xl lg:rounded-none border border-slate-100 lg:border-0 bg-white lg:bg-transparent p-3.5 sm:p-4 lg:p-0 shadow-sm lg:shadow-none">
+            <button type="button"
+                    @click="if (window.innerWidth < 1024) activeSection = activeSection === {{ $qtyStep }} ? 0 : {{ $qtyStep }}"
+                    class="w-full flex items-center justify-between gap-2 text-left lg:cursor-default lg:mb-4">
+                <span class="flex items-center gap-2 min-w-0 font-bold text-base sm:text-lg text-slate-900">
+                    <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold shrink-0">
+                        {{ $qtyStep }}
+                    </span>
+                    <span class="truncate">Jumlah Pesanan</span>
                 </span>
-                Jumlah Pesanan
-            </h3>
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between gap-4">
+                <span class="flex items-center gap-2 shrink-0 lg:hidden">
+                    <span x-show="activeSection !== {{ $qtyStep }}" class="text-xs font-semibold text-[#6D28D9]">
+                        <span x-text="quantity"></span>x · Rp <span x-text="formatNumber(basePrice)"></span>
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transition-transform" :class="activeSection === {{ $qtyStep }} ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </span>
+            </button>
+
+            <div x-show="activeSection === {{ $qtyStep }}" class="mt-3 lg:mt-0 lg:!block">
+            <div class="bg-slate-50/60 lg:bg-white rounded-xl lg:rounded-2xl p-3 sm:p-5 lg:shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <p class="font-semibold text-slate-900">Kuantitas Lisensi / Variasi</p>
                     <p class="text-sm text-slate-500">Tentukan berapa banyak karakter atau paket lisensi yang ingin Anda pesan.</p>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" @click="decrementQty()"
-                            class="w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
+                <div class="flex w-full sm:w-auto items-center gap-2 shrink-0">
+                    <button type="button" @click="decrementQty()" aria-label="Kurangi jumlah"
+                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
                         </svg>
                     </button>
 
-                    <div class="w-14 h-10 flex items-center justify-center border border-slate-200 rounded-lg font-bold text-slate-900"
+                    <div class="flex-1 min-w-0 sm:flex-none sm:w-14 h-11 sm:h-10 flex items-center justify-center text-center border border-slate-200 bg-white rounded-lg font-bold text-slate-900"
                         x-text="quantity"></div>
 
                     <input type="hidden" name="quantity" :value="quantity">
 
-                    <button type="button" @click="incrementQty()"
-                            class="w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
+                    <button type="button" @click="incrementQty()" aria-label="Tambah jumlah"
+                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
                     </button>
                 </div>
             </div>
+            </div>
         </div>
 
-        <div class="mb-8">
-            <h3 class="flex items-center gap-2 font-bold text-lg text-slate-900 mb-4">
-                <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold">
-                    {{ $hasTiers ? 3 : 2 }}
+        <div data-section="{{ $deadlineStep }}" class="mb-6 lg:mb-8 rounded-2xl lg:rounded-none border border-slate-100 lg:border-0 bg-white lg:bg-transparent p-3.5 sm:p-4 lg:p-0 shadow-sm lg:shadow-none">
+            <button type="button"
+                    @click="if (window.innerWidth < 1024) activeSection = activeSection === {{ $deadlineStep }} ? 0 : {{ $deadlineStep }}"
+                    class="w-full flex items-center justify-between gap-2 text-left lg:cursor-default lg:mb-4">
+                <span class="flex items-center gap-2 min-w-0 font-bold text-base sm:text-lg text-slate-900">
+                    <span class="w-7 h-7 rounded-full bg-[#6D28D9] text-white flex items-center justify-center text-sm font-bold shrink-0">
+                        {{ $deadlineStep }}
+                    </span>
+                    <span class="truncate">Pilih Deadline Pengerjaan</span>
                 </span>
-                Pilih Deadline Pengerjaan
-            </h3>
+                <span class="flex items-center gap-2 shrink-0 lg:hidden">
+                    <span x-show="activeSection !== {{ $deadlineStep }}" class="text-xs font-semibold text-[#6D28D9] max-w-[140px] truncate"
+                          x-text="deadlineOption === 'express' ? ('Express (+Rp ' + formatNumber(expressFee) + ')') : 'Standar'"></span>
+                    <svg class="w-4 h-4 text-slate-400 transition-transform" :class="activeSection === {{ $deadlineStep }} ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </span>
+            </button>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label class="border-2 rounded-2xl p-5 cursor-pointer transition"
+            <div x-show="activeSection === {{ $deadlineStep }}" class="mt-3 lg:mt-0 lg:!block">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                <label class="border-2 rounded-2xl p-4 sm:p-5 cursor-pointer transition"
                         :class="deadlineOption === 'default' ? 'border-[#6D28D9] bg-violet-50/50' : 'border-slate-200 hover:border-[#6D28D9]/50'">
                     <input type="radio" name="deadline_option" value="default" class="hidden"
                             x-model="deadlineOption">
                     <div class="flex items-center gap-3 mb-2">
-                        <span class="w-5 h-5 rounded-full border-2 border-[#6D28D9] flex items-center justify-center">
+                        <span class="w-5 h-5 rounded-full border-2 border-[#6D28D9] flex items-center justify-center shrink-0">
                             <span class="w-2.5 h-2.5 rounded-full transition"
                                     :class="deadlineOption === 'default' ? 'bg-[#6D28D9]' : 'bg-transparent'"></span>
                         </span>
@@ -200,13 +249,13 @@
                     <p class="text-sm font-semibold text-emerald-600 mt-3">Bebas Biaya Tambahan</p>
                 </label>
 
-                <label class="border-2 rounded-2xl p-5 cursor-pointer transition"
+                <label class="border-2 rounded-2xl p-4 sm:p-5 cursor-pointer transition"
                         :class="deadlineOption === 'express' ? 'border-[#6D28D9] bg-violet-50/50' : 'border-slate-200 hover:border-[#6D28D9]/50'">
                     <input type="radio" name="deadline_option" value="express" class="hidden"
                             x-model="deadlineOption">
                     <div class="flex items-center justify-between mb-2">
                         <div class="flex items-center gap-3">
-                            <span class="w-5 h-5 rounded-full border-2 border-[#6D28D9] flex items-center justify-center">
+                            <span class="w-5 h-5 rounded-full border-2 border-[#6D28D9] flex items-center justify-center shrink-0">
                                 <span class="w-2.5 h-2.5 rounded-full transition"
                                         :class="deadlineOption === 'express' ? 'bg-[#6D28D9]' : 'bg-transparent'"></span>
                             </span>
@@ -221,17 +270,25 @@
             </div>
 
             <div x-show="deadlineOption === 'express'" x-transition x-cloak
-                    class="mt-4 bg-violet-50 border border-violet-100 rounded-2xl p-5">
+                    class="mt-4 bg-violet-50 border border-violet-100 rounded-2xl p-4 sm:p-5">
 
                 @if ($expressFees->isNotEmpty())
-                    <div class="bg-white border border-violet-100 rounded-xl p-4 mb-4">
+                    <button type="button" @click="showExpressFees = !showExpressFees"
+                            class="lg:hidden mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] bg-white border border-violet-200 px-3 py-2 rounded-full">
+                        <span x-text="showExpressFees ? 'Sembunyikan biaya per hari' : 'Lihat biaya per hari'"></span>
+                        <svg class="w-3.5 h-3.5 transition-transform" :class="showExpressFees ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <div x-show="showExpressFees" class="lg:!block bg-white border border-violet-100 rounded-xl p-3 sm:p-4 mb-4">
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Informasi Biaya Tambahan Express:</p>
-                        <ul class="space-y-1 text-sm">
+                        <ul class="space-y-0.5 sm:space-y-1 text-xs sm:text-sm">
                             @foreach ($expressFees as $fee)
-                                <li class="flex items-center justify-between rounded px-2 py-1 transition"
+                                <li class="flex items-center justify-between gap-2 rounded px-2 py-0.5 sm:py-1 transition"
                                     :class="selectedFee && selectedFee.id === '{{ $fee->id }}' ? 'bg-violet-100 font-semibold' : ''">
                                     <span class="text-slate-600">{{ $fee->name }}</span>
-                                    <span class="font-bold text-[#6D28D9]">+Rp {{ number_format($fee->fee, 0, ',', '.') }}</span>
+                                    <span class="font-bold text-[#6D28D9] whitespace-nowrap">+Rp {{ number_format($fee->fee, 0, ',', '.') }}</span>
                                 </li>
                             @endforeach
                         </ul>
@@ -254,7 +311,7 @@
                 </div>
 
                 <div x-show="selectedFee" x-cloak
-                    class="mt-4 flex items-center justify-between bg-white border border-violet-200 rounded-xl px-4 py-3">
+                    class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-violet-200 rounded-xl px-4 py-3">
                 <div>
                     <p class="text-xs text-slate-500">Biaya Tambahan Express</p>
                     <p class="font-bold text-slate-900" x-text="selectedFee ? selectedFee.name : '-'"></p>
@@ -272,6 +329,7 @@
             @error('target_deadline')
                 <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
             @enderror
+            </div>
         </div>
 
         <div class="mb-8">
@@ -282,8 +340,8 @@
                 File & Tautan Referensi
             </h3>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <div class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-[#6D28D9] transition cursor-pointer"
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100">
+                <div class="border-2 border-dashed border-slate-300 rounded-2xl p-5 sm:p-8 text-center hover:border-[#6D28D9] transition cursor-pointer"
                         onclick="document.getElementById('reference-files').click()">
                     <div class="w-12 h-12 rounded-full bg-violet-100 flex items-center justify-center mx-auto mb-3">
                         <svg class="w-6 h-6 text-[#6D28D9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -315,7 +373,7 @@
                                         <svg class="w-5 h-5 text-[#6D28D9] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                         </svg>
-                                        <div class="min-w-0">
+                                        <div class="min-w-0 flex-1">
                                             <p class="text-sm font-medium text-slate-700 truncate">{{ $ref['file_name'] }}</p>
                                             <p class="text-xs text-slate-400">
                                                 {{ number_format(($ref['file_size'] ?? 0) / 1024 / 1024, 1) }} MB
@@ -326,7 +384,7 @@
                                     <input type="hidden" name="existing_files[]" value="{{ $ref['file_url'] }}">
 
                                     <button type="button" onclick="openDeleteModal({{ $i }}, 'old-file-{{ $i }}')"
-                                            class="text-slate-400 hover:text-red-500 transition shrink-0 ml-3"
+                                            class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 transition shrink-0 ml-2"
                                             title="Hapus file">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -410,8 +468,8 @@
             </div>
         </div>
 
-        <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm">
-            <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full mx-4 p-6 transform transition-all">
+        <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto transform transition-all">
                 <div class="flex items-center justify-center w-14 h-14 rounded-full bg-red-100 mx-auto mb-4">
                     <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M4.93 19h14.14a2 2 0 001.74-2.97L13.74 4.03a2 2 0 00-3.48 0L3.19 16.03A2 2 0 004.93 19z"/>
@@ -469,43 +527,50 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl px-6 py-4 shadow-sm border border-slate-100">
-            <div class="flex items-center justify-between gap-4">
+        <div class="mt-6 bg-white border border-slate-200 rounded-2xl px-4 py-4 sm:px-6 shadow-sm">
+            <div class="flex flex-row items-center justify-between gap-3 lg:gap-4 max-w-5xl mx-auto">
                 <a href="{{ route('customer.katalog.detail', $product->id) }}"
-                    class="shrink-0 px-5 py-3 rounded-xl border-2 border-[#6D28D9]/30 text-[#6D28D9] font-semibold hover:bg-violet-50 transition inline-flex items-center gap-2">
+                    class="hidden lg:inline-flex justify-center shrink-0 px-5 py-3 rounded-xl border-2 border-[#6D28D9]/30 text-[#6D28D9] font-semibold hover:bg-violet-50 transition items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
                     </svg>
                     Kembali
                 </a>
 
-                <div class="flex items-center gap-4 ml-auto">
-                    <div class="text-right">
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                            Total Estimasi Sementara
+                <div class="flex flex-row items-center justify-between gap-2.5 sm:gap-4 w-full lg:w-auto lg:ml-auto">
+                    <div class="text-left lg:text-right min-w-0">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 truncate">
+                            Total Estimasi<span class="hidden sm:inline"> Sementara</span>
                         </p>
-                        <p class="text-3xl font-extrabold text-slate-900 leading-none">
+                        <p class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 leading-none whitespace-nowrap">
                             Rp <span x-text="formatNumber(totalPrice)"></span>
-                            <span class="text-xs font-semibold text-slate-400 align-middle">IDR</span>
+                            <span class="hidden sm:inline text-xs font-semibold text-slate-400 align-middle">IDR</span>
                         </p>
-                        <p class="text-xs text-slate-400 mt-1">
+                        <p class="hidden sm:block text-xs text-slate-400 mt-1">
                             Paket <span x-text="selectedTierName"></span>
                         </p>
                     </div>
 
-                    <button type="submit"
-                            :disabled="!isFormValid"
-                            :class="!isFormValid ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#c5ec45]'"
-                            class="shrink-0 inline-flex items-center gap-2 bg-[#D5FC55] text-neutral-900 font-bold px-6 py-3 rounded-xl transition shadow-sm">
-                        Lanjutkan ke Ringkasan
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-                        </svg>
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="{{ route('customer.katalog.detail', $product->id) }}"
+                            class="lg:hidden inline-flex items-center justify-center px-3 py-2.5 min-h-[44px] rounded-xl border border-[#6D28D9]/30 text-xs font-semibold text-[#6D28D9] hover:bg-violet-50 transition">
+                            Kembali
+                        </a>
+                        <button type="submit"
+                                :disabled="!isFormValid"
+                                :class="!isFormValid ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#c5ec45]'"
+                                class="inline-flex items-center justify-center gap-2 bg-[#D5FC55] text-neutral-900 font-bold px-4 sm:px-6 py-2.5 sm:py-3 min-h-[44px] rounded-xl transition shadow-sm text-sm whitespace-nowrap">
+                            <span class="sm:hidden">Lanjutkan</span>
+                            <span class="hidden sm:inline">Lanjutkan ke Ringkasan</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="border-t border-slate-100 pt-3 mt-3">
+            <div class="hidden lg:block border-t border-slate-100 pt-3 mt-3">
                 <p class="text-xs text-slate-400 flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -562,7 +627,7 @@
             row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-2';
 
             row.innerHTML = `
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
                     <svg class="w-5 h-5 text-[#6D28D9] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -572,7 +637,7 @@
                     </div>
                 </div>
                 <button type="button" onclick="removeFile(${index})"
-                        class="text-slate-400 hover:text-red-500 transition shrink-0 ml-3"
+                        class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 transition shrink-0 ml-2"
                         title="Batalkan unggahan">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -598,9 +663,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
             </svg>
             <input type="url" name="reference_links[]" placeholder="https://drive/file/..."
-                    class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
+                    class="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
             <button type="button" onclick="this.parentElement.remove()"
-                    class="text-slate-400 hover:text-red-500 transition shrink-0"
+                    class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition shrink-0"
                     title="Hapus tautan">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>

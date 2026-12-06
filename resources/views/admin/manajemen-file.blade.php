@@ -96,16 +96,14 @@
         {{-- Header Halaman --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
             <div>
-                <h1 class="text-3xl font-extrabold text-slate-900">Manajemen File</h1>
-                <p class="text-slate-500 mt-1.5">Kelola hasil desain dan file referensi dari customer maupun desainer.</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Manajemen File</h1>
+                <p class="text-sm sm:text-base text-slate-500 mt-1.5">Kelola hasil desain dan file referensi dari customer maupun desainer.</p>
             </div>
         </div>
 
-        {{-- Filter, Search & Tab Navigasi --}}
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3 mb-6">
 
-            {{-- Tab Navigasi Async (Pill Style) --}}
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="order-3 lg:order-none flex items-center gap-2 flex-wrap">
                 <button type="button" @click="switchTab('deliverables')"
                     :class="tab === 'deliverables' ? 'bg-[#6D28D9] border-[#6D28D9] text-white shadow-sm' :
                         'bg-white border-slate-300 text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]'"
@@ -126,41 +124,38 @@
                 </button>
             </div>
 
-            {{-- Form Search & Sort --}}
-            <div class="flex items-center gap-2 flex-wrap ml-auto">
-                <form @submit.prevent="fetchTableData()" class="flex items-center gap-2">
+            <div class="order-1 lg:order-none flex items-center gap-2 flex-wrap w-full lg:w-auto lg:ml-auto">
+                <form @submit.prevent="fetchTableData()" class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-2 w-full lg:w-auto">
 
                     {{-- Input Cari --}}
                     <div
-                        class="bg-white rounded-full shadow-sm border border-slate-200 p-1.5 flex items-center gap-2 w-[320px]">
-                        <div class="pl-3 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="size-4">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                            </svg>
-                        </div>
+                        class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm w-full sm:w-[320px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
                         <input type="text" x-model="search" @keyup.enter="fetchTableData()"
                             placeholder="Cari file atau Order ID..."
-                            class="flex-1 bg-transparent border-none focus:outline-none text-slate-700 placeholder:text-slate-400 px-1 py-1.5 text-sm">
+                            class="min-w-0 flex-1 border-none bg-transparent px-1 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                         <button type="button" @click="fetchTableData()"
-                            class="bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-3 py-1.5 rounded-full transition text-xs whitespace-nowrap">
+                            class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#D5FC55] px-4 text-sm font-bold text-neutral-900 transition hover:bg-[#c5ec45] sm:px-6">
                             Cari
                         </button>
                     </div>
 
                     {{-- Dropdown Sort (Alpine Dropdown) --}}
-                    <div x-data="{ open: false }" class="relative">
-                        <button type="button" @click="open = !open"
-                            class="flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-4 pr-3 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[190px] justify-between">
-                            <span x-text="sort === 'terbaru' ? 'Urutkan: Terbaru' : 'Urutkan: Terlama'"></span>
-                            <svg class="w-4 h-4 text-slate-500 transition" :class="open ? 'rotate-180' : ''" fill="none"
+                    <div x-data="{ open: false }" class="relative w-full sm:w-auto">
+                        <button type="button" @click="open = !open" aria-label="Urutkan"
+                            class="flex items-center gap-2 w-full sm:w-auto h-11 bg-white border border-slate-200 rounded-full pl-4 pr-3 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-0 sm:min-w-[190px] justify-between">
+                            <span class="truncate"><span class="hidden sm:inline">Urutkan: </span><span x-text="sort === 'terbaru' ? 'Terbaru' : 'Terlama'"></span></span>
+                            <svg class="w-4 h-4 text-slate-500 transition shrink-0" :class="open ? 'rotate-180' : ''" fill="none"
                                 stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div x-show="open" @click.outside="open = false"
-                            class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0"
+                            class="absolute z-30 mt-2 left-0 lg:left-auto lg:right-0 w-full min-w-[12rem] bg-white border border-slate-200 rounded-2xl shadow-lg py-2"
                             style="display: none;">
                             <button type="button" @click="sort = 'terbaru'; open = false; fetchTableData()"
                                 class="block w-full text-left px-5 py-2 text-sm transition"
@@ -216,9 +211,8 @@
             @method('delete')
         </form>
 
-        {{-- Modal Konfirmasi --}}
-        <dialog id="modal-delete-all" class="rounded-3xl p-0 backdrop:bg-black/50 w-full max-w-md">
-            <div class="p-6 sm:p-8">
+        <dialog id="modal-delete-all" class="rounded-3xl p-0 backdrop:bg-black/50 w-[calc(100%-1.5rem)] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto">
+            <div class="p-5 sm:p-8">
                 <div class="text-center mb-5">
                     <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 flex items-center justify-center mb-3">
                         <svg class="w-7 h-7 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -244,14 +238,14 @@
                         class="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm focus:outline-none focus:border-rose-500 focus:bg-white transition">
                 </div>
 
-                <div class="flex gap-3 justify-end">
+                <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-end">
                     <button type="button" onclick="document.getElementById('modal-delete-all').close()"
-                        class="px-6 py-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-sm rounded-2xl transition">
+                        class="w-full sm:w-auto min-h-[40px] px-6 py-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-sm rounded-2xl transition">
                         Batal
                     </button>
                     <button type="button" id="btn-confirm-delete" disabled
                         onclick="document.getElementById('form-delete-all-attachments').submit()"
-                        class="px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-2xl shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        class="w-full sm:w-auto min-h-[40px] px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-2xl shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Ya, Hapus Semua
                     </button>
                 </div>
@@ -300,7 +294,7 @@
                 style="display: none;">
 
                 <div @click.away="previewModalOpen = false"
-                    class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl border border-slate-100 gap-4">
+                    class="bg-white rounded-3xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl border border-slate-100 gap-4">
 
                     {{-- Header Modal --}}
                     <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5 shrink-0">
@@ -352,13 +346,13 @@
                                 {{-- Format Gambar --}}
                                 <template x-if="previewName.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)">
                                     <img :src="previewUrl" :alt="previewName"
-                                        class="max-w-full max-h-[calc(90vh-10rem)] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
+                                        class="max-w-full max-h-[calc(90dvh-10rem)] w-auto h-auto rounded-xl object-contain shadow-sm border border-slate-200">
                                 </template>
 
                                 {{-- Format PDF --}}
                                 <template x-if="previewName.match(/\.(pdf)$/i)">
                                     <iframe :src="previewUrl"
-                                        class="w-full h-[62vh] max-h-[calc(90vh-10rem)] rounded-xl border-0 shadow-sm"></iframe>
+                                        class="w-full h-[62dvh] max-h-[calc(90dvh-10rem)] rounded-xl border-0 shadow-sm"></iframe>
                                 </template>
 
                                 {{-- Format Lain --}}
@@ -395,11 +389,11 @@
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                 x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+                class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
                 style="display: none;">
 
                 <div @click.away="deleteModalOpen = false"
-                    class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4 text-center">
+                    class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto">
                     <div
                         class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto text-2xl font-bold">
                         !</div>

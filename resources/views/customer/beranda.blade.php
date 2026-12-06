@@ -103,8 +103,8 @@
                     @php
                         $heroProduct1 = $heroProducts[0] ?? null;
                         $heroProduct2 = $heroProducts[1] ?? null;
-                        $heroImg1 = $heroProduct1 ? \App\Helpers\R2Helper::url($heroProduct1->thumbnail_url) : null;
-                        $heroImg2 = $heroProduct2 ? \App\Helpers\R2Helper::url($heroProduct2->thumbnail_url) : null;
+                        $heroImg1 = $heroProduct1 ? \App\Helpers\R2Helper::url($heroProduct1['thumbnail_url']) : null;
+                        $heroImg2 = $heroProduct2 ? \App\Helpers\R2Helper::url($heroProduct2['thumbnail_url']) : null;
                     @endphp
 
                     <div class="artiv-hero-card absolute left-[40%] top-0 w-[27%] -rotate-6 hover:rotate-0 hover:scale-105 transition-transform duration-500 z-30" style="--d:.45s">
@@ -112,12 +112,14 @@
                             <div class="aspect-[4/3] rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#7C3AED] to-[#D5FC55] flex items-end p-2 relative overflow-hidden">
                                 @if($heroImg1)
                                     <img src="{{ $heroImg1 }}"
-                                        alt="{{ $heroProduct1->name }}"
+                                        alt="{{ $heroProduct1['name'] }}"
+                                        fetchpriority="high"
+                                        decoding="async"
                                         class="absolute inset-0 w-full h-full object-cover">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                                 @endif
                                 <span class="relative z-10 text-[8px] sm:text-[10px] font-black text-white leading-tight">
-                                    {{ $heroProduct1 ? \Illuminate\Support\Str::limit($heroProduct1->name, 20) : 'Idea in motion' }}
+                                    {{ $heroProduct1 ? \Illuminate\Support\Str::limit($heroProduct1['name'], 20) : 'Idea in motion' }}
                                 </span>
                             </div>
                         </div>
@@ -128,12 +130,12 @@
                             <div class="aspect-[3/4] rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#7C3AED] to-[#D5FC55] flex items-end p-2 relative overflow-hidden">
                                 @if($heroImg2)
                                     <img src="{{ $heroImg2 }}"
-                                        alt="{{ $heroProduct2->name }}"
+                                        alt="{{ $heroProduct2['name'] }}"
                                         class="absolute inset-0 w-full h-full object-cover">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                                 @endif
                                 <span class="relative z-10 text-[8px] sm:text-[10px] font-black text-white leading-tight">
-                                    {{ $heroProduct2 ? \Illuminate\Support\Str::limit($heroProduct2->name, 20) : 'Idea in motion' }}
+                                    {{ $heroProduct2 ? \Illuminate\Support\Str::limit($heroProduct2['name'], 20) : 'Idea in motion' }}
                                 </span>
                             </div>
                         </div>
@@ -204,7 +206,7 @@
         </div>
     </section>
 
-    <section id="artiv-how-scroll" class="artiv-how-scroll artiv-bleed relative">
+    <section id="artiv-how-scroll" class="artiv-how-scroll artiv-bleed relative w-full">
 
         <div id="artiv-how-stage" class="artiv-how-stage relative h-screen overflow-hidden flex items-center justify-center text-white">
             <div id="artiv-how-bg" class="absolute inset-0 bg-gradient-to-b from-[#6D28D9] via-[#5B21B6] to-[#4C1D95]"></div>
@@ -342,13 +344,13 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @foreach($categoryGroups as $label => $group)
                 <a href="{{ route('customer.katalog', ['category' => $label]) }}"
-                aria-label="Lihat kategori {{ $label }}"
-                class="group block text-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6D28D9]/30">
+                    aria-label="Lihat kategori {{ $label }}"
+                    class="category-folder-group group block text-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6D28D9]/30">
 
                     {{-- Folder dan teks bergerak bersama --}}
-                    <div class="transition-transform duration-500 ease-out
-                                group-hover:translate-y-16
-                                md:group-hover:translate-y-20">
+                    <div class="category-folder-inner transition-transform duration-500 ease-out
+                        group-hover:translate-y-16
+                        md:group-hover:translate-y-20">
 
                         {{-- Folder --}}
                         <x-folder size="xs"
@@ -357,7 +359,7 @@
                             imgRight="{{ $categoryThumbs[$label][2] ?? 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400' }}" />
 
                         {{-- Nama kategori --}}
-                        <p class="font-bold text-slate-900 text-sm mt-8 transition-colors duration-300 group-hover:text-[#6D28D9]">
+                        <p class="category-folder-label font-bold text-slate-900 text-sm mt-8 transition-colors duration-300 group-hover:text-[#6D28D9]">
                             {{ $label }}
                         </p>
 
@@ -375,41 +377,44 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             @forelse ($popularProducts ?? [] as $product)
                 @php
-                    $thumbUrl = \App\Helpers\R2Helper::url($product->thumbnail_url);
-                    $minPrice = $product->tiers->min('price') ?? $product->price ?? 0;
+                    $thumbUrl = \App\Helpers\R2Helper::url($product['thumbnail_url']);
+                    $minPrice = $product['min_price'];
                 @endphp
-                <a href="{{ route('customer.katalog.detail', $product->id) }}"
+                <a href="{{ route('customer.katalog.detail', $product['id']) }}"
                     class="bg-white rounded-2xl shadow-sm border border-slate-100 hover:border-[#6D28D9] hover:shadow-md transition overflow-hidden group">
 
                     <div class="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-violet-100 to-violet-200">
                         @if ($thumbUrl)
-                            <img src="{{ $thumbUrl }}" alt="{{ $product->name }}"
+                            <img src="{{ $thumbUrl }}" alt="{{ $product['name'] }}"
+                                loading="lazy" decoding="async" width="400" height="300"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div class="w-full h-full hidden items-center justify-center absolute inset-0">
                                 <span class="text-5xl font-extrabold text-[#6D28D9]/40">
-                                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                                    {{ strtoupper(substr($product['name'], 0, 1)) }}
                                 </span>
                             </div>
                         @else
                             <div class="w-full h-full flex items-center justify-center">
                                 <span class="text-5xl font-extrabold text-[#6D28D9]/40">
-                                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                                    {{ strtoupper(substr($product['name'], 0, 1)) }}
                                 </span>
                             </div>
                         @endif
 
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#D5FC55] text-neutral-900 text-[10px] font-bold uppercase tracking-wide z-10">
-                            {{ $product->name }}
+                            {{ $product['name'] }}
                         </span>
                     </div>
 
                     <div class="p-4">
                         <h3 class="font-bold text-slate-900 leading-tight mb-2 line-clamp-2 min-h-[3rem]">
-                            {{ $product->name }}
+                            {{ $product['name'] }}
                         </h3>
                         <p class="text-sm text-slate-500 line-clamp-2 mb-3 min-h-[2.5rem]">
-                            {{ $product->description ?? 'Jasa desain profesional dengan hasil berkualitas tinggi.' }}
+                            {{ $product['description']
+                                ? \Illuminate\Support\Str::limit(strip_tags($product['description']), 80)
+                                : 'Jasa desain profesional dengan hasil berkualitas tinggi.' }}
                         </p>
 
                         <div class="flex items-end justify-between">
@@ -483,334 +488,9 @@
 @endsection
 
 @push('styles')
-<style>
-    .artiv-homepage{isolation:isolate;color:#171326}
-    html{overflow-x:clip}
-    .artiv-bleed{width:100vw;margin-left:calc(50% - 50vw);max-width:none}
-    .artiv-bleed--tilt{width:104vw;margin-left:calc(50% - 52vw)}
-    .artiv-doodles{z-index:-1;opacity:.3}
-    .artiv-doodle-path{fill:none!important;stroke:#7C3AED!important;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 12;vector-effect:non-scaling-stroke;animation:artiv-doodle-drift 18s ease-in-out infinite alternate}
-    .artiv-doodle-path--two{stroke:#D5FC55!important;animation-duration:22s;animation-direction:alternate-reverse}
-    .artiv-doodle-path--three{stroke:#8B5CF6!important;animation-duration:26s}
-    @keyframes artiv-doodle-drift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
-
-    .artiv-intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#6d28d9;animation:artiv-intro-out .8s cubic-bezier(.7,0,.2,1) 1.15s forwards;pointer-events:none}
-    .artiv-intro-logo{font-size:clamp(4rem,12vw,8rem);font-weight:900;letter-spacing:-.09em;color:white;animation:artiv-logo-pop .8s cubic-bezier(.2,1.5,.5,1) both}
-    .artiv-intro-logo span{color:#d5fc55}
-    .artiv-intro-caption{margin-top:-.5rem;font-size:.65rem;letter-spacing:.35em;font-weight:800;color:#e9ddff;opacity:0;animation:artiv-caption-in .4s ease .45s forwards}
-    @keyframes artiv-logo-pop{from{transform:scale(.45) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-    @keyframes artiv-caption-in{to{opacity:1}}
-    @keyframes artiv-intro-out{to{opacity:0;visibility:hidden}}
-
-    .artiv-homepage{--ease-out:cubic-bezier(.22,1,.36,1)}
-
-    .artiv-ornament{font-weight:900;pointer-events:none;will-change:transform,opacity;
-        animation:artiv-ornament-float 5s ease-in-out infinite}
-    .artiv-ornament:nth-of-type(even){animation-duration:6.5s}
-    .artiv-ornament:nth-of-type(3n){animation-duration:7.5s}
-    @keyframes artiv-ornament-float{
-        0%,100%{transform:translateY(0) rotate(0deg) scale(1);opacity:.45}
-        50%{transform:translateY(-14px) rotate(18deg) scale(1.15);opacity:.9}
-    }
-
-    .artiv-homepage > section:first-of-type .blur-3xl{animation:artiv-breathe 9s ease-in-out infinite alternate;will-change:scale,opacity}
-    @keyframes artiv-breathe{from{scale:1;opacity:.75}to{scale:1.12;opacity:1}}
-
-    .artiv-hero-card{
-        --dur:6.5s;--amp:-10px;
-        will-change:translate,scale,opacity;
-        transition-timing-function:var(--ease-out);
-        animation:
-            artiv-card-in 1.1s var(--ease-out) calc(var(--d,0s) + var(--artiv-base,0s)) backwards,
-            artiv-card-float var(--dur) ease-in-out calc(var(--d,0s) + var(--artiv-base,0s) + 1.1s) infinite;
-    }
-    .artiv-hero-card:nth-child(even){--dur:7.5s;--amp:-14px}
-    .artiv-hero-card:nth-child(3n){--dur:5.8s;--amp:-8px}
-    @keyframes artiv-card-in{
-        from{opacity:0;translate:0 44px;scale:.86;filter:blur(8px)}
-        60%{filter:blur(0)}
-        to{opacity:1;translate:0 0;scale:1;filter:blur(0)}
-    }
-    @keyframes artiv-card-float{
-        0%,100%{translate:calc(var(--mx,0) * var(--depth,0) * 1px) calc(var(--my,0) * var(--depth,0) * 1px)}
-        50%{translate:calc(var(--mx,0) * var(--depth,0) * 1px) calc(var(--my,0) * var(--depth,0) * 1px + var(--amp))}
-    }
-
-    .artiv-draw{stroke-dasharray:700;stroke-dashoffset:700;animation:artiv-draw 7s ease-in-out 1.6s infinite}
-    @keyframes artiv-draw{
-        0%{stroke-dashoffset:700;opacity:1}
-        50%{stroke-dashoffset:0;opacity:1}
-        82%{stroke-dashoffset:0;opacity:1}
-        96%{stroke-dashoffset:0;opacity:0}
-        100%{stroke-dashoffset:700;opacity:0}
-    }
-    .artiv-hero-card circle[r="4"]{transform-box:fill-box;transform-origin:center;animation:artiv-dot 7s ease-in-out 1.6s infinite}
-    @keyframes artiv-dot{
-        0%,46%{opacity:0;transform:scale(0)}
-        54%{opacity:1;transform:scale(1.8)}
-        62%,82%{opacity:1;transform:scale(1)}
-        96%,100%{opacity:0;transform:scale(0)}
-    }
-
-    .artiv-reveal{animation:artiv-reveal 1.1s var(--ease-out) calc(var(--artiv-base,0s) + var(--i,0) * .12s) backwards}
-    @keyframes artiv-reveal{
-        from{opacity:0;translate:0 32px;filter:blur(10px)}
-        to{opacity:1;translate:0 0;filter:blur(0)}
-    }
-    .artiv-underline{stroke-dasharray:320;stroke-dashoffset:320;animation:artiv-underline 1.1s cubic-bezier(.65,0,.25,1) calc(var(--artiv-base,0s) + .9s) forwards}
-    @keyframes artiv-underline{to{stroke-dashoffset:0}}
-
-    .artiv-homepage h1 .bg-clip-text{background-size:220% 220%;animation:artiv-shimmer 7s ease-in-out infinite}
-    @keyframes artiv-shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-
-    .artiv-pen{position:absolute;left:0;top:0;display:block;width:16px;height:clamp(170px,24vw,290px);transform:translate(-50%,-100%) rotate(20deg);transform-origin:50% 100%;z-index:40;pointer-events:none;will-change:transform}
-    .artiv-pen.is-fixed{position:fixed}
-    .artiv-pen-body{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 14px 12px rgba(30,16,80,.35));
-        animation:artiv-card-in .8s cubic-bezier(.2,1,.5,1) calc(var(--artiv-base,0s) + .4s) backwards}
-    .artiv-pen-shaft{position:absolute;left:0;right:0;top:0;bottom:9%;border-radius:9px 9px 3px 3px;background:linear-gradient(90deg,#3d3660 0%,#17122b 48%,#0d0a1a 100%)}
-    .artiv-pen-shaft::after{content:"";position:absolute;left:24%;top:5%;bottom:8%;width:12%;border-radius:9999px;background:rgba(255,255,255,.2)}
-    .artiv-pen-band{position:absolute;left:0;right:0;top:16%;height:4.5%;background:#D5FC55}
-    .artiv-pen-tip{position:absolute;left:0;right:0;bottom:0;height:11%;background:linear-gradient(90deg,#d9d5ea,#8f89ac);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
-
-    .artiv-marquee{animation:artiv-marquee 28s linear infinite}
-    @keyframes artiv-marquee{to{transform:translateX(-50%)}}
-
-    #artiv-how-bg{opacity:0}
-    .artiv-how-stage{--row-h:min(78svh,580px);--row-gap:20px}
-    @media(min-width:1024px){.artiv-how-stage{--row-h:min(62vh,440px);--row-gap:24px}}
-    .artiv-track{position:absolute;left:0;right:0;top:50%;margin-top:calc(var(--row-h) / -2);z-index:10;padding:0 1.5rem;opacity:0;will-change:transform}
-    .artiv-row{height:var(--row-h);margin-bottom:var(--row-gap);will-change:transform,opacity}
-    .artiv-card{min-height:14rem}
-    .artiv-how-dots{opacity:0}
-    .artiv-dot{width:8px;height:8px;border-radius:9999px;background:rgba(255,255,255,.3);transition:all .3s ease}
-    .artiv-dot.is-active{width:28px;background:#D5FC55}
-    .artiv-wheel{animation:artiv-wheel 1.6s ease-in-out infinite}
-    @keyframes artiv-wheel{0%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,10px);opacity:0}}
-
-    .artiv-how--static .artiv-how-stage{height:auto;display:block;padding:4rem 0}
-    .artiv-how--static #artiv-how-bg{opacity:1}
-    .artiv-how--static .artiv-scroll-circle,
-    .artiv-how--static .artiv-how-dots{display:none}
-    .artiv-how--static .artiv-how-intro{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding:3rem 1.5rem}
-    .artiv-how--static .artiv-track{position:relative!important;top:auto!important;margin-top:0!important;opacity:1!important;visibility:visible!important;transform:none!important}
-    .artiv-how--static .artiv-row{opacity:1!important;transform:none!important;height:auto;margin-bottom:3rem}
-    .artiv-how--static .artiv-card{min-height:18rem}
-
-    @media(prefers-reduced-motion:reduce){
-        .artiv-doodle-path,.artiv-ornament,.artiv-intro-logo,.artiv-intro-caption,.artiv-hero-card,.artiv-marquee,.artiv-wheel,.artiv-draw,.artiv-reveal,.artiv-underline,.artiv-pen-body,
-        .artiv-homepage > section:first-of-type .blur-3xl,
-        .artiv-homepage h1 .bg-clip-text,
-        .artiv-hero-card circle[r="4"]{animation:none!important}
-        .artiv-draw,.artiv-underline{stroke-dashoffset:0}
-        .artiv-intro{display:none}
-    }
-</style>
+    @vite(['resources/css/beranda.css'])
 @endpush
 
 @push('scripts')
-<script>
-    (() => {
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        const initIntro = () => {
-            const intro = document.getElementById('artiv-intro');
-            if (!intro) return false;
-            const removeOnOut = (e) => { if (e.target === intro) intro.remove(); };
-            try {
-                if (sessionStorage.getItem('artiv-intro-seen') === '1' || reduceMotion) {
-                    intro.remove();
-                    return false;
-                }
-                sessionStorage.setItem('artiv-intro-seen', '1');
-                intro.addEventListener('animationend', removeOnOut);
-                return true;
-            } catch (e) {
-                intro.addEventListener('animationend', removeOnOut);
-                return true;
-            }
-        };
-
-        const buildHowScroll = () => {
-            const section = document.getElementById('artiv-how-scroll');
-            const stage   = document.getElementById('artiv-how-stage');
-            const bg      = document.getElementById('artiv-how-bg');
-            if (!section || !stage) return;
-
-            const intro  = section.querySelector('.artiv-how-intro');
-            const track  = document.getElementById('artiv-how-track');
-            const rows   = gsap.utils.toArray('.artiv-row', section);
-            const circle = section.querySelector('.artiv-scroll-circle');
-            const dotsEl = section.querySelector('.artiv-how-dots');
-            const dots   = gsap.utils.toArray('.artiv-dot', section);
-
-            gsap.registerPlugin(ScrollTrigger);
-
-            const pen  = document.getElementById('artiv-pen');
-            const slot = document.getElementById('artiv-pen-slot');
-            const PEN_TILT = 20;
-
-            if (pen && slot) {
-                const r0 = slot.getBoundingClientRect();
-                pen.style.transform = 'none';
-                pen.classList.add('is-fixed');
-                gsap.set(pen, {
-                    xPercent: -50, yPercent: -100, rotation: PEN_TILT,
-                    transformOrigin: '50% 100%', x: r0.left, y: r0.top
-                });
-
-                const slotPoint = () => {
-                    const r = slot.getBoundingClientRect();
-                    return { x: r.left + window.scrollX, y: r.top + window.scrollY };
-                };
-
-                gsap.fromTo(pen,
-                    { x: () => slotPoint().x, y: () => slotPoint().y, rotation: PEN_TILT },
-                    {
-                        x: () => document.documentElement.clientWidth / 2,
-                        y: () => stage.offsetHeight / 2,
-                        rotation: 0,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: section,
-                            start: 0,
-                            end: 'top top',
-                            scrub: 0.6,
-                            invalidateOnRefresh: true,
-                        }
-                    }
-                );
-            }
-
-            const DIM = { opacity: 0.35, scale: 0.96 };
-            const pitch  = () => rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : stage.offsetHeight;
-            const enterY = () => stage.offsetHeight / 2 + rows[0].offsetHeight / 2 + 24;
-
-            gsap.set(bg, { opacity: 0 });
-            gsap.set(circle, { xPercent: -50, yPercent: -50, scale: 1, opacity: 1, transformOrigin: '50% 50%' });
-            gsap.set(dotsEl, { opacity: 0 });
-            gsap.set(intro, { opacity: 0, y: 30 });
-            gsap.set(track, { autoAlpha: 1 });
-            gsap.set(rows, { ...DIM });
-
-            const TOTAL = 108;
-            const activeAt = [40, 57, 75, 93];
-            const setDots = (progress) => {
-                const pos = progress * TOTAL;
-                let active = -1;
-                activeAt.forEach((t, i) => { if (pos >= t) active = i; });
-                dots.forEach((d, i) => d.classList.toggle('is-active', i === active));
-            };
-
-            const tl = gsap.timeline({
-                defaults: { ease: 'none' },
-                scrollTrigger: {
-                    trigger: section,
-                    start: 'top top',
-                    end: () => '+=' + (window.innerHeight * 6),
-                    pin: stage,
-                    scrub: 1.2,
-                    anticipatePin: 1,
-                    invalidateOnRefresh: true,
-                    onUpdate: (self) => setDots(self.progress),
-                }
-            });
-
-            tl.to(circle, {
-                scale: () => (Math.hypot(window.innerWidth, window.innerHeight) / 50) * 1.1,
-                duration: 32,
-                ease: 'power2.inOut'
-            }, 0);
-            tl.to(bg, { opacity: 1, duration: 16 }, 24);
-            tl.to(circle, { opacity: 0, duration: 10, ease: 'power2.out' }, 32);
-            tl.to(dotsEl, { opacity: 1, duration: 6 }, 40);
-
-            if (pen && slot) {
-                tl.to(pen, { autoAlpha: 0, scale: 0.35, duration: 10, ease: 'power2.in' }, 2);
-            }
-
-            tl.to(intro, { opacity: 1, y: 0, duration: 8, ease: 'power2.out' }, 40);
-
-            const LIFT = { duration: 14, ease: 'power1.inOut' };
-            tl.to(intro, { y: () => -stage.offsetHeight * 0.6, opacity: 0, ...LIFT }, 50);
-            tl.fromTo(track, { y: enterY }, { y: 0, ...LIFT }, 50);
-            tl.to(rows[0], { opacity: 1, scale: 1, ...LIFT }, 50);
-
-            [[1, 68], [2, 86]].forEach(([i, t]) => {
-                tl.fromTo(track,
-                    { y: () => -pitch() * (i - 1) },
-                    { y: () => -pitch() * i, ...LIFT, immediateRender: false },
-                    t);
-                tl.to(rows[i - 1], { ...DIM, ...LIFT }, t);
-                tl.to(rows[i], { opacity: 1, scale: 1, ...LIFT }, t);
-            });
-
-            tl.to({}, { duration: 8 }, 100);
-        };
-
-        const initHowScroll = () => {
-            const section = document.getElementById('artiv-how-scroll');
-            if (!section) return;
-
-            const fallback = () => section.classList.add('artiv-how--static');
-
-            if (reduceMotion) return fallback();
-
-            let tries = 0;
-            const tick = () => {
-                if (window.gsap && window.ScrollTrigger) {
-                    buildHowScroll();
-                } else if (tries++ < 40) {
-                    setTimeout(tick, 100);
-                } else {
-                    console.warn('GSAP / ScrollTrigger tidak ter-load, memakai tampilan statis.');
-                    fallback();
-                }
-            };
-            tick();
-        };
-        const initHeroParallax = () => {
-            if (reduceMotion) return;
-            if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-
-            const hero = document.querySelector('.artiv-homepage section');
-            const visual = hero?.querySelector('.artiv-hero-card')?.parentElement;
-            if (!hero || !visual) return;
-
-            visual.querySelectorAll('.artiv-hero-card').forEach((el) => {
-                const z = parseInt(getComputedStyle(el).zIndex, 10) || 0;
-                el.style.setProperty('--depth', (3 + z * 0.45).toFixed(1));
-            });
-
-            let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-            const loop = () => {
-                cx += (tx - cx) * 0.08;
-                cy += (ty - cy) * 0.08;
-                visual.style.setProperty('--mx', cx.toFixed(3));
-                visual.style.setProperty('--my', cy.toFixed(3));
-                raf = (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001)
-                    ? requestAnimationFrame(loop) : null;
-            };
-            const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-
-            hero.addEventListener('pointermove', (e) => {
-                if (e.pointerType !== 'mouse') return;
-                const r = hero.getBoundingClientRect();
-                tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-                ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-                kick();
-            }, { passive: true });
-            hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
-        };
-
-        const introShown = initIntro();
-        document.documentElement.style.setProperty('--artiv-base', introShown ? '1.3s' : '0s');
-        initHeroParallax();
-
-        if (document.readyState === 'complete') {
-            initHowScroll();
-        } else {
-            window.addEventListener('load', initHowScroll, { once: true });
-        }
-    })();
-</script>
+    @vite(['resources/js/beranda.js'])
 @endpush

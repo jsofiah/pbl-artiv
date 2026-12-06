@@ -8,17 +8,18 @@
 ])
 
 @php
+    // [RESPONSIVE] skala ukuran md di bawah sm agar tetap proporsional di layar 360px
     $sizeClasses = [
         'xxs' => 'w-36 h-26 md:w-44 md:h-28',
         'xs'  => 'w-44 h-28 md:w-52 md:h-32',
         'sm'  => 'w-56 h-40 md:w-64 md:h-44',
-        'md'  => 'w-72 h-50 md:w-88 md:h-58',
+        'md'  => 'w-56 h-40 sm:w-72 sm:h-50 md:w-88 md:h-58',
     ];
     $fanCardSize = [
         'xxs' => 'w-20 h-24 md:w-24 md:h-28',
         'xs'  => 'w-24 h-28 md:w-28 md:h-32',
         'sm'  => 'w-28 h-32 md:w-32 md:h-40',
-        'md'  => 'w-32 h-40 md:w-36 md:h-44',
+        'md'  => 'w-28 h-32 sm:w-32 sm:h-40 md:w-36 md:h-44',
     ];
 @endphp
 

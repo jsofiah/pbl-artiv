@@ -24,19 +24,20 @@
      x-transition:leave="transition ease-in duration-150"
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
-     class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+     class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
      @if($dismissible) @click.self="close()" @endif
      style="display: none;">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    {{-- [RESPONSIVE] gunakan 90dvh untuk tinggi modal di mobile browser --}}
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
 
-        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100 shrink-0">
+        <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-100 shrink-0">
             <p class="font-bold text-slate-900 text-sm">
                 Ketentuan Layanan
             </p>
             @if($dismissible)
                 <button type="button" @click="close()"
-                        class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
+                        class="w-10 h-10 lg:w-8 lg:h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
                     </svg>
@@ -44,11 +45,11 @@
             @endif
         </div>
 
-        <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+        <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4">
             @include($termsView)
         </div>
 
-        <div class="px-5 py-3 border-t border-slate-100 shrink-0">
+        <div class="px-4 sm:px-5 py-3 border-t border-slate-100 shrink-0">
             <form @submit.prevent="accept()">
                 <label class="flex items-start gap-3 mb-3 cursor-pointer select-none">
                     {{-- Input asli tetap ada (aksesibilitas, keyboard, x-model), tapi disembunyikan.
@@ -71,20 +72,21 @@
                     </span>
                 </label>
 
-                <div class="flex items-center justify-between gap-2">
+                {{-- [RESPONSIVE] stack tombol modal di mobile agar teks tidak terpotong & tap area >=40px --}}
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2">
                     @if($dismissible)
                         <button type="button" @click="close()"
-                                class="px-4 py-2 text-sm font-semibold text-slate-600 border border-slate-200 rounded-full hover:bg-slate-50 transition">
+                                class="w-full sm:w-auto px-4 py-2.5 sm:py-2 text-sm font-semibold text-slate-600 border border-slate-200 rounded-full hover:bg-slate-50 transition min-h-[40px] sm:min-h-0">
                             Nanti
                         </button>
                     @else
-                        <span></span>
+                        <span class="hidden sm:inline"></span>
                     @endif
 
                     <button type="submit"
                             :disabled="!agreed || loading"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6D28D9] text-white text-sm font-semibold rounded-full
-                                   hover:bg-[#5B21B6] disabled:opacity-40 disabled:cursor-not-allowed transition">
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#6D28D9] text-white text-sm font-semibold rounded-full
+                                   hover:bg-[#5B21B6] disabled:opacity-40 disabled:cursor-not-allowed transition min-h-[44px] sm:min-h-0">
                         <svg x-show="loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>

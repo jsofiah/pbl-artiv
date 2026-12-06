@@ -11,9 +11,10 @@
     $isDesignerPage = request()->routeIs('designer.*');
 @endphp
 
+{{-- [RESPONSIVE] lebar bubble adaptif di mobile tanpa mengubah lg --}}
 <div @class([
-        'flex flex-col items-end ' => $isMe,
-        'max-w-[80%]'             => !$isMe,
+        'flex flex-col items-end max-w-full' => $isMe,
+        'max-w-[88%] sm:max-w-[80%]'         => !$isMe,
     ])
     data-msg-date="{{ $msg->created_at->toDateString() }}"
     @if ($isDeliverable && $deliverable) data-deliverable-id="{{ $deliverable->id }}" @endif
@@ -29,8 +30,8 @@
     </p>
 
     <div @class([
-            'rounded-2xl px-4 py-3 min-w-0 break-all',
-            'bg-[#6D28D9] text-white rounded-tr-sm' => $isMe,
+            'rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 min-w-0 max-w-full break-all',
+            'bg-[#6D28D9] text-white rounded-tr-sm max-w-[88%] sm:max-w-[80%] lg:max-w-full' => $isMe,
             'bg-slate-50 rounded-tl-sm'             => !$isMe,
             'border-2 border-violet-200'            => $isDeliverable && !$isMe,
         ])

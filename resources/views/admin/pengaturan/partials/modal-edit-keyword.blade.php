@@ -35,13 +35,13 @@
             </label>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 mt-2">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-4 border-t border-gray-100 mt-2">
             <button type="button" @click="showEditModal = false"
-                    class="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">
+                    class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">
                 Batal
             </button>
             <button type="submit"
-                    class="px-5 py-2 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-xl transition shadow-sm">
+                    class="w-full sm:w-auto min-h-[40px] px-5 py-2 text-sm font-semibold text-white bg-[#6D28D9] hover:bg-[#5B21B6] rounded-xl transition shadow-sm">
                 Perbarui Keyword
             </button>
         </div>

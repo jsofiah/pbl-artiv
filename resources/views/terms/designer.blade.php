@@ -5,7 +5,8 @@
     memahami, dan menyetujui seluruh ketentuan berikut:
 </p>
 
-<ol class="list-decimal list-inside space-y-3 text-sm text-slate-600">
+{{-- [RESPONSIVE] izinkan wrap kata panjang di layar sempit --}}
+<ol class="list-decimal list-inside space-y-3 text-sm text-slate-600 break-words">
 
     <li>
         <strong>Kewajiban Penyelesaian Pesanan.</strong>

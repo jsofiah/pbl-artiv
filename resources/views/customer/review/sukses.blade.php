@@ -10,15 +10,15 @@
         ->map(fn ($key) => \App\Models\Review::ASPECTS[$key]);
 @endphp
 
-<div class="min-h-[70vh] bg-slate-100 px-4 py-10">
-    <div class="mx-auto w-full max-w-xl rounded-2xl bg-white p-6 text-center shadow-sm sm:p-8">
+<div class="min-h-[70dvh] bg-slate-100 px-0 sm:px-4 py-4 sm:py-10">
+    <div class="mx-auto w-full max-w-xl rounded-2xl bg-white p-4 text-center shadow-sm sm:p-8">
         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#D5FC55] shadow">
             <svg class="h-7 w-7 text-slate-900" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
         </div>
 
         @if ($justSubmitted)
             {{-- Tepat setelah mengirim review --}}
-            <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Terima kasih atas ulasan &amp; penilaian Anda!</h1>
+            <h1 class="mt-5 text-xl sm:text-2xl font-extrabold text-slate-900">Terima kasih atas ulasan &amp; penilaian Anda!</h1>
             <p class="mx-auto mt-2 max-w-sm text-sm text-slate-500">
                 @if ($review->is_public)
                     Ulasan Anda telah berhasil dipublikasikan pada profil Kreator{{ $designerName ? ' ' . $designerName : '' }} dan tercatat pada riwayat pesanan Anda.
@@ -28,7 +28,7 @@
             </p>
         @else
             {{-- Dibuka belakangan dari tab Riwayat Selesai --}}
-            <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Ulasan Anda</h1>
+            <h1 class="mt-5 text-xl sm:text-2xl font-extrabold text-slate-900">Ulasan Anda</h1>
             <p class="mx-auto mt-2 max-w-sm text-sm text-slate-500">
                 Ulasan yang Anda berikan untuk pesanan {{ $order->order_code }}@if ($designerName) bersama {{ $designerName }}@endif.
                 @if ($review->is_public)
@@ -40,7 +40,7 @@
         @endif
 
         <div class="mt-6 rounded-xl border border-violet-100 bg-violet-50/60 p-4 text-left">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <div class="flex">
                         @for ($i = 1; $i <= 5; $i++)
@@ -80,7 +80,7 @@
         </div>
 
         <a href="{{ route('customer.pesanan', ['tab' => 'riwayat']) }}"
-           class="mt-6 inline-block rounded-full bg-[#D5FC55] px-6 py-2.5 text-xs font-bold text-slate-900 shadow hover:bg-[#C5EC45]">
+           class="mt-6 w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center rounded-full bg-[#D5FC55] px-6 py-2.5 text-xs font-bold text-slate-900 shadow hover:bg-[#C5EC45]">
             Kembali ke Pesanan Saya
         </a>
     </div>

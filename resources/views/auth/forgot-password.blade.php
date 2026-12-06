@@ -1,7 +1,8 @@
 <x-guest-layout>
-    <div class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:col-span-2 max-w-md mx-auto w-full">
+    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
+    <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 lg:col-span-2 max-w-md mx-auto w-full min-w-0">
 
-        <div class="mb-8 flex items-center gap-2">
+        <div class="mb-6 sm:mb-8 flex items-center gap-2">
             <img
                 src="{{ asset('assets/logo.png') }}"
                 alt="Artiv"
@@ -14,7 +15,7 @@
             Lupa kata sandi?
         </h1>
 
-        <p class="text-gray-500 mt-1 mb-8 text-sm">
+        <p class="text-gray-500 mt-1 mb-6 sm:mb-8 text-sm">
             Masukkan email kamu, dan kami akan mengirimkan link untuk mengatur ulang kata sandi.
         </p>
 
@@ -56,7 +57,7 @@
                         autofocus
                         autocomplete="email"
                         placeholder="nama@email.com"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
                 </div>
 

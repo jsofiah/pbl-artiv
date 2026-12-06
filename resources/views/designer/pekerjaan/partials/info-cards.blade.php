@@ -39,7 +39,8 @@
             </div>
         </div>
 
-        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+        {{-- [RESPONSIVE] flex-wrap agar badge status tidak terpotong di layar sempit --}}
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs text-slate-500">Status</span>
             <x-shared.ui.badge :variant="$statusVariant" dot>{{ $statusLabel }}</x-shared.ui.badge>
         </div>
@@ -58,9 +59,9 @@
         @endif
 
         @if ($customer)
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
                 <x-shared.ui.avatar :user="$customer" size="md" />
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <p class="font-semibold text-slate-900 truncate">{{ $customer->full_name }}</p>
                     <p class="text-xs text-slate-500 truncate">&#64;{{ $customer->username }}</p>
                 </div>
@@ -68,16 +69,16 @@
         @endif
 
         <div class="grid grid-cols-2 gap-2 mt-4">
-            <div class="bg-slate-50 rounded-lg p-2.5">
+            <div class="bg-slate-50 rounded-lg p-2.5 min-w-0">
                 <p class="text-[10px] text-slate-500 mb-0.5">Tenggat</p>
-                <p class="font-bold text-slate-900 text-xs">
+                <p class="font-bold text-slate-900 text-xs break-words">
                     {{ $order->deadline?->translatedFormat('d M') ?? '-' }}
                 </p>
             </div>
-            <div class="bg-slate-50 rounded-lg p-2.5">
+            <div class="bg-slate-50 rounded-lg p-2.5 min-w-0">
                 <p class="text-[10px] text-slate-500 mb-0.5">Sisa Waktu</p>
                 @if ($order->deadline && $order->status !== 'completed')
-                    <p class="font-bold text-[#6D28D9] text-xs">
+                    <p class="font-bold text-[#6D28D9] text-xs break-words">
                         {{ now()->diffForHumans($order->deadline, true) }}
                     </p>
                 @else
@@ -91,9 +92,10 @@
     <x-shared.ui.card title="BRIEF & REFERENSI">
         @if ($order->brief_note)
             <x-slot:action>
+                {{-- [RESPONSIVE] area tap tombol detail diperbesar di mobile --}}
                 <button type="button"
                         onclick="document.getElementById('brief-modal').style.display = 'flex'"
-                        class="text-xs font-semibold text-[#6D28D9] hover:underline">
+                        class="text-xs font-semibold text-[#6D28D9] hover:underline py-1.5 px-2 -mr-2 inline-flex items-center min-h-[36px] lg:min-h-0 lg:p-0 lg:mr-0">
                     Detail
                 </button>
             </x-slot:action>
@@ -101,7 +103,7 @@
 
         <div class="mb-3">
             @if ($order->brief_note)
-                <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 break-words">
                     {{ $order->brief_note }}
                 </p>
             @else

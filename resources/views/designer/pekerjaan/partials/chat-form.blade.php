@@ -3,7 +3,8 @@
       enctype="multipart/form-data"
       x-data="{ messageText: @js(old('isi', '')), hasFile: false, submitting: false }"
       @submit="if (submitting || (messageText.trim() === '' && !hasFile)) { $event.preventDefault(); return; } submitting = true; const mainEl = document.querySelector('main'); sessionStorage.setItem('artiv_designer_chat_scroll_{{ $order->id }}', JSON.stringify({ win: window.scrollY, main: mainEl ? mainEl.scrollTop : 0 }));"
-      class="border-t border-slate-100 px-4 py-3">
+      {{-- [RESPONSIVE] padding form lebih ringkas di mobile agar muat di 360px --}}
+      class="border-t border-slate-100 px-2.5 sm:px-4 py-2.5 sm:py-3">
     @csrf
 
     <div id="file-preview" class="hidden mb-2 px-2">
@@ -21,7 +22,8 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-2 relative">
+    {{-- [RESPONSIVE] gap rapat di mobile dan min-w-0 pada input agar tidak meluber --}}
+    <div class="flex items-center gap-1 sm:gap-2 relative">
         {{-- Tombol Lampirkan --}}
         <button type="button" id="lampiran-btn"
                 @if ($canUploadFile)
@@ -48,7 +50,7 @@
         <input type="text" name="isi" id="chat-input"
                x-model="messageText"
                placeholder="{{ $isChatOpen ? 'Tulis pesan untuk customer...' : 'Percakapan telah ditutup' }}"
-               class="flex-1 rounded-full px-4 py-2.5 text-sm
+               class="flex-1 min-w-0 rounded-full px-3 sm:px-4 py-2.5 text-sm
                     {{ $isChatOpen
                             ? 'bg-slate-50 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30'
                             : 'bg-slate-100 text-slate-400 placeholder:text-slate-400 cursor-not-allowed' }}"
@@ -71,7 +73,7 @@
         <button type="submit" id="kirim-btn"
                 @if (!$isChatOpen) disabled @else :disabled="submitting || (messageText.trim() === '' && !hasFile)" @endif
                 :class="(submitting || (messageText.trim() === '' && !hasFile)) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer'"
-                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition">
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 min-h-[40px] rounded-full text-sm font-semibold transition">
             <span class="hidden sm:inline" x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
             <svg x-show="!submitting" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
                 <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />

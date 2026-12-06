@@ -91,14 +91,15 @@ function appendMessage(e) {
         }).join('');
     }
 
+    // [RESPONSIVE] lebar gelembung lebih lega di mobile dan tetap 60% di lg
     const bubble = document.createElement('div');
-    bubble.className = 'max-w-[60%]';
+    bubble.className = 'max-w-[88%] sm:max-w-[80%] lg:max-w-[60%]';
     bubble.innerHTML = `
         <p class="text-xs font-semibold text-slate-500 mb-1.5">
             ${escapeHtml(e.sender.full_name)}
             <span class="font-normal text-slate-400">${time} WIB</span>
         </p>
-        <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3">
+        <div class="bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 sm:px-4 sm:py-3 min-w-0 break-words">
             ${e.body ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(e.body)}</p>` : ''}
             ${attachmentsHtml}
         </div>
@@ -250,11 +251,12 @@ function updateDesignerButtons(e) {
         kirimHasilBtn.disabled = !canSendDeliverable;
         kirimHasilBtn.dataset.canSend = canSendDeliverable ? '1' : '0';
 
+        // [RESPONSIVE] pertahankan class responsif tombol kirim hasil saat update realtime
         if (canSendDeliverable) {
-            kirimHasilBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer';
+            kirimHasilBtn.className = 'w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition bg-[#6D28D9] text-white hover:bg-[#5B21B6] cursor-pointer';
             kirimHasilBtn.setAttribute('onclick', "document.getElementById('deliverable-modal').classList.remove('hidden')");
         } else {
-            kirimHasilBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-200 text-slate-400 cursor-not-allowed';
+            kirimHasilBtn.className = 'w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-200 text-slate-400 cursor-not-allowed';
             kirimHasilBtn.removeAttribute('onclick');
         }
     }
