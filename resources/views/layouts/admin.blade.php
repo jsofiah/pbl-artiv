@@ -38,6 +38,7 @@
             font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         }
     </style>
+    @livewireStyles
 </head>
 
 <body class="bg-[#F3F1FA] antialiased relative"
@@ -112,7 +113,7 @@
 
         </div>
     </div>
-
+    @livewireScripts
     @stack('scripts')
     @include('components.shared.modals.confirm')
 

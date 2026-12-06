@@ -1,16 +1,17 @@
 @php
     $menus = [
-        ['label' => 'Dashboard',          'route' => 'designer.dashboard',        'icon' => 'grid'],
-        ['label' => 'Job Pool',           'route' => 'designer.job-pool',         'icon' => 'briefcase'],
-        ['label' => 'Pekerjaan Saya',     'route' => 'designer.pekerjaan.index',   'icon' => 'check'],
-        ['label' => 'Riwayat Pekerjaan',  'route' => 'designer.riwayat',          'icon' => 'history'],
+        ['label' => 'Dashboard',          'route' => 'designer.dashboard',        'icon' => 'grid',      'exact' => true],
+        ['label' => 'Job Pool',           'route' => 'designer.job-pool',         'icon' => 'briefcase', 'exact' => false],
+        ['label' => 'Pekerjaan Saya',     'route' => 'designer.pekerjaan.index',   'icon' => 'check',     'exact' => false],
+        ['label' => 'Riwayat Pekerjaan',  'route' => 'designer.riwayat',          'icon' => 'history',   'exact' => false],
     ];
 @endphp
 
+@persist('designer-sidebar')
 <aside class="sticky top-0 z-40 flex h-screen w-[72px] lg:w-64 shrink-0 flex-col justify-between bg-[#745BB8] select-none transition-all duration-300 shadow-lg lg:shadow-none">
 
     <div class="lg:overflow-y-auto no-scrollbar">
-        <a href="{{ route('designer.dashboard') }}"
+        <a href="{{ route('designer.dashboard') }}" wire:navigate
            title="Ke Dashboard Designer"
            class="flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-6 py-5 border-b border-white/10 hover:bg-white/5 transition">
             <img src="{{ asset('assets/logo-putih.png') }}" alt="Artiv" class="h-8 w-auto shrink-0">
@@ -27,22 +28,26 @@
             <ul class="space-y-1">
                 @foreach ($menus as $menu)
                     @php
-                        $active = request()->routeIs($menu['route'])
-                            || request()->routeIs($menu['route'] . '.*');
+                        $menuUrl = route($menu['route']);
+                        $activeExpr = $menu['exact']
+                            ? "\$store.spa.isActiveExact('{$menuUrl}')"
+                            : "\$store.spa.isActive('{$menuUrl}')";
                     @endphp
                     <li>
-                        <a href="{{ route($menu['route']) }}"
+                        <a href="{{ $menuUrl }}"
+                           wire:navigate
                            title="{{ $menu['label'] }}"
-                           class="group relative flex items-center justify-center lg:justify-start gap-3 rounded-xl p-2.5 lg:px-3 lg:py-2.5 text-sm transition-colors
-                                  {{ $active
-                                        ? 'bg-white/20 text-white font-semibold'
-                                        : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+                           x-data
+                           :class="{{ $activeExpr }}
+                                ? 'bg-white/20 text-white font-semibold'
+                                : 'text-white/70 hover:bg-white/10 hover:text-white'"
+                           class="group relative flex items-center justify-center lg:justify-start gap-3 rounded-xl p-2.5 lg:px-3 lg:py-2.5 text-sm transition-colors text-white/70">
 
-                            @if ($active)
-                                <span class="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#D5FC55]"></span>
-                            @endif
+                            <span x-show="{{ $activeExpr }}" x-cloak
+                                  class="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#D5FC55]"></span>
 
-                            <span class="flex h-5 w-5 items-center justify-center shrink-0 {{ $active ? 'text-[#D5FC55]' : 'text-white/60 group-hover:text-white' }}">
+                            <span class="flex h-5 w-5 items-center justify-center shrink-0"
+                                  :class="{{ $activeExpr }} ? 'text-[#D5FC55]' : 'text-white/60 group-hover:text-white'">
                                 @switch($menu['icon'])
                                     @case('grid')
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5">
@@ -80,7 +85,6 @@
                 @endforeach
             </ul>
         </nav>
-
     </div>
 
     <div class="border-t border-white/10 p-2.5 lg:p-4">
@@ -89,7 +93,8 @@
             $sidebarUser = auth()->user();
             $sidebarAvatarUrl = $sidebarUser?->avatar_url ? \App\Helpers\R2Helper::url($sidebarUser->avatar_url) : null;
         @endphp
-        <div class="mb-3 flex items-center justify-center lg:justify-start gap-3 px-0 lg:px-2" title="{{ $sidebarUser?->full_name ?? 'Designer' }}">
+        <div class="mb-3 flex items-center justify-center lg:justify-start gap-3 px-0 lg:px-2"
+             title="{{ $sidebarUser?->full_name ?? 'Designer' }}">
             <div class="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-sm font-semibold text-white shrink-0 overflow-hidden border border-white/25">
                 @if ($sidebarAvatarUrl)
                     <img src="{{ $sidebarAvatarUrl }}" alt="{{ $sidebarUser?->full_name }}" class="w-full h-full object-cover">
@@ -118,3 +123,4 @@
         </form>
     </div>
 </aside>
+@endpersist

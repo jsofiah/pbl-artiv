@@ -44,6 +44,7 @@
             font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         }
     </style>
+    @livewireStyles 
 </head>
 <body class="bg-[#F3F1FA] antialiased min-h-screen relative"
       x-data="{ showToast: false, message: '', type: 'success' }"
@@ -101,7 +102,8 @@
         </div>
     </div>
 
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {{-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> --}}
+    @livewireScripts
     @stack('scripts')
 
 </body>

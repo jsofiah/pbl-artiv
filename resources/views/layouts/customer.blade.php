@@ -17,6 +17,7 @@
         body { font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; }
     </style>
 
+    @livewireStyles  
     @stack('styles')
 </head>
 <body class="bg-[#F3F1FA] antialiased min-h-screen relative"
@@ -53,8 +54,8 @@
     </main>
 
     <x-customer.footer />
-
     @stack('scripts')
+    @livewireScripts
     @include('components.shared.modals.confirm')
 </body>
 </html>
