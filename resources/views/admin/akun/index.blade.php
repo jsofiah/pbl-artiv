@@ -14,10 +14,10 @@
     {{-- Header --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
         <div>
-            <h1 class="text-3xl font-extrabold text-slate-900">Akun {{ $roleLabel }}</h1>
-            <p class="text-slate-500 mt-1.5">Kelola data dan status akun {{ strtolower($roleLabel) }} yang terdaftar di Artiv.</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Akun {{ $roleLabel }}</h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">Kelola data dan status akun {{ strtolower($roleLabel) }} yang terdaftar di Artiv.</p>
         </div>
-        <button type="button" onclick="bukaFormAkun('create')" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] transition shadow-sm">
+        <button type="button" onclick="bukaFormAkun('create')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] transition shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
             Tambah {{ $roleLabel }}
         </button>
@@ -31,10 +31,9 @@
         <div class="px-4 py-3 mb-4 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl">{{ session('error') }}</div>
     @endif
 
-    {{-- Search + tab + sort --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3 mb-6">
         {{-- Tabs --}}
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="order-3 lg:order-none flex items-center gap-2 flex-wrap">
             @foreach ($tabs as $key => $label)
                 <a href="{{ $url(['status' => $key, 'page' => null]) }}"
                    class="px-4 py-2 rounded-full text-sm font-semibold border transition
@@ -47,52 +46,51 @@
             @endforeach
         </div>
 
-        {{-- Search & Sort --}}
-        <div class="flex items-center gap-2 flex-wrap ml-auto">
-            <form method="GET" action="{{ route('admin.akun.' . $role) }}" class="flex items-center gap-2">
+        <div class="order-1 lg:order-none flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-2 w-full lg:w-auto lg:ml-auto">
+            <form method="GET" action="{{ route('admin.akun.' . $role) }}" class="w-full sm:w-[380px]">
                 <input type="hidden" name="status" value="{{ $status }}">
                 <input type="hidden" name="sort" value="{{ $sort }}">
 
-                <div class="bg-white rounded-full shadow-sm border border-slate-200 p-1.5 flex items-center gap-2 w-[380px]">
-                    <div class="pl-3 text-slate-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                        </svg>
-                    </div>
+                <div class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
                     <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama atau email..."
-                           class="flex-1 bg-transparent border-none focus:outline-none text-slate-700 placeholder:text-slate-400 px-1 py-1.5 text-sm">
-                    <button type="submit" class="bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-3 py-1.5 rounded-full transition text-sm whitespace-nowrap">
+                           class="min-w-0 flex-1 border-none bg-transparent px-1 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                    <button type="submit" class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#D5FC55] px-4 text-sm font-bold text-neutral-900 transition hover:bg-[#c5ec45] sm:px-6">
                         Cari
                     </button>
                 </div>
             </form>
 
-            {{-- Alpine Dropdown untuk Sort --}}
-            <div x-data="{ open: false }" class="relative">
-                <button type="button" @click="open = !open" class="flex items-center gap-2 bg-white border border-slate-200 rounded-full pl-4 pr-3 py-2.5 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-[190px] justify-between">
-                    <span>Urutkan: {{ $sorts[$sort] ?? 'Terbaru' }}</span>
-                    <svg class="w-4 h-4 text-slate-500 transition" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="open" @click.outside="open = false" class="absolute z-30 mt-2 w-full bg-white border border-slate-200 rounded-2xl shadow-lg py-2 right-0" style="display: none;">
-                    @foreach ($sorts as $value => $label)
-                        <a href="{{ $url(['sort' => $value, 'page' => null]) }}" class="block w-full text-left px-5 py-2 text-sm transition {{ $sort === $value ? 'bg-violet-50 text-[#6D28D9] font-semibold' : 'text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]' }}">
-                            {{ $label }}
-                        </a>
-                    @endforeach
+            @php $hasResetAkun = ($q !== '' || $status !== 'semua' || $sort !== 'terbaru'); @endphp
+            <div class="grid {{ $hasResetAkun ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1' }} gap-2 w-full sm:w-auto lg:flex lg:items-center">
+                {{-- Alpine Dropdown untuk Sort --}}
+                <div x-data="{ open: false }" class="relative min-w-0 sm:w-auto">
+                    <button type="button" @click="open = !open" aria-label="Urutkan" class="flex items-center gap-2 w-full sm:w-auto h-11 bg-white border border-slate-200 rounded-full pl-4 pr-3 text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-0 sm:min-w-[190px] justify-between">
+                        <span class="truncate"><span class="hidden sm:inline">Urutkan: </span>{{ $sorts[$sort] ?? 'Terbaru' }}</span>
+                        <svg class="w-4 h-4 text-slate-500 transition shrink-0" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="open" @click.outside="open = false" class="absolute z-30 mt-2 left-0 lg:left-auto lg:right-0 w-full min-w-[12rem] bg-white border border-slate-200 rounded-2xl shadow-lg py-2" style="display: none;">
+                        @foreach ($sorts as $value => $label)
+                            <a href="{{ $url(['sort' => $value, 'page' => null]) }}" class="block w-full text-left px-5 py-2 text-sm transition {{ $sort === $value ? 'bg-violet-50 text-[#6D28D9] font-semibold' : 'text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]' }}">
+                                {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
 
-            {{-- Reset search/filter: hanya muncul kalau ada pencarian atau filter aktif --}}
-            @if ($q !== '' || $status !== 'semua' || $sort !== 'terbaru')
-                <a href="{{ route('admin.akun.' . $role) }}" title="Reset filter"
-                   class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#6D28D9] hover:border-[#6D28D9] transition shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-                    </svg>
-                </a>
-            @endif
+                @if ($hasResetAkun)
+                    <a href="{{ route('admin.akun.' . $role) }}" title="Reset filter"
+                       class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#6D28D9] hover:border-[#6D28D9] transition shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -154,8 +152,8 @@
                                 {{ strtoupper(mb_substr($u->full_name, 0, 1)) }}
                             </div>
                         @endif
-                        <p class="mt-3 font-semibold text-slate-900">{{ $u->full_name }}</p>
-                        <p class="text-sm text-slate-500">{{ $u->email }}</p>
+                        <p class="mt-3 font-semibold text-slate-900 break-words w-full">{{ $u->full_name }}</p>
+                        <p class="text-sm text-slate-500 break-all w-full">{{ $u->email }}</p>
                     </div>
 
                     @if ($role !== 'admin')
@@ -241,29 +239,43 @@
             @endforeach
         </div>
 
-        <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <p class="text-sm text-slate-500">
+        <div class="mt-8 pt-5 border-t border-slate-200 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-slate-500 text-center sm:text-left">
                 Menampilkan {{ $akun->firstItem() }} - {{ $akun->lastItem() }} dari {{ $akun->total() }} {{ $roleLabel }}
             </p>
 
             @if ($akun->hasPages())
-                <div class="flex items-center gap-2">
-                    <a href="{{ $akun->previousPageUrl() ?? '#' }}"
-                        class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $akun->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
-                        &lt; Sebelumnya
+                @php
+                    $cur = $akun->currentPage();
+                    $last = $akun->lastPage();
+                    $winPages = collect([1, $cur - 1, $cur, $cur + 1, $last])
+                        ->filter(fn ($p) => $p >= 1 && $p <= $last)
+                        ->unique()->sort()->values();
+                @endphp
+                <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-2">
+                    <a href="{{ $akun->previousPageUrl() ?? '#' }}" aria-label="Sebelumnya"
+                        class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $akun->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
+                        <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        <span class="hidden sm:inline">&lt; Sebelumnya</span>
                     </a>
-                    @for ($i = 1; $i <= $akun->lastPage(); $i++)
+                    @php $prevP = null; @endphp
+                    @foreach ($winPages as $i)
+                        @if ($prevP !== null && $i - $prevP > 1)
+                            <span class="px-0.5 sm:px-1 text-xs sm:text-sm text-slate-400 shrink-0">...</span>
+                        @endif
                         <a href="{{ $akun->url($i) }}"
-                            class="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition
-                                    {{ $i === $akun->currentPage()
+                            class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-xs sm:text-sm font-semibold shrink-0 transition
+                                    {{ $i === $cur
                                         ? 'bg-[#6D28D9] text-white shadow-sm'
                                         : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                             {{ $i }}
                         </a>
-                    @endfor
-                    <a href="{{ $akun->nextPageUrl() ?? '#' }}"
-                        class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $akun->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
-                        Selanjutnya &gt;
+                        @php $prevP = $i; @endphp
+                    @endforeach
+                    <a href="{{ $akun->nextPageUrl() ?? '#' }}" aria-label="Selanjutnya"
+                        class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $akun->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
+                        <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        <span class="hidden sm:inline">Selanjutnya &gt;</span>
                     </a>
                 </div>
             @endif
@@ -276,36 +288,36 @@
     @endif
 </div>
 
-<div id="modalDetailAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50" onclick="if(event.target===this) tutupDetailAkun()">
-    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto p-7 bg-white shadow-2xl rounded-3xl">
-        <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-bold text-slate-900">Detail Akun</h2>
-            <button type="button" onclick="tutupDetailAkun()" class="flex items-center justify-center w-9 h-9 rounded-full bg-[#6D28D9]/10 text-[#6D28D9] hover:bg-[#6D28D9]/20">&times;</button>
+<div id="modalDetailAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50" onclick="if(event.target===this) tutupDetailAkun()">
+    <div class="w-full max-w-xl max-h-[90dvh] overflow-y-auto p-4 sm:p-7 bg-white shadow-2xl rounded-3xl">
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Detail Akun</h2>
+            <button type="button" onclick="tutupDetailAkun()" class="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#6D28D9]/10 text-[#6D28D9] hover:bg-[#6D28D9]/20 shrink-0">&times;</button>
         </div>
 
-        <div class="flex items-center gap-4 p-4 mt-5 rounded-2xl bg-[#6D28D9]/5">
-            <div id="dAvatar" class="flex items-center justify-center w-16 h-16 overflow-hidden text-xl font-bold rounded-full bg-[#6D28D9]/15 text-[#6D28D9]"></div>
-            <div>
-                <p id="dNama" class="text-lg font-bold text-slate-900"></p>
-                <div class="flex flex-wrap gap-1.5 mt-1.5 text-sm font-semibold">
+        <div class="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 mt-5 rounded-2xl bg-[#6D28D9]/5">
+            <div id="dAvatar" class="flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 shrink-0 overflow-hidden text-xl font-bold rounded-full bg-[#6D28D9]/15 text-[#6D28D9]"></div>
+            <div class="min-w-0 flex-1">
+                <p id="dNama" class="text-base sm:text-lg font-bold text-slate-900 break-words"></p>
+                <div class="flex flex-wrap gap-1.5 mt-1.5 text-xs sm:text-sm font-semibold">
                     <span id="dRole" class="px-2.5 py-1 text-white uppercase rounded-full bg-[#6D28D9]"></span>
                     <span id="dStatus" class="px-2.5 py-1 rounded-full"></span>
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 mt-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-3">
             @foreach ([['dEmail','Email'],['dPhone','Nomor Telepon'],['dBergabung','Tanggal Bergabung'],['dLogin','Login Terakhir']] as [$id,$label])
-                <div class="p-3.5 rounded-xl bg-[#6D28D9]/5">
-                    <p class="text-sm font-semibold tracking-wide uppercase text-slate-500">{{ $label }}</p>
+                <div class="p-3.5 rounded-xl bg-[#6D28D9]/5 min-w-0">
+                    <p class="text-xs sm:text-sm font-semibold tracking-wide uppercase text-slate-500">{{ $label }}</p>
                     <p id="{{ $id }}" class="mt-1 text-sm font-medium break-words text-slate-800"></p>
                 </div>
             @endforeach
         </div>
 
-        <div id="dDesigner" class="hidden p-4 mt-3 rounded-2xl bg-[#6D28D9]/5">
+        <div id="dDesigner" class="hidden p-3.5 sm:p-4 mt-3 rounded-2xl bg-[#6D28D9]/5">
             <p class="mb-3 font-semibold text-slate-800">Informasi Spesifik Designer</p>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                 <div class="p-3 bg-white rounded-xl">
                     <p class="text-sm font-semibold text-slate-500">Rating Rata-rata</p>
                     <p class="mt-1 text-sm"><b id="dRating"></b> <span id="dUlasan" class="text-sm text-slate-500"></span></p>
@@ -314,7 +326,7 @@
                     <p class="text-sm font-semibold text-slate-500">Penyelesaian Order</p>
                     <p id="dSelesai" class="mt-1 text-sm font-semibold"></p>
                 </div>
-                <div class="p-3 bg-white rounded-xl col-span-2">
+                <div class="p-3 bg-white rounded-xl sm:col-span-2">
                     <p class="text-sm font-semibold text-slate-500">Status Availability</p>
                     <p id="dAvailability" class="mt-1 text-sm font-semibold"></p>
                 </div>
@@ -330,11 +342,11 @@
     </div>
 </div>
 
-<div id="modalFormAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
-    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto p-7 bg-white shadow-2xl rounded-3xl">
-        <div class="flex items-center justify-between">
-            <h2 id="fJudul" class="text-2xl font-bold text-slate-900"></h2>
-            <button type="button" onclick="tutupFormAkun()" class="flex items-center justify-center w-9 h-9 rounded-full bg-[#6D28D9]/10 text-[#6D28D9] hover:bg-[#6D28D9]/20">&times;</button>
+<div id="modalFormAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50">
+    <div class="w-full max-w-xl max-h-[90dvh] overflow-y-auto p-4 sm:p-7 bg-white shadow-2xl rounded-3xl">
+        <div class="flex items-center justify-between gap-2">
+            <h2 id="fJudul" class="text-xl sm:text-2xl font-bold text-slate-900"></h2>
+            <button type="button" onclick="tutupFormAkun()" class="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#6D28D9]/10 text-[#6D28D9] hover:bg-[#6D28D9]/20 shrink-0">&times;</button>
         </div>
 
         <form id="fForm" method="POST" action="" enctype="multipart/form-data" class="mt-5 space-y-4">
@@ -345,7 +357,7 @@
             <input type="hidden" name="hapus_foto" id="fHapusFoto" value="0">
 
             {{-- Foto profil --}}
-            <div class="flex items-center gap-4 p-4 rounded-2xl bg-[#6D28D9]/5">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#6D28D9]/5">
                 <div id="fPreview" class="flex items-center justify-center w-20 h-20 overflow-hidden text-2xl font-bold rounded-full shrink-0 bg-[#6D28D9]/15 text-[#6D28D9]"></div>
                 <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-800">Foto Profil</p>
@@ -407,16 +419,16 @@
                 </span>
             </label>
 
-            <div class="flex items-center justify-end gap-3 pt-1">
-                <button type="button" onclick="tutupFormAkun()" class="px-5 py-2.5 text-sm font-semibold rounded-full text-[#6D28D9] bg-[#6D28D9]/10 hover:bg-[#6D28D9]/20">Batal</button>
-                <button type="submit" id="fSubmit" class="px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6]"></button>
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-1">
+                <button type="button" onclick="tutupFormAkun()" class="w-full sm:w-auto min-h-[40px] px-5 py-2.5 text-sm font-semibold rounded-full text-[#6D28D9] bg-[#6D28D9]/10 hover:bg-[#6D28D9]/20">Batal</button>
+                <button type="submit" id="fSubmit" class="w-full sm:w-auto min-h-[40px] px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6]"></button>
             </div>
         </form>
     </div>
 </div>
 
-<div id="modalHapusAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50" onclick="if(event.target===this) tutupHapusAkun()">
-    <div class="w-full max-w-sm p-6 text-center bg-white shadow-2xl rounded-3xl">
+<div id="modalHapusAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50" onclick="if(event.target===this) tutupHapusAkun()">
+    <div class="w-full max-w-sm p-5 sm:p-6 text-center bg-white shadow-2xl rounded-3xl max-h-[90dvh] overflow-y-auto">
         <div class="flex items-center justify-center w-14 h-14 mx-auto text-2xl rounded-full bg-red-50 text-red-500">!</div>
         <h2 class="mt-4 text-lg font-bold text-slate-900">Yakin mau hapus akun?</h2>
         <p class="mt-2 text-sm text-slate-500">

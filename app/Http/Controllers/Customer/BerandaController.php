@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class BerandaController extends Controller
 {
@@ -15,99 +17,187 @@ class BerandaController extends Controller
         'Presentasi & Personal',
     ];
 
-    public function index()
+    private const CACHE_NS = 'home:v3';
+
+    private const TTL_PAGE      = 300;
+    private const TTL_PRODUCTS  = 600;
+    private const TTL_REVIEWS   = 600;
+    private const TTL_THUMBS    = 900;
+
+    public function index(Request $request)
     {
-        $popularProducts = Product::where('is_active', true)
-            ->with(['tiers' => fn($q) => $q->where('is_active', true)])
-            ->withCount([
-                'orders' => function ($query) {
-                    $query->whereNotIn('status', [
-                        Order::STATUS_CANCELLED,
-                        Order::STATUS_REFUNDED,
-                    ]);
-                }
-            ])
-            ->orderByDesc('orders_count')
-            ->limit(8)
-            ->get();
-
-        if ($popularProducts->sum('orders_count') === 0) {
-            $popularProducts = Product::where('is_active', true)
-                ->with(['tiers' => fn($q) => $q->where('is_active', true)])
-                ->orderByDesc('created_at')
-                ->limit(8)
-                ->get();
+        if ($request->user()) {
+            return view('customer.beranda', $this->buildViewData());
         }
 
-        $heroProducts = Product::where('is_active', true)
-            ->with(['tiers' => fn($q) => $q->where('is_active', true)])
-            ->latest()
-            ->take(2)
-            ->get();
+        $pageKey = self::CACHE_NS . ':page:guest';
 
-        $categoryGroups = [
-            'Promosi & Informasi' => [
-                'slug' => 'promosi',
-                'items' => ['Banner', 'Brosur', 'Poster', 'Infografis'],
-            ],
-            'Branding & Identitas' => [
-                'slug' => 'branding',
-                'items' => ['Logo', 'UI', 'Postingan', 'Twibbon'],
-            ],
-            'Presentasi & Personal' => [
-                'slug' => 'presentasi',
-                'items' => ['Keychain', 'Pin', 'Sticker', 'Presentasi', 'Scrapbook'],
-            ],
-        ];
-        
-        $categoryThumbs = [];
-        foreach ($categoryGroups as $label => $group) {
-            $thumbs = Product::where('is_active', true)
-                ->where(function ($q) use ($group) {
-                    foreach ($group['items'] as $keyword) {
-                        $q->orWhere('name', 'ilike', "%{$keyword}%");
-                    }
-                })
-                ->whereNotNull('thumbnail_url')
-                ->latest()
-                ->take(3)
-                ->pluck('thumbnail_url')
-                ->map(fn($url) => \App\Helpers\R2Helper::url($url))
-                ->values()
-                ->toArray();
-
-            $categoryThumbs[$label] = $thumbs;
+        $html = Cache::get($pageKey);
+        if ($html) {
+            return response($html)->header('X-Cache', 'HIT');
         }
 
-        $reviews = \App\Models\Review::with(['customer'])
-            ->where('rating', '>=', 4)
-            ->latest()
-            ->take(10)
-            ->get()
-            ->map(function ($review) {
-                $customer = $review->customer;
+        $html = view('customer.beranda', $this->buildViewData())->render();
 
-                $name = $customer->full_name ?? $customer->username ?? 'Customer';
+        Cache::put($pageKey, $html, self::TTL_PAGE);
 
-                return [
-                    'name'        => $name,
-                    'handle'      => '@' . \Illuminate\Support\Str::slug($customer->username ?? $name),
-                    'description' => $review->comment ?? 'Pelayanan ARTIV sangat memuaskan!',
-                    'image'       => $customer && $customer->avatar_url
-                        ? \App\Helpers\R2Helper::url($customer->avatar_url)
-                        : 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=6D28D9&color=fff',
-                    'rating'      => (int) $review->rating,
-                ];
-            })
-            ->toArray();
+        return response($html)->header('X-Cache', 'MISS');
+    }
 
-        return view('customer.beranda', compact(
+    private function buildViewData(): array
+    {
+        $heroProducts    = $this->getHeroProducts();
+        $popularProducts = $this->getPopularProducts();
+        $categoryGroups  = $this->getCategoryGroups();
+        $categoryThumbs  = $this->getCategoryThumbs($categoryGroups);
+        $reviews         = $this->getReviews();
+
+        return compact(
             'popularProducts',
             'heroProducts',
             'categoryGroups',
             'categoryThumbs',
             'reviews'
-        ));
+        );
+    }
+    
+    private function getHeroProducts(): array
+    {
+        return Cache::remember(self::CACHE_NS . ':hero', self::TTL_PRODUCTS, function () {
+            return Product::query()
+                ->select('id', 'name', 'thumbnail_url')
+                ->where('is_active', true)
+                ->latest()
+                ->take(2)
+                ->get()
+                ->map(fn($p) => [
+                    'id'            => $p->id,
+                    'name'          => $p->name,
+                    'thumbnail_url' => $p->thumbnail_url,
+                ])
+                ->all();
+        });
+    }
+
+    private function getPopularProducts(): array
+    {
+        return Cache::remember(self::CACHE_NS . ':popular', self::TTL_PRODUCTS, function () {
+            $products = Product::query()
+                ->select('products.id', 'products.name', 'products.thumbnail_url', 'products.description', 'products.price')
+                ->where('products.is_active', true)
+                ->with(['tiers' => fn($q) => $q->where('is_active', true)->select('id', 'product_id', 'price')])
+                ->withCount([
+                    'orders' => fn($q) => $q->whereNotIn('status', [
+                        Order::STATUS_CANCELLED,
+                        Order::STATUS_REFUNDED,
+                    ]),
+                ])
+                ->orderByDesc('orders_count')
+                ->limit(8)
+                ->get();
+
+            if ($products->sum('orders_count') === 0) {
+                $products = Product::query()
+                    ->select('products.id', 'products.name', 'products.thumbnail_url', 'products.description', 'products.price')
+                    ->where('products.is_active', true)
+                    ->with(['tiers' => fn($q) => $q->where('is_active', true)->select('id', 'product_id', 'price')])
+                    ->orderByDesc('products.created_at')
+                    ->limit(8)
+                    ->get();
+            }
+
+            return $products->map(fn($p) => [
+                'id'            => $p->id,
+                'name'          => $p->name,
+                'thumbnail_url' => $p->thumbnail_url,
+                'description'   => $p->description,
+                'min_price'     => $p->tiers->min('price') ?? $p->price ?? 0,
+            ])->all();
+        });
+    }
+
+    private function getCategoryGroups(): array
+    {
+        return [
+            'Promosi & Informasi' => [
+                'slug'  => 'promosi',
+                'items' => ['Banner', 'Brosur', 'Poster', 'Infografis'],
+            ],
+            'Branding & Identitas' => [
+                'slug'  => 'branding',
+                'items' => ['Logo', 'UI', 'Postingan', 'Twibbon'],
+            ],
+            'Presentasi & Personal' => [
+                'slug'  => 'presentasi',
+                'items' => ['Keychain', 'Pin', 'Sticker', 'Presentasi', 'Scrapbook'],
+            ],
+        ];
+    }
+
+    private function getCategoryThumbs(array $categoryGroups): array
+    {
+        return Cache::remember(self::CACHE_NS . ':thumbs', self::TTL_THUMBS, function () use ($categoryGroups) {
+            $thumbs = [];
+
+            foreach ($categoryGroups as $label => $group) {
+                $urls = Product::where('is_active', true)
+                    ->where(function ($q) use ($group) {
+                        foreach ($group['items'] as $keyword) {
+                            $q->orWhere('name', 'ilike', "%{$keyword}%");
+                        }
+                    })
+                    ->whereNotNull('thumbnail_url')
+                    ->select('thumbnail_url')
+                    ->latest()
+                    ->take(3)
+                    ->pluck('thumbnail_url')
+                    ->map(fn($url) => \App\Helpers\R2Helper::url($url))
+                    ->values()
+                    ->toArray();
+
+                $thumbs[$label] = $urls;
+            }
+
+            return $thumbs;
+        });
+    }
+
+    private function getReviews(): array
+    {
+        return Cache::remember(self::CACHE_NS . ':reviews', self::TTL_REVIEWS, function () {
+            return Review::with(['customer' => function ($q) {
+                    $q->select('id', 'full_name', 'username', 'avatar_url');
+                }])
+                ->where('rating', '>=', 4)
+                ->select('id', 'customer_id', 'rating', 'comment')
+                ->latest()
+                ->take(10)
+                ->get()
+                ->map(function ($review) {
+                    $customer = $review->customer;
+                    $name     = $customer->full_name ?? $customer->username ?? 'Customer';
+
+                    return [
+                        'name'        => $name,
+                        'handle'      => '@' . \Illuminate\Support\Str::slug($customer->username ?? $name),
+                        'description' => $review->comment ?? 'Pelayanan ARTIV sangat memuaskan!',
+                        'image'       => $customer && $customer->avatar_url
+                            ? \App\Helpers\R2Helper::url($customer->avatar_url)
+                            : 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=6D28D9&color=fff',
+                        'rating'      => (int) $review->rating,
+                    ];
+                })
+                ->toArray();
+        });
+    }
+
+    public static function forgetHomeCache(): void
+    {
+        Cache::forget(self::CACHE_NS . ':page:guest');
+        Cache::forget(self::CACHE_NS . ':hero');
+        Cache::forget(self::CACHE_NS . ':popular');
+        Cache::forget(self::CACHE_NS . ':thumbs');
+        Cache::forget(self::CACHE_NS . ':reviews');
     }
 
     public function katalog(Request $request)

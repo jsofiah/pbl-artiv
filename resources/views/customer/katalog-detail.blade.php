@@ -3,10 +3,10 @@
 @section('title', $product->name)
 
 @section('content')
-<div class="max-w-6xl mx-auto py-8" x-data="{ activeImage: 0 }">
+<div class="max-w-6xl mx-auto py-4 lg:py-8" x-data="{ activeImage: 0 }">
 
     {{-- Breadcrumb --}}
-    <nav class="text-sm text-slate-500 mb-6">
+    <nav class="text-xs sm:text-sm text-slate-500 mb-4 sm:mb-6 flex flex-wrap items-center gap-y-1">
         <a href="{{ route('customer.beranda') }}" class="hover:text-[#6D28D9]">Beranda</a>
         <span class="mx-2">/</span>
         <a href="{{ route('customer.katalog') }}" class="hover:text-[#6D28D9]">Katalog Jasa</a>
@@ -18,9 +18,6 @@
         $mainThumb = \App\Helpers\R2Helper::url($product->thumbnail_url);
         $minPrice = $product->tiers->min('price') ?? $product->price ?? 0;
 
-        // ============ GALERI GAMBAR ============
-        // Gambar utama (thumbnail produk) + thumbnail tiap tier.
-        // Index 0 = produk, index 1..n = tier.
         $images = [];
 
         if ($mainThumb) {
@@ -46,8 +43,8 @@
     @endphp
 
     {{-- Hero Product --}}
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mb-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6 mb-8 sm:mb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
 
             {{-- Kiri: Gambar --}}
             <div>
@@ -103,13 +100,13 @@
                     {{ $product->name }}
                 </span>
 
-                <h1 class="text-3xl font-extrabold text-slate-900 leading-tight mb-3">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-3 break-words">
                     {{ $product->name }}
                 </h1>
 
                 <div class="flex items-baseline gap-3 mb-4 flex-wrap">
                     <span class="text-sm text-slate-500">Mulai dari</span>
-                    <span class="text-3xl font-extrabold text-[#6D28D9]">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-[#6D28D9]">
                         Rp {{ number_format($minPrice, 0, ',', '.') }}
                     </span>
                 </div>
@@ -148,8 +145,8 @@
     </div>
 
     @if ($product->tiers->isNotEmpty())
-        <div class="mb-10">
-            <h2 class="flex items-center gap-3 text-2xl font-extrabold text-slate-900 mb-6">
+        <div class="mb-8 sm:mb-10">
+            <h2 class="flex items-center gap-3 text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 sm:mb-6">
                 <span class="w-1.5 h-7 bg-[#6D28D9] rounded-full"></span>
                 Level Desain
             </h2>
@@ -201,8 +198,8 @@
         </div>
     @endif
 
-    <div class="mb-10">
-        <h2 class="flex items-center gap-3 text-2xl font-extrabold text-slate-900 mb-6">
+    <div class="mb-8 sm:mb-10">
+        <h2 class="flex items-center gap-3 text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 sm:mb-6">
             <span class="w-1.5 h-7 bg-[#6D28D9] rounded-full"></span>
             Informasi Pengerjaan & Ketentuan
         </h2>
@@ -247,18 +244,18 @@
     </div>
 
     <div class="relative rounded-3xl overflow-hidden" style="background: linear-gradient(135deg, #6D28D9 0%, #745BB8 100%);">
-        <div class="relative px-8 py-12 text-center">
+        <div class="relative px-5 py-8 sm:px-8 sm:py-12 text-center">
             <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wide mb-4">
                 LAYANAN DESAIN TERPERCAYA
             </span>
-            <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-3">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mb-3">
                 Siap Memulai Proyek Desainmu?
             </h2>
-            <p class="text-white/80 max-w-xl mx-auto mb-6">
+            <p class="text-sm sm:text-base text-white/80 max-w-xl mx-auto mb-6">
                 Konsultasikan konsepmu secara langsung dengan desainer profesional terverifikasi di ARTIV untuk hasil yang maksimal.
             </p>
             <a href="{{ route('customer.pemesanan.create', $product->id) }}"
-               class="inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
+               class="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
                 Pesan Jasa Sekarang →
             </a>
         </div>

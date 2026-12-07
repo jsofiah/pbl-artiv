@@ -26,7 +26,6 @@
         </div>
     @else
 
-        {{-- ==================== 1. TILT STACK ==================== --}}
         <section id="gt-root" class="gt-track artiv-bleed" style="height: calc(100svh * {{ max($n, 1) }});">
             <div class="gt-stage" style="height:100svh;">
                 <header class="gt-head">
@@ -87,13 +86,12 @@
             </div>
         </section>
 
-        {{-- ==================== 2. FRAME GRID ==================== --}}
-        <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-            <div class="text-center mb-12">
+        <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
+            <div class="text-center mb-10 sm:mb-12">
                 <span class="inline-block px-5 py-2 rounded-full bg-[#D5FC55] text-neutral-900 text-xs font-bold tracking-widest uppercase mb-5">
                     Semua Karya
                 </span>
-                <h2 class="text-3xl md:text-5xl font-black tracking-tight text-slate-900 mb-3">
+                <h2 class="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight text-slate-900 mb-3">
                     Galeri Hasil Desain
                 </h2>
                 <p class="text-slate-500 max-w-2xl mx-auto">
@@ -148,14 +146,14 @@
             </div>
 
             {{-- CTA --}}
-            <div class="relative rounded-3xl overflow-hidden mt-20" style="background: linear-gradient(135deg, #6D28D9 0%, #745BB8 100%);">
-                <div class="px-8 py-12 md:py-14 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="relative rounded-3xl overflow-hidden mt-12 sm:mt-20" style="background: linear-gradient(135deg, #6D28D9 0%, #745BB8 100%);">
+                <div class="px-5 py-8 sm:px-8 sm:py-12 md:py-14 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div class="max-w-2xl text-center md:text-left">
-                        <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-3">Suka dengan hasilnya? Giliran idemu.</h2>
-                        <p class="text-white/80">Pilih jasa desain dan biarkan desainer ARTIV mewujudkannya.</p>
+                        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mb-3">Suka dengan hasilnya? Giliran idemu.</h2>
+                        <p class="text-sm sm:text-base text-white/80">Pilih jasa desain dan biarkan desainer ARTIV mewujudkannya.</p>
                     </div>
                     <a href="{{ route('customer.katalog') }}"
-                       class="shrink-0 inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
+                       class="w-full sm:w-auto justify-center shrink-0 inline-flex items-center gap-2 bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-8 py-4 rounded-full transition shadow-lg">
                         Jelajahi Katalog
                     </a>
                 </div>

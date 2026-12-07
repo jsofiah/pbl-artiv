@@ -31,8 +31,9 @@
             <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        {{-- [RESPONSIVE] izinkan wrap tombol simpan & pastikan tap target memadai di mobile --}}
+        <div class="flex flex-wrap items-center gap-4">
+            <x-primary-button class="min-h-[40px] sm:min-h-0">{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'password-updated')
                 <p

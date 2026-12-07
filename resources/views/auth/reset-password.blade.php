@@ -1,7 +1,8 @@
 <x-guest-layout>
-    <div class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:col-span-2 max-w-md mx-auto w-full">
+    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
+    <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 lg:col-span-2 max-w-md mx-auto w-full min-w-0">
 
-        <div class="mb-8 flex items-center gap-2">
+        <div class="mb-6 sm:mb-8 flex items-center gap-2">
             <img
                 src="{{ asset('assets/logo.png') }}"
                 alt="Artiv"
@@ -14,7 +15,7 @@
             Atur ulang kata sandi
         </h1>
 
-        <p class="text-gray-500 mt-1 mb-8 text-sm">
+        <p class="text-gray-500 mt-1 mb-6 sm:mb-8 text-sm">
             Buat kata sandi baru untuk akunmu.
         </p>
 
@@ -42,7 +43,7 @@
                         autofocus
                         autocomplete="username"
                         placeholder="nama@email.com"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
                 </div>
 
@@ -68,13 +69,14 @@
                         required
                         autocomplete="new-password"
                         placeholder="••••••••"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
 
+                    {{-- [RESPONSIVE] perbesar area tap tombol toggle password --}}
                     <button
                         type="button"
                         onclick="const i=document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password';"
-                        class="text-gray-400 hover:text-gray-600 shrink-0"
+                        class="text-gray-400 hover:text-gray-600 shrink-0 p-2.5 -m-2.5 flex items-center justify-center"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
@@ -106,13 +108,13 @@
                         required
                         autocomplete="new-password"
                         placeholder="••••••••"
-                        class="w-full border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
+                        class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
 
                     <button
                         type="button"
                         onclick="const i=document.getElementById('password_confirmation'); i.type = i.type === 'password' ? 'text' : 'password';"
-                        class="text-gray-400 hover:text-gray-600 shrink-0"
+                        class="text-gray-400 hover:text-gray-600 shrink-0 p-2.5 -m-2.5 flex items-center justify-center"
                         aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">

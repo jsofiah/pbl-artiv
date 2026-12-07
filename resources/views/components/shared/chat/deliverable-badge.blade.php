@@ -14,7 +14,8 @@
         $status = $statusMap[$deliverable->status] ?? ['variant' => 'slate', 'label' => $deliverable->status];
     @endphp
 
-    <div class="flex items-center gap-2 mb-2">
+    {{-- [RESPONSIVE] flex-wrap agar badge deliverable tidak meluber di layar sempit --}}
+    <div class="flex items-center gap-2 flex-wrap mb-2">
         <x-shared.ui.badge
             :variant="$isMe ? 'solid-lime' : 'solid-violet'"
             size="sm"

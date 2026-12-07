@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Http\Controllers\Customer\BerandaController;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Services\NotificationService;
@@ -9,11 +10,27 @@ use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
 class OrderObserver implements ShouldHandleEventsAfterCommit
 {
+    public function created(Order $order): void
+    {
+        BerandaController::forgetHomeCache();
+    }
+
     public function updated(Order $order): void
     {
+        if ($order->wasChanged('status')) {
+            $statusBerpengaruh = [
+                Order::STATUS_CANCELLED,
+                Order::STATUS_REFUNDED,
+            ];
+
+            if (in_array($order->status, $statusBerpengaruh, true)
+                || in_array($order->getOriginal('status'), $statusBerpengaruh, true)) {
+                BerandaController::forgetHomeCache();
+            }
+        }
+
         $service = app(NotificationService::class);
 
-        // Designer mengambil order dari Job Pool -> customer diberi tahu
         if ($order->wasChanged('designer_id') && $order->designer_id) {
             $service->orderTaken($order);
         }
@@ -43,5 +60,10 @@ class OrderObserver implements ShouldHandleEventsAfterCommit
 
             default => null,
         };
+    }
+
+    public function deleted(Order $order): void
+    {
+        BerandaController::forgetHomeCache();
     }
 }

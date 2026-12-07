@@ -23,15 +23,16 @@
         'violet-soft' => 'bg-violet-50 text-[#6D28D9] hover:bg-violet-100',
     ];
 
+    // [RESPONSIVE] pastikan area tap minimal 40px di mobile tanpa mengubah ukuran sm/lg
     $sizes = [
-        'sm' => 'text-xs px-3 py-1.5 gap-1',
-        'md' => 'text-sm px-4 py-2 gap-1.5',
-        'lg' => 'text-sm px-5 py-2.5 gap-2',
-        'icon' => 'w-9 h-9 p-0',
+        'sm' => 'text-xs px-3 py-2 sm:py-1.5 gap-1 min-h-[40px] sm:min-h-0',
+        'md' => 'text-sm px-4 py-2 gap-1.5 min-h-[40px] sm:min-h-0',
+        'lg' => 'text-sm px-5 py-2.5 gap-2 min-h-[44px] sm:min-h-0',
+        'icon' => 'w-10 h-10 sm:w-9 sm:h-9 p-0',
         'icon-lg' => 'w-10 h-10 p-0',
     ];
 
-    $base = 'inline-flex items-center justify-center rounded-xl font-semibold transition shrink-0';
+    $base = 'inline-flex items-center justify-center rounded-xl font-semibold transition shrink-0 max-w-full';
     $classes = $base
         . ' ' . ($variants[$variant] ?? $variants['primary'])
         . ' ' . ($sizes[$size] ?? $sizes['md'])

@@ -8,7 +8,6 @@
                 <span class="text-xl font-semibold text-white lowercase">artiv</span>
             </a>
 
-            {{-- ===== MENU DESKTOP ===== --}}
             <div class="hidden lg:flex items-center gap-2 bg-[#FFFFFF]/15 border-2 border-[#FFFFFF]/20 rounded-full px-3 py-1">
                 <a href="{{ route('customer.beranda') }}" wire:navigate
                    class="px-4 py-1.5 rounded-full text-sm font-medium transition
@@ -46,7 +45,6 @@
                 </a>
             </div>
 
-            {{-- ===== KANAN ===== --}}
             <div class="flex items-center gap-4">
                 @auth
                     @persist('customer-notif')
@@ -82,7 +80,6 @@
         </div>
     </div>
 
-    {{-- ===== MENU MOBILE ===== --}}
     <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden bg-[#745BB8]">
         <div class="pt-2 pb-3 space-y-1">
             <a href="{{ route('customer.beranda') }}" wire:navigate

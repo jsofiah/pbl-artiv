@@ -4,7 +4,8 @@
     Dengan menggunakan layanan ARTIV, kamu menyetujui ketentuan berikut:
 </p>
 
-<ol class="list-decimal list-inside space-y-2 text-sm text-slate-600">
+{{-- [RESPONSIVE] izinkan wrap kata panjang di layar sempit --}}
+<ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 break-words">
     <li>Kamu bertanggung jawab atas kebenaran brief dan file referensi yang dikirim.</li>
 
     <li>Pembayaran dilakukan di muka sebelum desainer mulai mengerjakan pesanan.</li>

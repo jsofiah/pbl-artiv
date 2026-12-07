@@ -16,8 +16,9 @@
     $iconPath = $icon ? ($iconPaths[$icon] ?? null) : null;
 @endphp
 
+{{-- [RESPONSIVE] padding lebih ringkas & break-words untuk teks panjang di mobile --}}
 <div {{ $attributes->merge([
-    'class' => 'rounded-2xl border-2 border-dashed border-violet-200 bg-white/50 px-6 py-12 text-center'
+    'class' => 'rounded-2xl border-2 border-dashed border-violet-200 bg-white/50 px-4 sm:px-6 py-8 sm:py-12 text-center'
 ]) }}>
     @if ($iconPath)
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-100 bg-violet-50">
@@ -29,10 +30,10 @@
         </div>
     @endif
 
-    <h3 class="text-lg font-bold text-slate-900">{{ $title }}</h3>
+    <h3 class="text-base sm:text-lg font-bold text-slate-900 break-words">{{ $title }}</h3>
 
     @if ($description)
-        <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">{{ $description }}</p>
+        <p class="mx-auto mt-2 max-w-md text-sm text-slate-500 break-words">{{ $description }}</p>
     @endif
 
     @if ($action)

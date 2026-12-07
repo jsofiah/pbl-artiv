@@ -15,7 +15,8 @@
     >{{ __('Delete Account') }}</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+        {{-- [RESPONSIVE] padding modal, input penuh, dan tombol stack di mobile --}}
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-4 sm:p-6">
             @csrf
             @method('delete')
 
@@ -34,19 +35,19 @@
                     id="password"
                     name="password"
                     type="password"
-                    class="mt-1 block w-3/4"
+                    class="mt-1 block w-full sm:w-3/4"
                     placeholder="{{ __('Password') }}"
                 />
 
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
+            <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-0">
+                <x-secondary-button x-on:click="$dispatch('close')" class="justify-center min-h-[40px] sm:min-h-0">
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button class="ms-3">
+                <x-danger-button class="sm:ms-3 justify-center min-h-[40px] sm:min-h-0">
                     {{ __('Delete Account') }}
                 </x-danger-button>
             </div>

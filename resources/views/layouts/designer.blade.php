@@ -25,10 +25,9 @@
         body {
             font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         }
-        /* Sembunyikan scrollbar vertikal halaman di Brave/Chromium */
         html, body, main, div {
-            -ms-overflow-style: none !important; /* IE/Edge */
-            scrollbar-width: none !important;    /* Firefox */
+            -ms-overflow-style: none !important;
+            scrollbar-width: none !important;
         }
         
         html::-webkit-scrollbar,
@@ -70,17 +69,17 @@
         <span x-text="message"></span>
     </div>
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen">
 
         {{-- Sidebar --}}
         <x-designer.sidebar />
 
         {{-- Main area --}}
-        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <div class="flex-1 flex flex-col min-w-0">
 
             {{-- Topbar --}}
             <header
-                class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6 sticky top-0 z-30">
+                class="h-16 bg-white border-b border-gray-100 flex items-center justify-between pl-16 pr-4 sm:pr-6 lg:px-6 sticky top-0 z-30">
                 <h1 class="text-lg font-semibold text-gray-900">
                     @yield('title', 'Dashboard')
                 </h1>
@@ -95,7 +94,7 @@
             </header>
 
             {{-- Content --}}
-            <main class="flex-1 p-6 overflow-y-auto">
+            <main class="flex-1 p-6">
                 @yield('content')
             </main>
 

@@ -47,8 +47,9 @@
             @endif
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        {{-- [RESPONSIVE] izinkan wrap tombol simpan & tap area minimal 40px di mobile --}}
+        <div class="flex flex-wrap items-center gap-4">
+            <x-primary-button class="min-h-[40px] sm:min-h-0">{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p

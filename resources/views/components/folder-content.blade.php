@@ -1,11 +1,12 @@
 @props(['size' => 'sm'])
 
 @php
+    // [RESPONSIVE] selaraskan ukuran md di bawah sm dengan folder.blade.php
     $cardSizeClasses = [
         'xxs' => 'w-32 h-24 md:w-40 md:h-28',
         'xs'  => 'w-40 h-28 md:w-48 md:h-32',
         'sm'  => 'w-52 h-36 md:w-60 md:h-40',
-        'md'  => 'w-64 h-44 md:w-72 md:h-48',
+        'md'  => 'w-52 h-36 sm:w-64 sm:h-44 md:w-72 md:h-48',
     ];
     $bottomClasses = [
         'xxs' => 'bottom-2 md:bottom-3',

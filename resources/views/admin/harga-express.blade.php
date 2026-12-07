@@ -13,18 +13,17 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
         <div>
-            <h1 class="text-3xl font-extrabold text-slate-900">Manajemen Harga Express</h1>
-            <p class="text-slate-500 mt-1.5">Kelola opsi tambahan biaya pengerjaan kilat (express) untuk customer.</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Manajemen Harga Express</h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">Kelola opsi tambahan biaya pengerjaan kilat (express) untuk customer.</p>
         </div>
         <button type="button" 
                 @click="createModalOpen = true"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] transition shadow-sm shrink-0">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] transition shadow-sm shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
             Tambah Harga Express
         </button>
     </div>
 
-    {{-- Flash Message Success / Error --}}
     @if(session('success'))
         <div class="px-4 py-3 mb-4 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
             <span>{{ session('success') }}</span>
@@ -50,14 +49,10 @@
         </div>
     @endif
 
-    {{-- Search + tab + sort --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        {{-- Tab Filter (Pill Style) --}}
-        <div class="flex items-center gap-2 flex-wrap">
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3 mb-6">
+        <div class="order-2 lg:order-none flex items-center gap-2 flex-wrap">
             <button type="button" @click="currentTab = 'semua'"
-                    class="px-4 py-2 rounded-full text-sm font-semibold border transition
-                           {{-- Menggunakan x-bind:class agar reaktif --}}
-                           "
+                    class="px-4 py-2 rounded-full text-sm font-semibold border transition"
                     :class="currentTab === 'semua' ? 'bg-[#6D28D9] border-[#6D28D9] text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]'">
                 Semua
                 <span class="ml-1.5 inline-block rounded-full px-1.5 py-0.5 text-[11px] font-bold" :class="currentTab === 'semua' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">
@@ -82,18 +77,15 @@
             </button>
         </div>
 
-        {{-- Search --}}
-        <div class="flex items-center gap-2 flex-wrap ml-auto">
-            <form action="{{ route('admin.harga-express.index') }}" method="GET" class="flex items-center">
-                <div class="bg-white rounded-full shadow-sm border border-slate-200 p-1.5 flex items-center gap-2 w-[320px]">
-                    <div class="pl-3 text-slate-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                        </svg>
-                    </div>
+        <div class="order-1 lg:order-none flex items-center gap-2 w-full lg:w-auto lg:ml-auto">
+            <form action="{{ route('admin.harga-express.index') }}" method="GET" class="flex-1 min-w-0 sm:flex-none sm:w-[320px]">
+                <div class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
                     <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama paket..."
-                           class="flex-1 bg-transparent border-none focus:outline-none text-slate-700 placeholder:text-slate-400 px-1 py-1.5 text-sm">
-                    <button type="submit" class="bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-3 py-1.5 rounded-full transition text-xs whitespace-nowrap">
+                           class="min-w-0 flex-1 border-none bg-transparent px-1 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                    <button type="submit" class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#D5FC55] px-4 text-sm font-bold text-neutral-900 transition hover:bg-[#c5ec45] sm:px-6">
                         Cari
                     </button>
                 </div>
@@ -101,7 +93,7 @@
             
             @if($search !== '')
                 <a href="{{ route('admin.harga-express.index') }}" title="Reset filter"
-                   class="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#6D28D9] hover:border-[#6D28D9] transition shrink-0">
+                   class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-[#6D28D9] hover:border-[#6D28D9] transition shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                     </svg>
@@ -224,33 +216,46 @@
 
     {{-- Pagination --}}
     @if ($expressFees->hasPages())
-        <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <p class="text-sm text-slate-500">
+        @php
+            $cur = $expressFees->currentPage();
+            $last = $expressFees->lastPage();
+            $winPages = collect([1, $cur - 1, $cur, $cur + 1, $last])
+                ->filter(fn ($p) => $p >= 1 && $p <= $last)
+                ->unique()->sort()->values();
+        @endphp
+        <div class="mt-8 pt-5 border-t border-slate-200 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-slate-500 text-center sm:text-left">
                 Menampilkan {{ $expressFees->firstItem() }} - {{ $expressFees->lastItem() }} dari {{ $expressFees->total() }} data
             </p>
-            <div class="flex items-center gap-2">
-                <a href="{{ $expressFees->previousPageUrl() ?? '#' }}"
-                    class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $expressFees->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
-                    &lt; Sebelumnya
+            <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-2">
+                <a href="{{ $expressFees->previousPageUrl() ?? '#' }}" aria-label="Sebelumnya"
+                    class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $expressFees->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
+                    <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span class="hidden sm:inline">&lt; Sebelumnya</span>
                 </a>
-                @for ($i = 1; $i <= $expressFees->lastPage(); $i++)
+                @php $prevP = null; @endphp
+                @foreach ($winPages as $i)
+                    @if ($prevP !== null && $i - $prevP > 1)
+                        <span class="px-0.5 sm:px-1 text-xs sm:text-sm text-slate-400 shrink-0">...</span>
+                    @endif
                     <a href="{{ $expressFees->url($i) }}"
-                        class="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition
-                                {{ $i === $expressFees->currentPage()
+                        class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-xs sm:text-sm font-semibold shrink-0 transition
+                                {{ $i === $cur
                                     ? 'bg-[#6D28D9] text-white shadow-sm'
                                     : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                         {{ $i }}
                     </a>
-                @endfor
-                <a href="{{ $expressFees->nextPageUrl() ?? '#' }}"
-                    class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $expressFees->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
-                    Selanjutnya &gt;
+                    @php $prevP = $i; @endphp
+                @endforeach
+                <a href="{{ $expressFees->nextPageUrl() ?? '#' }}" aria-label="Selanjutnya"
+                    class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $expressFees->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
+                    <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <span class="hidden sm:inline">Selanjutnya &gt;</span>
                 </a>
             </div>
         </div>
     @endif
 
-    {{-- MODAL TAMBAH HARGA EXPRESS --}}
     <template x-teleport="body">
         <div x-show="createModalOpen" 
              x-transition:enter="transition ease-out duration-200"
@@ -259,13 +264,13 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
              style="display: none;">
             
-            <div @click.away="createModalOpen = false" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div @click.away="createModalOpen = false" class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <h3 class="text-lg font-bold text-slate-900">Tambah Harga Express</h3>
-                    <button @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600">
+                    <button @click="createModalOpen = false" class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -274,7 +279,7 @@
                     @csrf
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Durasi Pengerjaan (Hari)</label>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                             <input type="number" 
                                    step="1"
                                    name="name" 
@@ -305,11 +310,11 @@
                         <label for="create_is_active" class="text-sm font-semibold text-slate-700 cursor-pointer">Aktifkan opsi ini langsung</label>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                        <button type="button" @click="createModalOpen = false" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-full transition">
+                    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" @click="createModalOpen = false" class="w-full sm:w-auto min-h-[40px] px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-full transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold rounded-full transition shadow-sm">
+                        <button type="submit" class="w-full sm:w-auto min-h-[40px] px-5 py-2.5 bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-sm font-semibold rounded-full transition shadow-sm">
                             Simpan
                         </button>
                     </div>
@@ -318,7 +323,6 @@
         </div>
     </template>
 
-    {{-- MODAL HAPUS --}}
     <template x-teleport="body">
         <div x-show="deleteModalOpen" 
              x-transition:enter="transition ease-out duration-200"
@@ -327,10 +331,10 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
              style="display: none;">
             
-            <div @click.away="deleteModalOpen = false" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4 text-center">
+            <div @click.away="deleteModalOpen = false" class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto">
                 <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto text-2xl font-bold">!</div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Hapus Harga Express?</h3>

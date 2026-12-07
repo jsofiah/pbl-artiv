@@ -3,15 +3,16 @@
     $conv     = $order->conversation;
 @endphp
 
-<div class="lg:sticky lg:top-20 h-[calc(100vh-160px)]">
+{{-- [RESPONSIVE] tinggi dvh adaptif di mobile, identik calc(100dvh-160px) dan sticky di lg --}}
+<div class="min-w-0 h-[72dvh] min-h-[420px] max-h-[680px] lg:max-h-none lg:min-h-0 lg:sticky lg:top-20 lg:h-[calc(100dvh-160px)]">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-full overflow-hidden">
 
-        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-            <div class="flex items-center gap-3">
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
                 <x-shared.ui.avatar :user="$designer" size="md" />
 
-                <div>
-                    <p class="font-bold text-slate-900 leading-tight">
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold text-slate-900 leading-tight truncate">
                         {{ $designer->full_name ?? 'Belum ada desainer' }}
                     </p>
                     <p class="text-xs text-emerald-600 font-medium">
@@ -21,7 +22,8 @@
             </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-6 py-5 space-y-4" id="chat-container">
+        {{-- [RESPONSIVE] padding horizontal chat lebih ringkas di mobile --}}
+        <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-4 sm:py-5 space-y-4" id="chat-container">
             @php $lastDate = null; @endphp
 
             @forelse ($conv?->messages ?? [] as $msg)
@@ -83,7 +85,7 @@
             @endif
         </div>
 
-        <div class="px-4">
+        <div class="px-3 sm:px-4">
             @if ($errors->any())
                 <div id="error-notif" class="mt-3 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 flex items-start gap-3">
                     <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -115,7 +117,7 @@
 
         @if ($isChatOpen)
             @if ($order->status === 'completed' && $chatClosesAt)
-                <div class="px-4 pt-3">
+                <div class="px-3 sm:px-4 pt-3">
                     <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3">
                         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
@@ -138,7 +140,8 @@
                   enctype="multipart/form-data"
                   x-data="{ messageText: @js(old('isi', '')), hasFile: false, submitting: false }"
                   @submit="if (submitting || (messageText.trim() === '' && !hasFile)) { $event.preventDefault(); return; } submitting = true; sessionStorage.setItem('artiv_customer_chat_scroll_{{ $order->id }}', String(window.scrollY));"
-                  class="border-t border-slate-100 px-4 py-3 relative">
+                  {{-- [RESPONSIVE] padding form lebih ringkas di mobile agar input chat muat di 360px --}}
+                  class="border-t border-slate-100 px-2.5 sm:px-4 py-2.5 sm:py-3 relative">
                 @csrf
 
                 <div id="file-preview" class="hidden mb-2 px-2">
@@ -156,7 +159,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                {{-- [RESPONSIVE] gap rapat di mobile dan min-w-0 pada input agar tidak meluber di 360px --}}
+                <div class="flex items-center gap-1.5 sm:gap-2">
                     <button type="button"
                             onclick="document.getElementById('attachment-input').click()"
                             class="shrink-0 w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-[#6D28D9] transition"
@@ -178,7 +182,7 @@
                            id="chat-input"
                            x-model="messageText"
                            placeholder="Tulis pesan atau diskusi dengan desainer..."
-                           class="flex-1 bg-slate-50 rounded-full px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30"
+                           class="flex-1 min-w-0 bg-slate-50 rounded-full px-3 sm:px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30"
                            :required="!hasFile">
 
                     <button type="button"
@@ -193,7 +197,7 @@
                     <button type="submit"
                             :disabled="submitting || (messageText.trim() === '' && !hasFile)"
                             :class="(submitting || (messageText.trim() === '' && !hasFile)) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white cursor-pointer'"
-                            class="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-full transition"
+                            class="shrink-0 inline-flex items-center justify-center gap-1.5 text-sm font-semibold px-3 sm:px-4 py-2.5 min-h-[40px] rounded-full transition"
                             title="Kirim">
                         <span class="hidden sm:inline" x-text="submitting ? 'Mengirim...' : 'Kirim'">Kirim</span>
                         <svg x-show="!submitting" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
@@ -205,9 +209,10 @@
                         </svg>
                     </button>
 
+                    {{-- [RESPONSIVE] lebar dan posisi emoji picker aman di 360px, 7 kolom di mobile dan 8 di sm+ --}}
                     <div id="emoji-picker"
-                         class="hidden absolute bottom-20 right-6 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-40 w-[280px]">
-                        <div class="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto">
+                         class="hidden absolute bottom-20 right-2 sm:right-6 bg-white rounded-2xl shadow-xl border border-slate-200 p-2.5 sm:p-3 z-40 w-[min(280px,calc(100%-1rem))] sm:w-[280px]">
+                        <div class="grid grid-cols-7 sm:grid-cols-8 gap-1 max-h-48 overflow-y-auto">
                             @foreach (['😀','😃','😄','😁','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','👽','👾','🤖','🎃'] as $emoji)
                                 <button type="button"
                                         onclick="insertEmoji('{{ $emoji }}')"

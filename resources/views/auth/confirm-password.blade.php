@@ -1,4 +1,6 @@
 <x-guest-layout>
+    {{-- [RESPONSIVE] padding & tap area aman di mobile, desktop lg tidak berubah --}}
+    <div class="p-3 sm:p-4 lg:p-0">
     <div class="mb-4 text-sm text-gray-600">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </div>
@@ -19,9 +21,10 @@
         </div>
 
         <div class="flex justify-end mt-4">
-            <x-primary-button>
+            <x-primary-button class="min-h-[40px] sm:min-h-0">
                 {{ __('Confirm') }}
             </x-primary-button>
         </div>
     </form>
+    </div>
 </x-guest-layout>

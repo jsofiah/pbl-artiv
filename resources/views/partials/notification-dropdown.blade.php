@@ -14,7 +14,7 @@
 <div class="relative" id="notif-root">
     {{-- Tombol lonceng --}}
     <button type="button" id="notif-toggle" aria-expanded="false" aria-label="Notifikasi"
-            class="relative flex h-10 w-10 items-center justify-center rounded-full border transition {{ $bellClass }}">
+            class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition {{ $bellClass }}">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round"
                   d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
@@ -24,15 +24,20 @@
         @endif
     </button>
 
-    {{-- Panel popup --}}
+    {{--
+        Panel popup. Posisi & lebar diatur lewat inline style + fungsi fitPanel() di bawah,
+        supaya tidak bergantung pada class Tailwind baru (tidak perlu rebuild CSS).
+        - < 768px : fixed tepat di bawah header, di tengah layar
+        - >= 768px: absolute di bawah tombol lonceng, lebar 400px
+    --}}
     <div id="notif-panel"
-         style="width:min(400px, calc(100vw - 1.5rem)); max-height:calc(100vh - 6rem); max-height:calc(100dvh - 6rem);"
-         class="absolute right-0 top-full z-50 mt-3 hidden flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
+         style="position:absolute; top:100%; right:0; width:400px; margin-top:0.75rem; max-width:calc(100vw - 1.5rem);"
+         class="z-50 hidden flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
 
         {{-- Header --}}
-        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-4">
             <div class="flex items-center gap-2 whitespace-nowrap">
-                <h3 class="text-lg font-bold text-slate-900">Notifikasi</h3>
+                <h3 class="text-base font-bold text-slate-900 sm:text-lg">Notifikasi</h3>
                 @if ($notifUnread > 0)
                     <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white">
                         {{ $notifUnread }} Baru
@@ -59,13 +64,13 @@
         <div class="min-h-0 max-h-[420px] flex-1 overflow-y-auto overscroll-contain">
             @foreach ($sections as $key => $label)
                 @if (isset($notifItems[$key]))
-                    <p class="border-b border-slate-200 bg-slate-50 px-5 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <p class="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-500 sm:px-5">
                         {{ $label }}
                     </p>
 
                     @foreach ($notifItems[$key] as $n)
                         <a href="{{ route('notifikasi.read', $n) }}"
-                           class="flex items-start gap-3 border-b border-slate-100 px-5 py-4 transition hover:bg-slate-50 {{ $n->isRead() ? '' : 'bg-violet-50/60' }}">
+                           class="flex items-start gap-3 border-b border-slate-100 px-4 py-4 transition hover:bg-slate-50 sm:px-5 {{ $n->isRead() ? '' : 'bg-violet-50/60' }}">
 
                             {{-- Dot belum dibaca --}}
                             <span class="mt-4 h-2 w-2 shrink-0 rounded-full {{ $n->isRead() ? 'bg-transparent' : 'bg-slate-900' }}"></span>
@@ -90,9 +95,9 @@
                             @endif
 
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm font-semibold text-slate-900">{{ $n->title }}</p>
+                                <p class="break-words text-sm font-semibold text-slate-900">{{ $n->title }}</p>
                                 @if ($n->body)
-                                    <p class="mt-0.5 line-clamp-2 text-sm text-slate-600">{{ $n->body }}</p>
+                                    <p class="mt-0.5 line-clamp-2 break-words text-sm text-slate-600">{{ $n->body }}</p>
                                 @endif
                                 <p class="mt-1 text-xs text-slate-400">{{ $n->created_at->locale('id')->diffForHumans() }}</p>
                             </div>
@@ -109,7 +114,7 @@
         </div>
 
         {{-- ===== WEB PUSH: ajakan aktifkan notifikasi browser ===== --}}
-        <div id="push-prompt" class="hidden shrink-0 border-t border-slate-200 bg-violet-50/60 px-5 py-3">
+        <div id="push-prompt" class="hidden shrink-0 border-t border-slate-200 bg-violet-50/60 px-4 py-3 sm:px-5">
             <div class="flex items-center justify-between gap-3">
                 <p class="text-xs text-slate-600">Terima notifikasi langsung di browser, walau tab sedang ditutup.</p>
                 <button type="button" id="push-enable"
@@ -133,13 +138,41 @@
         const panel  = document.getElementById('notif-panel');
         const close  = document.getElementById('notif-close');
 
-        // Sesuaikan tinggi panel dengan sisa ruang layar di bawah posisi panel,
-        // supaya footer ("Aktifkan", "Lihat semua notifikasi") tidak terpotong
-        // walau header bersifat fixed/sticky dan jendela browser pendek.
         const fitPanel = () => {
             if (panel.classList.contains('hidden')) return;
-            const top = panel.getBoundingClientRect().top;
-            const room = window.innerHeight - Math.max(top, 0) - 16;
+
+            const vw = Math.min(
+                document.documentElement.clientWidth,
+                window.innerWidth,
+                (window.visualViewport && window.visualViewport.width) || Infinity
+            );
+
+            if (vw < 768) {
+                const bar = root.closest('header, nav');
+                const barBottom = bar ? bar.getBoundingClientRect().bottom : 64;
+                const w = Math.min(400, vw - 24);
+                Object.assign(panel.style, {
+                    position: 'fixed',
+                    top: (barBottom + 8) + 'px',
+                    left: Math.round((vw - w) / 2) + 'px',   // tengah layar
+                    right: 'auto',
+                    marginTop: '0',
+                    width: w + 'px',
+                    maxWidth: 'none',
+                });
+            } else {
+                Object.assign(panel.style, {
+                    position: 'absolute',
+                    top: '100%',
+                    left: 'auto',
+                    right: '0',
+                    marginTop: '0.75rem',
+                    width: '400px',
+                    maxWidth: 'calc(100vw - 1.5rem)',
+                });
+            }
+
+            const room = window.innerHeight - panel.getBoundingClientRect().top - 16;
             panel.style.maxHeight = Math.max(room, 240) + 'px';
         };
 
@@ -157,7 +190,6 @@
         document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
-        // ===== WEB PUSH: tampilkan ajakan hanya kalau browser mendukung & izin belum diputuskan =====
         const pushPrompt = document.getElementById('push-prompt');
         const pushEnable = document.getElementById('push-enable');
 

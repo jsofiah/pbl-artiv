@@ -49,9 +49,15 @@
     @endphp
     <x-customer.navbar :title="$navTitle" />
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        @yield('content')
-    </main>
+    @if (request()->routeIs('customer.beranda') || request()->routeIs('customer.galeri'))
+        <main class="w-full overflow-x-clip">
+            @yield('content')
+        </main>
+    @else
+        <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+            @yield('content')
+        </main>
+    @endif
 
     <x-customer.footer />
     @stack('scripts')

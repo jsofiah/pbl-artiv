@@ -61,20 +61,21 @@
 </x-shared.modals.base>
 
 {{-- Modal Konfirmasi Approve --}}
+{{-- [RESPONSIVE] padding dan tinggi maksimal dvh agar modal muat di layar kecil --}}
 <div id="approve-modal"
-     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm"
      onclick="if(event.target === this) closeApproveModal()">
 
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md">
-        <div class="px-6 py-5">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
+        <div class="px-4 py-4 sm:px-6 sm:py-5">
             <div class="flex items-start gap-3">
-                <div class="w-12 h-12 rounded-full bg-[#D5FC55] flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-neutral-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#D5FC55] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-neutral-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
                     </svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h3 class="font-bold text-lg text-slate-900">Setujui Hasil Desain?</h3>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900">Setujui Hasil Desain?</h3>
                     <p class="text-sm text-slate-500 mt-1 leading-relaxed">
                         Setelah disetujui, pesanan akan <strong>ditandai selesai</strong> dan Anda tidak bisa meminta revisi lagi.
                     </p>
@@ -82,15 +83,15 @@
             </div>
         </div>
 
-        <div class="px-6 py-4 bg-slate-50 rounded-b-2xl flex justify-end gap-2">
+        <div class="px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 rounded-b-2xl flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button type="button"
                     onclick="closeApproveModal()"
-                    class="px-5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">
+                    class="w-full sm:w-auto min-h-[40px] px-5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">
                 Batal
             </button>
             <button type="button"
                     onclick="submitApprove()"
-                    class="px-5 py-2 rounded-xl bg-[#D5FC55] text-neutral-900 text-sm font-bold hover:bg-[#c5ec45] transition
+                    class="w-full sm:w-auto min-h-[40px] px-5 py-2 rounded-xl bg-[#D5FC55] text-neutral-900 text-sm font-bold hover:bg-[#c5ec45] transition
                            shadow-[0_2px_8px_-2px_rgba(213,252,85,0.5)]">
                 Ya, Setujui
             </button>
@@ -110,7 +111,7 @@
             </p>
             <button type="button" onclick="closeImagePreview()"
                     aria-label="Tutup preview"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
+                    class="w-10 h-10 sm:w-8 sm:h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
                 </svg>
@@ -131,7 +132,7 @@
             </p>
             <a id="image-preview-download"
                href="#"
-               class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#6D28D9] text-white hover:bg-[#5B21B6] transition shrink-0">
+               class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg bg-[#6D28D9] text-white hover:bg-[#5B21B6] transition shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                 </svg>
@@ -153,7 +154,7 @@
             <button type="button"
                     onclick="closeRefundProof()"
                     aria-label="Tutup bukti refund"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 shrink-0">
+                    class="w-10 h-10 sm:w-8 sm:h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -167,25 +168,26 @@
                  style="max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);">
             <iframe id="refund-proof-pdf" src=""
                     class="hidden m-auto w-full rounded-lg"
-                    style="height:70vh; max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);"></iframe>
+                    style="height:70vh; height:70dvh; max-height:calc(90vh - 6rem); max-height:calc(90dvh - 6rem);"></iframe>
         </div>
     </div>
 </div>
 
+{{-- [RESPONSIVE] modal pembayaran revisi pakai max-h-[90dvh], padding adaptif, dan kartu QRIS stack di mobile --}}
 <div id="modal-revision-payment"
-     class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+     class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
      onclick="if(event.target === this) closeRevisionPaymentModal()">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative max-h-[90dvh] overflow-y-auto">
 
-        <div class="flex items-center justify-between mb-4">
-            <div>
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="min-w-0">
                 <h3 class="text-lg font-bold text-slate-900">Beli Kuota Revisi</h3>
                 <p class="text-xs text-slate-500 mt-0.5">
                     Kuota revisi gratis ({{ \App\Models\Order::FREE_REVISION_LIMIT }}x) sudah habis.
                 </p>
             </div>
             <button type="button" onclick="closeRevisionPaymentModal()"
-                    class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
+                    class="w-10 h-10 sm:w-auto sm:h-auto flex items-center justify-center text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -210,7 +212,7 @@
         </div>
 
         <div id="revision-payment-form" class="hidden">
-            <div class="bg-slate-50 rounded-2xl p-4 mb-4 flex gap-4 items-center">
+            <div class="bg-slate-50 rounded-2xl p-3 sm:p-4 mb-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-center text-center sm:text-left">
                 <div class="w-32 h-32 shrink-0 bg-white rounded-xl p-2 shadow-sm border border-slate-200 flex items-center justify-center">
                     @php
                         $qrisPath = config('artiv.qris_image');
@@ -255,7 +257,7 @@
                            required
                            accept="image/png,image/jpeg,image/webp"
                            onchange="showRevisionProofPreview(this)"
-                           class="w-full text-sm border border-slate-200 rounded-xl file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-[#6D28D9] hover:file:bg-violet-100">
+                           class="w-full min-w-0 max-w-full text-sm border border-slate-200 rounded-xl file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-[#6D28D9] hover:file:bg-violet-100">
                     <p class="text-xs text-slate-400 mt-1.5">Format: PNG, JPG, WEBP · Maks. 5 MB</p>
 
                     <div id="revision-proof-preview" class="hidden mt-3 p-2 bg-slate-50 rounded-lg border border-slate-200">

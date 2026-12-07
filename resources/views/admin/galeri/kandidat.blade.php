@@ -5,14 +5,14 @@
 <div class="space-y-6" x-data="{ selected: [] }">
     <div class="mb-6">
         <a href="{{ route('admin.galeri.index') }}"
-           class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3 py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
+           class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3.5 py-2.5 lg:px-3 lg:py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
             </svg>
             Kembali ke Galeri
         </a>
-        <h1 class="text-3xl font-extrabold text-slate-900">Pilih File dari Order Selesai</h1>
-        <p class="text-slate-500 mt-1.5">Centang file hasil desain yang ingin ditampilkan di galeri publik.</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pilih File dari Order Selesai</h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-1.5">Centang file hasil desain yang ingin ditampilkan di galeri publik.</p>
     </div>
 
     @if (session('success'))
@@ -32,18 +32,16 @@
             @endif
         </div>
 
-        <form method="GET" action="{{ route('admin.galeri.kandidat') }}" class="flex items-center">
-            <div class="bg-white rounded-full shadow-sm border border-slate-200 p-1.5 flex items-center gap-2 w-[380px]">
-                <div class="pl-3 text-slate-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                </div>
+        <form method="GET" action="{{ route('admin.galeri.kandidat') }}" class="w-full sm:w-[380px]">
+            <div class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
                 <input type="text" name="q" value="{{ $q }}"
                        placeholder="Cari nama file / order ID..."
-                       class="flex-1 bg-transparent border-none focus:outline-none text-slate-700 placeholder:text-slate-400 px-1 py-1.5 text-sm">
+                       class="min-w-0 flex-1 border-none bg-transparent px-1 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                 <button type="submit"
-                        class="bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-900 font-bold px-3 py-1.5 rounded-full transition text-xs whitespace-nowrap">
+                        class="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#D5FC55] px-4 text-sm font-bold text-neutral-900 transition hover:bg-[#c5ec45] sm:px-6">
                     Cari
                 </button>
             </div>
@@ -107,13 +105,13 @@
                 @endforeach
             </div>
 
-            <div class="sticky bottom-4 mt-6 bg-white rounded-2xl border border-slate-100 shadow-lg p-4 flex items-center justify-between">
-                <p class="text-sm text-slate-600">
+            <div class="sticky bottom-4 mt-6 bg-white rounded-2xl border border-slate-100 shadow-lg p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <p class="text-sm text-slate-600 text-center sm:text-left">
                     <span class="font-bold text-[#6D28D9]" x-text="selected.length"></span> file dipilih
                 </p>
                 <button type="submit"
                         :disabled="selected.length === 0"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6D28D9] text-white text-sm font-semibold rounded-full
+                        class="w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#6D28D9] text-white text-sm font-semibold rounded-full
                                hover:bg-[#5B21B6] disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
@@ -125,30 +123,44 @@
     </form>
 
     @if ($kandidat->hasPages())
-        <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <p class="text-sm text-slate-500">
+        @php
+            $cur = $kandidat->currentPage();
+            $last = $kandidat->lastPage();
+            $winPages = collect([1, $cur - 1, $cur, $cur + 1, $last])
+                ->filter(fn ($p) => $p >= 1 && $p <= $last)
+                ->unique()->sort()->values();
+        @endphp
+        <div class="mt-8 pt-5 border-t border-slate-200 flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-slate-500 text-center sm:text-left">
                 Menampilkan {{ $kandidat->firstItem() }} - {{ $kandidat->lastItem() }} dari {{ $kandidat->total() }} file
             </p>
 
-            <div class="flex items-center gap-2">
-                <a href="{{ $kandidat->previousPageUrl() ?? '#' }}"
-                   class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $kandidat->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
-                    &lt; Sebelumnya
+            <div class="flex flex-nowrap items-center justify-center gap-1 sm:gap-2">
+                <a href="{{ $kandidat->previousPageUrl() ?? '#' }}" aria-label="Sebelumnya"
+                   class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $kandidat->onFirstPage() ? 'text-slate-300 pointer-events-none' : 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' }} transition">
+                    <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span class="hidden sm:inline">&lt; Sebelumnya</span>
                 </a>
 
-                @for ($i = 1; $i <= $kandidat->lastPage(); $i++)
+                @php $prevP = null; @endphp
+                @foreach ($winPages as $i)
+                    @if ($prevP !== null && $i - $prevP > 1)
+                        <span class="px-0.5 sm:px-1 text-xs sm:text-sm text-slate-400 shrink-0">...</span>
+                    @endif
                     <a href="{{ $kandidat->url($i) }}"
-                       class="w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition
-                               {{ $i === $kandidat->currentPage()
+                       class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full text-xs sm:text-sm font-semibold shrink-0 transition
+                               {{ $i === $cur
                                    ? 'bg-[#6D28D9] text-white shadow-sm'
                                    : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6D28D9] hover:text-[#6D28D9]' }}">
                         {{ $i }}
                     </a>
-                @endfor
+                    @php $prevP = $i; @endphp
+                @endforeach
 
-                <a href="{{ $kandidat->nextPageUrl() ?? '#' }}"
-                   class="px-4 py-2 rounded-full text-sm font-medium border border-slate-200 bg-white {{ $kandidat->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
-                    Selanjutnya &gt;
+                <a href="{{ $kandidat->nextPageUrl() ?? '#' }}" aria-label="Selanjutnya"
+                   class="w-8 h-8 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white inline-flex items-center justify-center shrink-0 whitespace-nowrap {{ $kandidat->hasMorePages() ? 'text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]' : 'text-slate-300 pointer-events-none' }} transition">
+                    <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <span class="hidden sm:inline">Selanjutnya &gt;</span>
                 </a>
             </div>
         </div>

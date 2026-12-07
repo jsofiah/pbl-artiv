@@ -6,13 +6,13 @@
 
 <div class="mb-6">
     <a href="{{ route('admin.katalog.index') }}"
-       class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3 py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
+       class="inline-flex items-center gap-1 text-sm text-slate-500 mb-4 transition rounded-full px-3.5 py-2.5 lg:px-3 lg:py-2 bg-white border border-slate-200 hover:bg-[#D5FC55] hover:text-[#1A1A1A] hover:border-[#D5FC55]">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12l7.5-7.5M3 12h18"/>
         </svg>
         Kembali ke Katalog
     </a>
-    <h1 class="text-3xl font-extrabold text-slate-900">Tambah Katalog</h1>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tambah Katalog</h1>
     <p class="text-slate-500 mt-1.5">Buat layanan jasa desain baru beserta varian tipe paketnya.</p>
 </div>
 
@@ -33,7 +33,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
                 <h2 class="text-lg font-bold text-slate-900 mb-4">Informasi Katalog</h2>
 
                 <div class="space-y-4">
@@ -87,14 +87,14 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6">
-                <div class="flex items-center justify-between mb-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">Varian Tipe Paket</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Opsional — tambah tier kalau harga berbeda per paket.</p>
                     </div>
                     <button type="button" @click="addTier()"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#D5FC55] text-[#1A1A1A] hover:bg-[#c5ec45] transition">
+                            class="w-full sm:w-auto justify-center min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#D5FC55] text-[#1A1A1A] hover:bg-[#c5ec45] transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
                         </svg>
@@ -146,7 +146,7 @@
                                                 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20 focus:border-[#6D28D9] transition"></textarea>
                             </div>
 
-                            <div class="flex items-center gap-3">
+                            <div class="flex flex-wrap items-center gap-3">
                                 <div :id="`tier-preview-${index}`"
                                         class="w-16 h-16 rounded-lg border-2 border-dashed border-slate-300 bg-white
                                             flex items-center justify-center text-slate-300 overflow-hidden shrink-0">
@@ -176,7 +176,7 @@
         </div>
 
         <div class="space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
                 <h2 class="text-lg font-bold text-slate-900 mb-4">Thumbnail Katalog</h2>
                 <div class="space-y-3">
                     <div id="thumbnail-preview"
@@ -207,13 +207,13 @@
         </div>
     </div>
 
-    <div class="mt-6 flex justify-end gap-3">
+    <div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-3">
         <a href="{{ route('admin.katalog.index') }}"
-            class="px-6 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+            class="w-full sm:w-auto text-center min-h-[40px] inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
             Batal
         </a>
         <button type="submit"
-                class="px-6 py-2.5 rounded-xl bg-[#6D28D9] text-white text-sm font-semibold hover:bg-[#5B21B6] transition shadow-sm">
+                class="w-full sm:w-auto min-h-[40px] px-6 py-2.5 rounded-xl bg-[#6D28D9] text-white text-sm font-semibold hover:bg-[#5B21B6] transition shadow-sm">
             Simpan Katalog
         </button>
     </div>

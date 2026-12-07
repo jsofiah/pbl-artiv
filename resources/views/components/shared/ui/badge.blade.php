@@ -36,8 +36,9 @@
     $dotCls   = $dotSizes[$size] ?? $dotSizes['md'];
 @endphp
 
+{{-- [RESPONSIVE] batasi max-w-full & break-words agar badge teks panjang tidak melebar di mobile --}}
 <span {{ $attributes->merge([
-    'class' => "inline-flex items-center gap-1.5 border font-semibold $shapeCls $sizeCls $variantCls"
+    'class' => "inline-flex items-center gap-1.5 border font-semibold max-w-full break-words $shapeCls $sizeCls $variantCls"
 ]) }}>
     @if ($dot)
         <span class="rounded-full bg-current {{ $dotCls }}"></span>

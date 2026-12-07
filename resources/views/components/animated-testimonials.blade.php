@@ -67,8 +67,9 @@
                     style="gap: {{ $gap }};"
                 >
                     @foreach ($testimonials as $t)
+                        {{-- [RESPONSIVE] lebar kartu fleksibel di 360px, tetap w-80 h-32 di sm ke atas --}}
                         <div
-                            class="group/card mx-2 flex h-32 w-80 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white p-3 transition-all hover:border-[#6D28D9] hover:shadow-[0_0_10px_#6D28D9]/40"
+                            class="group/card mx-2 flex min-h-[8rem] sm:h-32 w-[280px] sm:w-80 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white p-3 transition-all hover:border-[#6D28D9] hover:shadow-[0_0_10px_#6D28D9]/40"
                         >
                             <div class="flex items-start gap-3 w-full">
                                 {{-- Avatar --}}
@@ -82,8 +83,8 @@
                                 {{-- Content --}}
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-baseline gap-2 flex-wrap">
-                                        <span class="text-sm font-bold text-slate-900">{{ $t['name'] }}</span>
-                                        <span class="text-xs text-slate-400">{{ $t['handle'] }}</span>
+                                        <span class="text-sm font-bold text-slate-900 break-words">{{ $t['name'] }}</span>
+                                        <span class="text-xs text-slate-400 break-all">{{ $t['handle'] }}</span>
                                     </div>
 
                                     {{-- Bintang --}}

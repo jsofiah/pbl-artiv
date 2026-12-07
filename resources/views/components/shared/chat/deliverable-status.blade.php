@@ -21,7 +21,7 @@
                      fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <p class="text-xs
+                <p class="text-xs min-w-0 break-words
                           {{ $remaining === 0 ? 'text-red-800' : ($remaining === 1 ? 'text-amber-800' : 'text-slate-600') }}">
                     Customer sudah pakai <strong>{{ $used }} dari {{ $limit }}</strong> revisi gratis.
                     @if ($remaining > 0)
@@ -39,7 +39,8 @@
             <p class="text-xs font-bold text-orange-700 mb-1">
                 {{ $isDesigner ? 'Catatan Revisi dari Customer:' : 'Catatan Revisi Anda:' }}
             </p>
-            <p class="text-sm text-orange-800 whitespace-pre-line">{{ $deliverable->revision_note }}</p>
+            {{-- [RESPONSIVE] break-words agar catatan revisi panjang aman di mobile --}}
+            <p class="text-sm text-orange-800 whitespace-pre-line break-words">{{ $deliverable->revision_note }}</p>
         </div>
     @endif
 
@@ -48,7 +49,7 @@
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <p class="text-sm font-semibold text-emerald-700">
+            <p class="text-sm font-semibold text-emerald-700 min-w-0 break-words">
                 @if ($isDesigner)
                     Disetujui customer pada {{ $deliverable->approved_at?->translatedFormat('d M Y, H:i') }} WIB
                 @else

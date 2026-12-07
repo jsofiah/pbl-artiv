@@ -33,9 +33,10 @@
         </form>
 
         {{-- Tombol Approve --}}
+        {{-- [RESPONSIVE] full-width di mobile agar tombol aksi mudah ditekan dalam gelembung sempit --}}
         <button type="button"
                 onclick="openApproveModal('{{ $deliverable->id }}')"
-                class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
+                class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
                     bg-[#D5FC55] text-neutral-900 text-sm font-bold
                     shadow-[0_2px_8px_-2px_rgba(213,252,85,0.5)]
                     hover:bg-[#c5ec45] hover:shadow-[0_4px_12px_-2px_rgba(213,252,85,0.6)]
@@ -53,7 +54,7 @@
             @if ($hasFreeQuota || $hasPaidQuota)
                 <button type="button"
                         onclick="document.getElementById('revision-form-{{ $deliverable->id }}').classList.toggle('hidden')"
-                        class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
+                        class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center flex-wrap gap-2 px-4 py-2.5 rounded-xl
                                {{ $hasFreeQuota ? 'bg-[#FBC003]' : 'bg-[#6D28D9] text-white' }}
                                {{ $hasFreeQuota ? 'text-neutral-900' : '' }}
                                text-sm font-bold
@@ -76,7 +77,7 @@
             @elseif ($needsPayment)
                 <button type="button"
                         onclick="openRevisionPaymentModal()"
-                        class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
+                        class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
                                bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-bold
                                shadow-[0_2px_8px_-2px_rgba(244,63,94,0.5)]
                                hover:from-rose-600 hover:to-rose-700 hover:shadow-[0_4px_12px_-2px_rgba(244,63,94,0.6)]
@@ -97,7 +98,7 @@
         <div id="revision-form-{{ $deliverable->id }}" class="hidden mt-3">
             <form method="POST"
                   action="{{ route($revisiRoute, ['order' => $order->id, 'deliverable' => $deliverable->id]) }}"
-                  class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                  class="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4">
                 @csrf
 
                 <div class="flex items-start gap-2 mb-2">
@@ -128,14 +129,14 @@
                     <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
 
-                <div class="flex justify-end gap-2 mt-3">
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-3">
                     <button type="button"
                             onclick="document.getElementById('revision-form-{{ $deliverable->id }}').classList.add('hidden')"
-                            class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+                            class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
                         Batal
                     </button>
                     <button type="submit"
-                            class="px-4 py-2 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg shadow-sm transition">
+                            class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg shadow-sm transition">
                         Kirim Revisi
                     </button>
                 </div>

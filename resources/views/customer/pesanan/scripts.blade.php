@@ -40,8 +40,9 @@ function appendMessage(e) {
             ? { bg: 'bg-emerald-50', border: 'border-emerald-200', title: 'text-emerald-700', body: 'text-emerald-800', label: '✅ Hasil Disetujui' }
             : { bg: 'bg-orange-50', border: 'border-orange-200', title: 'text-orange-700', body: 'text-orange-800', label: '⚠️ Revisi Diminta' };
 
+        // [RESPONSIVE] lebar maksimum gelembung sistem lebih lega di mobile
         const notice = document.createElement('div');
-        notice.className = 'max-w-[80%]';
+        notice.className = 'max-w-[88%] sm:max-w-[80%]';
         notice.innerHTML = `
             <p class="text-xs font-semibold text-slate-500 mb-1.5">
                 ${escapeHtml(e.sender.name)}
@@ -124,12 +125,13 @@ function appendMessage(e) {
         actionsHtml = `<div data-deliverable-actions>${buildDeliverableActionsHtml(eventData)}</div>`;
     }
 
+    // [RESPONSIVE] gelembung realtime tidak meluber di layar sempit
     const bubble = document.createElement('div');
-    bubble.className = isMe ? 'flex flex-col items-end' : 'max-w-[80%]';
+    bubble.className = isMe ? 'flex flex-col items-end max-w-full' : 'max-w-[88%] sm:max-w-[80%]';
 
     const bubbleCls = isMe
-        ? 'bg-[#6D28D9] text-white rounded-2xl rounded-tr-sm px-4 py-3'
-        : `bg-slate-50 rounded-2xl rounded-tl-sm px-4 py-3 ${isDeliverable ? 'border-2 border-violet-200' : ''}`;
+        ? 'bg-[#6D28D9] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[88%] sm:max-w-[80%] lg:max-w-full min-w-0 break-words'
+        : `bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-full min-w-0 break-words ${isDeliverable ? 'border-2 border-violet-200' : ''}`;
 
     bubble.innerHTML = `
         <p class="text-xs font-semibold text-slate-500 mb-1.5">
