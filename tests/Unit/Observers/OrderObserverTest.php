@@ -4,6 +4,7 @@ namespace Tests\Unit\Observers;
 
 use App\Models\Order;
 use App\Observers\OrderObserver;
+use App\Services\DesignerStatService;
 use App\Services\NotificationService;
 use Illuminate\Support\Str;
 use Mockery\MockInterface;
@@ -43,10 +44,16 @@ class OrderObserverTest extends TestCase
 
     public function test_notifies_customer_when_designer_takes_order(): void
     {
+        $designerId = (string) Str::uuid();
         $order = $this->makeOrder(
             ['status' => Order::STATUS_WAITING_DESIGNER],
-            ['designer_id' => (string) Str::uuid()]   // status tidak berubah
+            ['designer_id' => $designerId]   // status tidak berubah
         );
+
+        $this->mock(DesignerStatService::class, function (MockInterface $mock) use ($designerId) {
+            $mock->shouldReceive('syncOrderStats')->once()->with(null);
+            $mock->shouldReceive('syncOrderStats')->once()->with($designerId);
+        });
 
         $this->mock(NotificationService::class, function (MockInterface $mock) use ($order) {
             $mock->shouldReceive('orderTaken')
@@ -64,6 +71,10 @@ class OrderObserverTest extends TestCase
             ['status' => Order::STATUS_WAITING_DESIGNER]
         );
 
+        $this->mock(DesignerStatService::class, function (MockInterface $mock) {
+            $mock->shouldNotReceive('syncOrderStats');
+        });
+
         $this->mock(NotificationService::class, function (MockInterface $mock) use ($order) {
             $mock->shouldReceive('newOrderAvailable')
                 ->once()
@@ -75,13 +86,18 @@ class OrderObserverTest extends TestCase
 
     public function test_notifies_when_order_completed(): void
     {
+        $designerId = (string) Str::uuid();
         $order = $this->makeOrder(
             [
                 'status'      => Order::STATUS_REVISION_NEEDED,
-                'designer_id' => (string) Str::uuid(),
+                'designer_id' => $designerId,
             ],
             ['status' => Order::STATUS_COMPLETED]
         );
+
+        $this->mock(DesignerStatService::class, function (MockInterface $mock) use ($designerId) {
+            $mock->shouldReceive('syncOrderStats')->once()->with($designerId);
+        });
 
         $this->mock(NotificationService::class, function (MockInterface $mock) use ($order) {
             $mock->shouldReceive('orderCompleted')
@@ -101,6 +117,10 @@ class OrderObserverTest extends TestCase
             ],
             ['updated_at' => now()]   // hanya timestamp yang berubah
         );
+
+        $this->mock(DesignerStatService::class, function (MockInterface $mock) {
+            $mock->shouldNotReceive('syncOrderStats');
+        });
 
         $this->mock(NotificationService::class, function (MockInterface $mock) {
             $mock->shouldNotReceive('orderTaken');
