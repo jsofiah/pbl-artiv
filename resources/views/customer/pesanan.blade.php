@@ -170,6 +170,9 @@
         @php
             $p = $order->progress;
             $thumbUrl = \App\Helpers\R2Helper::url($order->product->thumbnail_url);
+            $needsPayment = $order->isPending() && !$order->hasUploadedPayment();
+            $isRejectedPayment = $order->hasRejectedPayment();
+            $canPayNow = $needsPayment && $order->paymentDeadline()->isFuture();
         @endphp
 
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm mb-4 border border-slate-100 hover:border-[#6D28D9] hover:shadow-md transition">
@@ -186,13 +189,25 @@
 
                 <div class="w-full flex-1 min-w-0">
                     {{-- Badge status --}}
-                    <span class="inline-block rounded-full bg-[#6D28D9] px-3 py-1 text-xs font-semibold text-white">
-                        @if ($tab === 'aktif' && $p['step'] > 0)
-                            Tahap {{ $p['step'] }}: {{ $p['label'] }}
-                        @else
-                            {{ $p['label'] }}
+                    @php
+                        $badgeClass = $isRejectedPayment
+                            ? 'bg-rose-600 text-white'
+                            : ($needsPayment ? 'bg-amber-500 text-white' : 'bg-[#6D28D9] text-white');
+                    @endphp
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-block rounded-full px-3 py-1 text-xs font-semibold {{ $badgeClass }}">
+                            @if ($tab === 'aktif' && $p['step'] > 0)
+                                Tahap {{ $p['step'] }}: {{ $p['label'] }}
+                            @else
+                                {{ $p['label'] }}
+                            @endif
+                        </span>
+                        @if ($canPayNow)
+                            <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">
+                                Batas bayar: {{ $order->paymentDeadline()->translatedFormat('d M Y, H:i') }} WIB
+                            </span>
                         @endif
-                    </span>
+                    </div>
 
                     <h2 class="text-lg font-bold text-slate-900 mt-3 mb-2 truncate">{{ $order->product->name }}</h2>
 
@@ -241,6 +256,16 @@
                 </div>
 
                 <div class="shrink-0 w-full sm:w-auto flex flex-col gap-2">
+                    @if ($tab === 'aktif' && $canPayNow)
+                        <a href="{{ route('customer.pemesanan.pembayaran', $order->id) }}"
+                           class="rounded-full bg-[#D5FC55] hover:bg-[#c5ec45] px-5 py-2.5 text-sm font-bold text-neutral-900 transition inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                            </svg>
+                            {{ $isRejectedPayment ? 'Upload Ulang Bukti' : 'Bayar Sekarang' }}
+                        </a>
+                    @endif
+
                     @if ($tab === 'riwayat' && $order->canBeReviewed())
                         <a href="{{ route('customer.review.create', $order->id) }}"
                         class="w-full sm:w-auto rounded-full border-2 border-[#D5FC55] bg-white 
@@ -322,5 +347,6 @@
 @endsection
 
 @push('scripts')
+{{-- Alpine.js via CDN (khusus halaman ini) --}}
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 @endpush

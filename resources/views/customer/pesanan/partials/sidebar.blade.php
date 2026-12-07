@@ -16,7 +16,7 @@
     ];
 
     $logMap = [
-        'pending'                   => ['Menunggu Konfirmasi', 'bg-amber-100 text-amber-700'],
+        'pending'                   => ['Menunggu Verifikasi', 'bg-amber-100 text-amber-700'],
         'waiting_designer'          => ['Mencari Kreator',     'bg-amber-100 text-amber-700'],
         'in_progress'               => ['Sedang Dikerjakan',   'bg-blue-100 text-blue-700'],
         'deliverable_sent'          => ['Draf Dikirim',        'bg-violet-100 text-violet-700'],
@@ -35,7 +35,9 @@
 
     use App\Helpers\R2Helper;
     $thumbUrl = R2Helper::url($order->product->thumbnail_url);
-    [$statusVariant, $statusLabel] = $statusMap[$order->status] ?? ['slate', $order->status];
+    [$statusVariant, $statusLabel] = $order->isPending()
+        ? [$order->hasRejectedPayment() ? 'red' : 'amber', $order->display_status_label]
+        : ($statusMap[$order->status] ?? ['slate', $order->status]);
 @endphp
 
 {{-- [RESPONSIVE] min-w-0 mencegah pelebaran grid item dan jarak lebih rapat di mobile --}}
@@ -267,7 +269,15 @@
             <ol class="relative">
                 @foreach ($order->logs as $log)
                     @php
-                        [$logLabel, $logColor] = $logMap[$log->status] ?? ['Aktivitas', 'bg-slate-100 text-slate-600'];
+                        if ($log->action === \App\Models\OrderLog::ACTION_CREATE && $log->status === 'pending') {
+                            [$logLabel, $logColor] = ['Menunggu Pembayaran', 'bg-amber-100 text-amber-700'];
+                        } elseif ($log->action === 'payment_uploaded') {
+                            [$logLabel, $logColor] = ['Menunggu Verifikasi', 'bg-amber-100 text-amber-700'];
+                        } elseif ($log->action === 'payment_rejected') {
+                            [$logLabel, $logColor] = ['Pembayaran Ditolak', 'bg-red-100 text-red-700'];
+                        } else {
+                            [$logLabel, $logColor] = $logMap[$log->status] ?? ['Aktivitas', 'bg-slate-100 text-slate-600'];
+                        }
                         $isLast = $loop->last;
                         $isCurrent = $isLast;
                     @endphp

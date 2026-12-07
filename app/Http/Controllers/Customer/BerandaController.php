@@ -304,7 +304,7 @@ class BerandaController extends Controller
         $mine = Order::where('customer_id', $request->user()->id);
 
         $orders = (clone $mine)
-            ->with(['product', 'productTier', 'designer', 'review'])
+            ->with(['product', 'productTier', 'designer', 'review', 'payments'])
             ->when($tab === 'aktif', fn ($q) => $q->aktif(), fn ($q) => $q->riwayat())
             ->filter($request->only(['q', 'status', 'kategori']))
             ->urutkan($request->query('urut', 'deadline'))
