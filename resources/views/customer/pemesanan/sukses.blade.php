@@ -1,7 +1,6 @@
 @extends('layouts.customer')
 
 @php
-    // Pindahkan ke atas supaya @section('title') bisa membacanya
     $isVerified      = $payment && $payment->isSuccess();
     $isRejected      = $payment && $payment->status === \App\Models\Payment::STATUS_GAGAL;
     $orderStatusLabel = \App\Models\Order::STATUS_LABELS[$order->status] ?? $order->status;
@@ -31,10 +30,8 @@
             </p>
         </div>
 
-        <!-- Card Utama Status Pembayaran -->
         <div class="bg-white rounded-3xl shadow-sm border border-neutral-200/80 p-4 sm:p-6 lg:p-8 space-y-6">
 
-            <!-- Badge Status -->
             @if($isRejected)
                 <div class="flex flex-col items-center justify-center text-center py-6 bg-rose-50/70 border border-rose-200/70 rounded-2xl p-6">
                     <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 shadow-inner">
@@ -80,9 +77,7 @@
                 </div>
             @endif
 
-            <!-- Detail Ringkasan Pesanan & Pembayaran -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                <!-- Info Pesanan -->
                 <div class="bg-neutral-50/50 border border-neutral-100 rounded-2xl p-4 sm:p-5 space-y-3">
                     <h3 class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Detail Pesanan</h3>
                     <div class="space-y-2 text-sm">
@@ -108,7 +103,6 @@
                     </div>
                 </div>
 
-                <!-- Info Pembayaran yang Diunggah -->
                 <div class="bg-neutral-50/50 border border-neutral-100 rounded-2xl p-4 sm:p-5 space-y-3">
                     <h3 class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Informasi Transfer</h3>
                     <div class="space-y-2 text-sm">
@@ -139,7 +133,6 @@
                 </div>
             </div>
 
-            <!-- Informasi Bantuan / Catatan -->
             <div class="rounded-xl p-4 flex items-center gap-3 text-xs sm:text-sm font-medium border
                 {{ $isRejected
                     ? 'bg-rose-50 border-rose-200/70 text-rose-700'
@@ -161,7 +154,6 @@
                 </span>
             </div>
 
-            <!-- Tombol Aksi Navigasi -->
             <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-neutral-100">
                 <a href="{{ route('customer.pesanan') }}"
                    class="w-full sm:w-auto px-8 py-3.5 {{ $isRejected ? 'bg-neutral-200 hover:bg-neutral-300 text-neutral-800' : 'bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950' }} font-bold text-sm rounded-2xl shadow-sm transition text-center flex items-center justify-center gap-2">

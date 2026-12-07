@@ -138,9 +138,6 @@
         const panel  = document.getElementById('notif-panel');
         const close  = document.getElementById('notif-close');
 
-        // Tempatkan panel & sesuaikan tingginya dengan sisa ruang layar.
-        // Di layar < 768px panel dibuat fixed di bawah header, di tengah layar, lebar menyesuaikan layar;
-        // di layar besar kembali absolute di bawah lonceng.
         const fitPanel = () => {
             if (panel.classList.contains('hidden')) return;
 
@@ -193,7 +190,6 @@
         document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
-        // ===== WEB PUSH: tampilkan ajakan hanya kalau browser mendukung & izin belum diputuskan =====
         const pushPrompt = document.getElementById('push-prompt');
         const pushEnable = document.getElementById('push-enable');
 

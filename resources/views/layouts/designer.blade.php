@@ -25,10 +25,9 @@
         body {
             font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         }
-        /* Sembunyikan scrollbar vertikal halaman di Brave/Chromium */
         html, body, main, div {
-            -ms-overflow-style: none !important; /* IE/Edge */
-            scrollbar-width: none !important;    /* Firefox */
+            -ms-overflow-style: none !important;
+            scrollbar-width: none !important;
         }
         
         html::-webkit-scrollbar,

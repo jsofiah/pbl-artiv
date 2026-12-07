@@ -18,9 +18,6 @@
         $mainThumb = \App\Helpers\R2Helper::url($product->thumbnail_url);
         $minPrice = $product->tiers->min('price') ?? $product->price ?? 0;
 
-        // ============ GALERI GAMBAR ============
-        // Gambar utama (thumbnail produk) + thumbnail tiap tier.
-        // Index 0 = produk, index 1..n = tier.
         $images = [];
 
         if ($mainThumb) {

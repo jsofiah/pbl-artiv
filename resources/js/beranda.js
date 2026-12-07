@@ -4,17 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
 
-/* ============================================================
-   ARTIV — Beranda
-   Diekstrak dari resources/views/customer/beranda.blade.php
-   ============================================================ */
-
 (() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* --------------------------------------------------------
-       Intro Overlay
-       -------------------------------------------------------- */
     const initIntro = () => {
         const intro = document.getElementById('artiv-intro');
         if (!intro) return false;
@@ -37,9 +29,6 @@ window.ScrollTrigger = ScrollTrigger;
         }
     };
 
-    /* --------------------------------------------------------
-       How Scroll (GSAP + ScrollTrigger)
-       -------------------------------------------------------- */
     const buildHowScroll = () => {
         const section = document.getElementById('artiv-how-scroll');
         const stage   = document.getElementById('artiv-how-stage');
@@ -55,7 +44,6 @@ window.ScrollTrigger = ScrollTrigger;
 
         gsap.registerPlugin(ScrollTrigger);
 
-        /* ---- Pen (hero → center) ---- */
         const pen      = document.getElementById('artiv-pen');
         const slot     = document.getElementById('artiv-pen-slot');
         const PEN_TILT = 20;
@@ -104,7 +92,6 @@ window.ScrollTrigger = ScrollTrigger;
             );
         }
 
-        /* ---- Timeline & pinning ---- */
         const DIM = { opacity: 0.35, scale: 0.96 };
 
         const pitch  = () =>
@@ -203,9 +190,6 @@ window.ScrollTrigger = ScrollTrigger;
         }
     };
 
-    /* --------------------------------------------------------
-       Hero Parallax (mouse move)
-       -------------------------------------------------------- */
     const initHeroParallax = () => {
         if (reduceMotion) return;
         if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
@@ -250,9 +234,6 @@ window.ScrollTrigger = ScrollTrigger;
         });
     };
 
-    /* --------------------------------------------------------
-       Boot
-       -------------------------------------------------------- */
     const introShown = initIntro();
     document.documentElement.style.setProperty('--artiv-base', introShown ? '1.3s' : '0s');
 

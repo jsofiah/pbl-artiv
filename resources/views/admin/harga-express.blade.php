@@ -256,7 +256,6 @@
         </div>
     @endif
 
-    {{-- MODAL TAMBAH HARGA EXPRESS --}}
     <template x-teleport="body">
         <div x-show="createModalOpen" 
              x-transition:enter="transition ease-out duration-200"
@@ -324,7 +323,6 @@
         </div>
     </template>
 
-    {{-- MODAL HAPUS --}}
     <template x-teleport="body">
         <div x-show="deleteModalOpen" 
              x-transition:enter="transition ease-out duration-200"

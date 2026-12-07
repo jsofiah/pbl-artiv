@@ -7,11 +7,9 @@
 @endphp
 
 <div x-data="{ open: false }" @keydown.escape.window="open = false" class="relative shrink-0">
-    {{-- Tombol Trigger --}}
     <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true"
             class="flex items-center gap-2 hover:opacity-80 transition focus:outline-none">
 
-        {{-- Avatar --}}
         <div class="w-9 h-9 rounded-full border-2 overflow-hidden flex items-center justify-center font-semibold text-sm shrink-0
                     {{ $isDark
                         ? 'bg-[#745BB8]/10 border-[#745BB8]/30 text-[#745BB8]'
@@ -23,7 +21,6 @@
             @endif
         </div>
 
-        {{-- Nama + role (disembunyikan di HP, ada di dalam dropdown) --}}
         <div class="hidden sm:block min-w-0 text-left">
             <p class="max-w-[10rem] truncate text-sm font-medium leading-tight {{ $isDark ? 'text-gray-900' : 'text-white' }}">
                 {{ $user->full_name ?? 'User' }}

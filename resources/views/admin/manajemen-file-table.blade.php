@@ -130,7 +130,6 @@
                 </tr>
             @empty
                 <tr>
-                    {{-- Colspan dinamis: 7 untuk deliverables, 6 untuk tab lain --}}
                     <td colspan="{{ $tab === 'deliverables' ? 7 : 6 }}" class="py-8 text-center text-gray-400">
                         Tidak ada berkas yang ditemukan pada kategori ini.
                     </td>

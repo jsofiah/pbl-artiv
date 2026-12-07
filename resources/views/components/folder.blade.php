@@ -39,8 +39,6 @@
     >
         <div class="relative {{ $sizeClasses[$size] }}">
 
-            {{-- ============ 3 CARD FAN-OUT ============ --}}
-            {{-- Card kiri --}}
             <div
                 :class="{
                     '-translate-x-[60%] -translate-y-[40%] -rotate-10 opacity-100': isOpen || isHover,
@@ -73,7 +71,6 @@
                 <img src="{{ $imgRight }}" class="w-full h-full object-cover" alt="">
             </div>
 
-            {{-- ============ BODY FOLDER ============ --}}
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225 171"
                  class="absolute top-0 left-0 w-full h-full z-20"
                  fill="url(#folderSilverBody)">

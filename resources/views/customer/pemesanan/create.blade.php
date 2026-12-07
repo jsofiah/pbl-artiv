@@ -34,7 +34,6 @@
         <p class="text-sm sm:text-base text-slate-500 max-w-2xl">Lengkapi detail pesananmu agar desainer dapat memahami kebutuhan</p>
     </div>
 
-    {{-- [RESPONSIVE] stack vertikal di mobile agar info jasa dan tombol ubah tidak berhimpitan --}}
     <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">

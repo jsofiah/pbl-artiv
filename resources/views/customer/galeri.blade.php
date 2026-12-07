@@ -26,7 +26,6 @@
         </div>
     @else
 
-        {{-- ==================== 1. TILT STACK ==================== --}}
         <section id="gt-root" class="gt-track artiv-bleed" style="height: calc(100svh * {{ max($n, 1) }});">
             <div class="gt-stage" style="height:100svh;">
                 <header class="gt-head">

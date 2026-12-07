@@ -32,7 +32,6 @@
             @endif
         </div>
 
-        {{-- [RESPONSIVE] search bar seragam h-12 di mobile --}}
         <form method="GET" action="{{ route('admin.galeri.kandidat') }}" class="w-full sm:w-[380px]">
             <div class="flex h-12 items-center gap-2 rounded-full border border-slate-100 bg-white p-1.5 pl-4 shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 shrink-0 text-slate-400">
@@ -124,7 +123,6 @@
     </form>
 
     @if ($kandidat->hasPages())
-        {{-- [RESPONSIVE] pagination 1 baris rata tengah dengan windowed page numbers --}}
         @php
             $cur = $kandidat->currentPage();
             $last = $kandidat->lastPage();
