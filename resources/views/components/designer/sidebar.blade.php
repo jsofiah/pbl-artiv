@@ -143,7 +143,8 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}"
+                  onsubmit="const m = document.querySelector('meta[name=csrf-token]'); if (m) this.querySelector('input[name=_token]').value = m.content;">
                 @csrf
                 <button type="submit"
                         title="Keluar"

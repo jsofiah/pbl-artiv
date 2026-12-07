@@ -62,6 +62,6 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('staff.login');
         }
 
-        return redirect('/');
+        return redirect()->route('customer.beranda');
     }
 }

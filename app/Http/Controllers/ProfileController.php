@@ -205,7 +205,7 @@ class ProfileController extends Controller
     public function updateAvatar(Request $request, R2StorageService $r2Storage): RedirectResponse
     {
         $request->validate([
-            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         /** @var \App\Models\User $user */

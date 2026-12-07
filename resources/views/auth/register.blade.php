@@ -39,7 +39,7 @@
             Daftar dengan Google
         </a>
 
-        <div class="relative mb-6">
+        <div class="relative py-4 mb-6">
             <div class="absolute inset-0 flex items-center">
                 <div class="w-full border-t border-gray-200"></div>
             </div>

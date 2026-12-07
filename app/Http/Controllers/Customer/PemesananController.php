@@ -90,7 +90,7 @@ class PemesananController extends Controller
             'target_deadline' => 'required_if:deadline_option,express|nullable|date|after:today',
             'brief_note' => 'required|string|min:10|max:1000',
 
-            'reference_files.*' => 'nullable|file|max:20480|mimes:jpg,jpeg,png,pdf,zip',
+            'reference_files.*' => 'nullable|file|max:20480|mimes:jpg,jpeg,png,webp,pdf,zip',
             'reference_links.*' => 'nullable|url',
             'existing_files.*' => 'nullable|string',
         ], [

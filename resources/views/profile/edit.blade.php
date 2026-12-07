@@ -69,7 +69,7 @@
                                 <label class="cursor-pointer font-semibold text-sm text-[#745BB8] hover:underline inline-flex items-center min-h-[40px] sm:min-h-0">
                                     <span>Ubah Foto</span>
                                     <input type="file" form="form-avatar-upload" name="avatar"
-                                        accept="image/png, image/jpeg, image/jpg, image/gif" class="hidden"
+                                        accept="image/png, image/jpeg, image/jpg, image/gif, image/webp" class="hidden"
                                         onchange="document.getElementById('form-avatar-upload').submit()">
                                 </label>
 
