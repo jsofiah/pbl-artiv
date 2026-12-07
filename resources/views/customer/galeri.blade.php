@@ -163,11 +163,25 @@
         {{-- Lightbox --}}
         <div id="gt-lightbox" class="fixed inset-0 z-[900] hidden justify-center overflow-y-auto bg-[#17122B]/90 backdrop-blur-sm p-4 sm:p-6" role="dialog" aria-modal="true">
             <button type="button" id="gt-lb-close" class="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl flex items-center justify-center backdrop-blur-sm transition" aria-label="Tutup">✕</button>
-            <figure class="m-auto max-w-4xl w-full flex flex-col items-center pt-10 sm:pt-0">
+
+            <button type="button" id="gt-lb-prev" class="hidden fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center backdrop-blur-sm transition" aria-label="Gambar sebelumnya">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <button type="button" id="gt-lb-next" class="hidden fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center backdrop-blur-sm transition" aria-label="Gambar berikutnya">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+
+            <figure class="m-auto max-w-4xl w-full flex flex-col items-center pt-10 sm:pt-0 px-8 sm:px-14">
                 <img id="gt-lb-img" src="" alt="" class="max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl" style="max-height:calc(100vh - 10rem); max-height:calc(100dvh - 10rem);">
                 <figcaption class="mt-4 text-center text-white px-2">
                     <p id="gt-lb-title" class="font-bold text-lg"></p>
                     <p id="gt-lb-meta" class="text-white/60 text-sm"></p>
+                    <p id="gt-lb-counter" class="hidden mt-1.5 inline-block px-3 py-0.5 rounded-full bg-white/15 text-white/90 text-xs font-semibold"></p>
                 </figcaption>
             </figure>
         </div>
@@ -184,16 +198,24 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        import('{{ Vite::asset('resources/js/galeri.js') }}')
-            .then(() => {
-                if (typeof window.initGaleri === 'function') {
-                    window.initGaleri();
-                } else {
-                    console.error('initGaleri tidak ditemukan di window');
-                }
-            })
-            .catch(e => console.error('Gagal load galeri.js:', e));
-    });
+    (function () {
+        const bootGaleri = () => {
+            import('{{ Vite::asset('resources/js/galeri.js') }}')
+                .then(() => {
+                    if (typeof window.initGaleri === 'function') {
+                        window.initGaleri();
+                    } else {
+                        console.error('initGaleri tidak ditemukan di window');
+                    }
+                })
+                .catch(e => console.error('Gagal load galeri.js:', e));
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootGaleri, { once: true });
+        } else {
+            bootGaleri();
+        }
+    })();
 </script>
 @endpush

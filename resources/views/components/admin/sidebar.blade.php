@@ -29,8 +29,9 @@
         [
             'title' => 'OPERASIONAL',
             'items' => [
-                ['type' => 'link', 'label' => 'Monitoring Pekerjaan',  'route' => 'admin.monitoring', 'icon' => 'chart-bar',            'exact' => false],
-                ['type' => 'link', 'label' => 'Laporan & Statistik',   'route' => 'admin.laporan',    'icon' => 'document-chart-bar',   'exact' => false],
+                ['type' => 'link', 'label' => 'Monitoring Pekerjaan',  'route' => 'admin.monitoring', 'icon' => 'chart-bar',               'exact' => false],
+                ['type' => 'link', 'label' => 'Laporan & Statistik',   'route' => 'admin.laporan',    'icon' => 'document-chart-bar',      'exact' => false],
+                ['type' => 'link', 'label' => 'Log Aktivitas',         'route' => 'admin.log.index',  'icon' => 'clipboard-document-list', 'exact' => false],
             ],
         ],
         [
@@ -240,7 +241,8 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}"
+              onsubmit="const m = document.querySelector('meta[name=csrf-token]'); if (m) this.querySelector('input[name=_token]').value = m.content;">
             @csrf
             <button type="submit"
                     title="Keluar"

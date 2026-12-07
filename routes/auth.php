@@ -66,3 +66,18 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 });
+
+Route::get('logout', function (\Illuminate\Http\Request $request) {
+    $referer = (string) $request->headers->get('referer', '');
+    $role    = \Illuminate\Support\Facades\Auth::user()?->role;
+
+    if (
+        in_array($role, [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_DESIGNER], true)
+        || str_contains($referer, '/admin')
+        || str_contains($referer, '/designer')
+    ) {
+        return redirect()->route('staff.login');
+    }
+
+    return redirect()->route('customer.beranda');
+});

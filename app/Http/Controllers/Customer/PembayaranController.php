@@ -63,7 +63,7 @@ class PembayaranController extends Controller
             'method' => 'required|string|max:50',
             'amount' => 'required|numeric|min:0',
             'type'   => 'sometimes|in:' . Payment::TYPE_ORDER . ',' . Payment::TYPE_REVISION_FEE,
-            'proof'  => 'required|file|image|mimes:jpeg,png,jpg|max:2048',
+            'proof'  => 'required|file|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $proofPath = null;

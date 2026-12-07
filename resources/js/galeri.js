@@ -218,6 +218,38 @@ function initLightbox() {
     const img = document.getElementById('gt-lb-img');
     const ttl = document.getElementById('gt-lb-title');
     const meta = document.getElementById('gt-lb-meta');
+    const prevBtn = document.getElementById('gt-lb-prev');
+    const nextBtn = document.getElementById('gt-lb-next');
+    const counter = document.getElementById('gt-lb-counter');
+
+    let currentImages = [];
+    let currentIndex = 0;
+
+    const renderSlide = (animate = true) => {
+        if (!currentImages.length) return;
+        const src = currentImages[currentIndex] || '';
+        img.src = src;
+
+        const hasMultiple = currentImages.length > 1;
+        prevBtn?.classList.toggle('hidden', !hasMultiple);
+        nextBtn?.classList.toggle('hidden', !hasMultiple);
+        if (counter) {
+            counter.classList.toggle('hidden', !hasMultiple);
+            if (hasMultiple) {
+                counter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
+            }
+        }
+
+        if (animate && window.gsap) {
+            gsap.fromTo(img, { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'expo.out' });
+        }
+    };
+
+    const step = (delta) => {
+        if (currentImages.length < 2) return;
+        currentIndex = (currentIndex + delta + currentImages.length) % currentImages.length;
+        renderSlide(true);
+    };
 
     const close = () => {
         box.classList.add('hidden');
@@ -233,8 +265,11 @@ function initLightbox() {
 
             const shown = btn.querySelector('.gt-frame-img[data-shown="true"]');
             const startSrc = shown?.src || images[0] || '';
+            const foundIdx = images.indexOf(startSrc);
 
-            img.src = startSrc;
+            currentImages = images;
+            currentIndex = foundIdx >= 0 ? foundIdx : 0;
+
             img.alt = btn.dataset.title;
             ttl.textContent = btn.dataset.title;
             meta.textContent = btn.dataset.cat + ' · oleh ' + btn.dataset.designer;
@@ -243,15 +278,23 @@ function initLightbox() {
             box.classList.add('flex');
             document.body.style.overflow = 'hidden';
 
+            renderSlide(false);
             if (window.gsap) {
                 gsap.fromTo(img, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'expo.out' });
             }
         });
     });
 
+    prevBtn?.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+    nextBtn?.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
     box.addEventListener('click', (e) => { if (e.target === box) close(); });
     document.getElementById('gt-lb-close')?.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', (e) => {
+        if (box.classList.contains('hidden')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+    });
 }
 
 function waitForGSAP(cb, tries = 0) {

@@ -27,6 +27,7 @@ use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ManajemenFileController;
 use App\Http\Controllers\Admin\HargaExpressController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\PushSubscriptionController;
 
 Route::get('/', function () {
@@ -239,6 +240,7 @@ Route::middleware('auth')->group(function () {
 
         // Modul Terpisah
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+        Route::get('/log', [LogController::class, 'index'])->name('log.index');
 
         // Pengaturan
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
