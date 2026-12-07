@@ -8,6 +8,16 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Chart from "chart.js/auto";
 import "./web-push";
+import "./notification-sound";
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data?.type === "PLAY_NOTIF_SOUND") {
+            window.playNotificationSound?.();
+            window.dispatchEvent(new CustomEvent("artiv:notif-received"));
+        }
+    });
+}
 window.Chart = Chart;
 
 // window.Alpine = Alpine;

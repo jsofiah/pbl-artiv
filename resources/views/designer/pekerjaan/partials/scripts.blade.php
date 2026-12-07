@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.Echo.private(`chat.${conversationId}`)
         .listen('.message.sent', (e) => {
             if (e.sender.id === '{{ auth()->id() }}') return;
+            window.playNotificationSound?.();
             appendMessage(e);
         })
         .listen('.deliverable.updated', (e) => {
