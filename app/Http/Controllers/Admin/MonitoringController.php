@@ -153,7 +153,7 @@ class MonitoringController extends Controller
             'deadline'      => $order->deadline ? $order->deadline->translatedFormat('d M Y, H:i') . ' WIB' : '-',
             'updated_at'    => $order->updated_at ? $order->updated_at->translatedFormat('d M Y, H:i') . ' WIB' : '-',
             'status'        => $order->status,
-            'status_label'  => Order::STATUS_LABELS[$order->status] ?? $order->status,
+            'status_label'  => $order->display_status_label,
             'is_late'       => $order->isDeadlineMissed(),
             'logs'          => $logs,
         ]);
@@ -181,6 +181,16 @@ class MonitoringController extends Controller
                 $order->update([
                     'status'      => $nextStatus,
                     'assigned_at' => $order->assigned_at ?? now(),
+                ]);
+
+                OrderLog::create([
+                    'order_id' => $order->id,
+                    'actor_id' => Auth::id(),
+                    'action'   => 'payment_approved',
+                    'status'   => $nextStatus,
+                    'note'     => $nextStatus === Order::STATUS_WAITING_DESIGNER
+                        ? 'Pembayaran diverifikasi admin. Order masuk ke Job Pool dan menunggu designer.'
+                        : 'Pembayaran diverifikasi admin. Order sedang dikerjakan oleh designer.',
                 ]);
             } elseif ($order && $payment->isRevisionFee()) {
                 $order->increment('paid_revision_quota');

@@ -33,10 +33,19 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration
-      .showNotification(d.title || 'Artiv', options)
-      .then(() => console.log('[SW] showNotification sukses'))
-      .catch((e) => console.error('[SW] showNotification gagal', e))
+    Promise.all([
+      self.registration
+        .showNotification(d.title || 'Artiv', options)
+        .then(() => console.log('[SW] showNotification sukses'))
+        .catch((e) => console.error('[SW] showNotification gagal', e)),
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clientList) => {
+          clientList.forEach((client) => {
+            client.postMessage({ type: 'PLAY_NOTIF_SOUND' });
+          });
+        }),
+    ])
   );
 });
 

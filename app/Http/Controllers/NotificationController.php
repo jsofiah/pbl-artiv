@@ -55,4 +55,14 @@ class NotificationController extends Controller
 
         return back();
     }
+
+    // Polling ringan jumlah notifikasi belum dibaca
+    public function unreadCount()
+    {
+        $unread = Notification::where('user_id', auth()->id())
+            ->unread()
+            ->count();
+
+        return response()->json(['unread' => $unread]);
+    }
 }

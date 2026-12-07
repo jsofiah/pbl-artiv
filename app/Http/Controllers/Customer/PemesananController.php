@@ -332,7 +332,7 @@ class PemesananController extends Controller
                 'actor_id' => Auth::id(),
                 'action'   => OrderLog::ACTION_CREATE,
                 'status'   => Order::STATUS_PENDING,
-                'note'     => 'Order dibuat oleh customer dan menunggu designer mengambil pekerjaan.',
+                'note'     => 'Order dibuat oleh customer dan menunggu pembayaran.',
             ]);
 
             session()->forget(['pemesanan_data', 'pemesanan_references']);

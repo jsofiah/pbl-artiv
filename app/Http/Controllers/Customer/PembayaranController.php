@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Order;
+use App\Models\OrderLog;
 use App\Services\R2StorageService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -93,6 +94,16 @@ class PembayaranController extends Controller
                 'status'     => Payment::STATUS_PENDING,
                 'paid_at'    => now(),
             ]);
+
+            if ($type === Payment::TYPE_ORDER) {
+                OrderLog::create([
+                    'order_id' => $order->id,
+                    'actor_id' => Auth::id(),
+                    'action'   => 'payment_uploaded',
+                    'status'   => $lockedOrder->status,
+                    'note'     => 'Customer mengunggah bukti pembayaran dan menunggu verifikasi admin.',
+                ]);
+            }
 
             DB::commit();
 
