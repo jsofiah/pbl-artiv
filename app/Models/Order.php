@@ -255,11 +255,9 @@ class Order extends Model
 
     public function scopeInJobPool($query)
     {
+        // 'pending' = pembayaran belum diverifikasi, belum boleh dilihat/diambil designer
         return $query->whereNull('designer_id')
-            ->whereIn('status', [
-                self::STATUS_PENDING,
-                self::STATUS_WAITING_DESIGNER,
-            ]);
+            ->where('status', self::STATUS_WAITING_DESIGNER);
     }
 
     public function scopeAktif(Builder $q): Builder

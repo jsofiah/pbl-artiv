@@ -9,7 +9,8 @@ export default defineConfig({
   workers: 1,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:8000',
+    // Bisa diarahkan ke server lain, mis. server database test: E2E_BASE_URL=http://127.0.0.1:8011
+    baseURL: process.env.E2E_BASE_URL || 'http://localhost:8000',
     trace: 'on-first-retry',
     // screenshot: 'only-on-failure',
     screenshot: 'on',

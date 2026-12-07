@@ -5,15 +5,16 @@
     $rp = fn (float|int $n) => 'Rp ' . number_format($n, 0, ',', '.');
 @endphp
 
-@unless(auth()->user()->hasAcceptedTerms('designer_tos'))
-    <x-terms-modal
-        document="designer_tos"
-        :show="true"
-        :dismissible="false"
-    />
-@endunless
-
 @section('content')
+    {{-- Harus di dalam section: di luar section, HTML-nya tercetak sebelum <!DOCTYPE> --}}
+    @unless(auth()->user()->hasAcceptedTerms('designer_tos'))
+        <x-terms-modal
+            document="designer_tos"
+            :show="true"
+            :dismissible="false"
+        />
+    @endunless
+
     {{-- [RESPONSIVE] skala heading & wrap aksi header di mobile --}}
     <div class="flex items-start justify-between gap-4 flex-wrap mb-6 sm:mb-8">
         <div class="min-w-0">
@@ -204,16 +205,16 @@
             <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
                 <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
                     <h2 class="text-lg font-semibold text-slate-900">Status Order Aktif</h2>
-                    <span class="text-xs text-slate-500">{{ $orderAktif->count() }} total</span>
+                    <span class="text-xs text-slate-500">{{ $statistik['order_aktif'] }} total</span>
                 </div>
 
-                @if ($orderAktif->count() > 0)
+                @if ($statistik['order_aktif'] > 0)
                     <div class="flex flex-col sm:flex-row items-center gap-6">
                         {{-- [RESPONSIVE] cegah canvas 300px default melebihi wadah w-40 di mobile --}}
                         <div class="relative w-40 h-40 shrink-0 overflow-hidden">
                             <canvas id="statusChart" class="w-full h-full max-w-full"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                <p class="text-2xl font-extrabold text-slate-900">{{ $orderAktif->count() }}</p>
+                                <p class="text-2xl font-extrabold text-slate-900">{{ $statistik['order_aktif'] }}</p>
                                 <p class="text-[10px] text-slate-500 uppercase tracking-wide">Total</p>
                             </div>
                         </div>
@@ -246,7 +247,7 @@
                 <div class="flex items-center justify-between gap-2 flex-wrap pb-4 border-b border-slate-100 mb-4">
                     <h2 class="text-xl font-semibold text-slate-900 flex items-center gap-2">
                         Order Aktif
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-[#6D28D9]">{{ $orderAktif->count() }}</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-[#6D28D9]">{{ $statistik['order_aktif'] }}</span>
                     </h2>
                     <a href="{{ route('designer.pekerjaan.index') }}" class="text-xs font-medium text-slate-500 hover:text-[#6D28D9] py-2 sm:py-0 inline-flex items-center">Lihat Semua &rsaquo;</a>
                 </div>
@@ -324,7 +325,7 @@
                                     Biaya: <span class="font-semibold text-slate-800">{{ $rp($order->total_price) }}</span>
                                 </p>
                             </div>
-                            <a href="{{ route('designer.job-pool') }}"
+                            <a href="{{ route('designer.job-pool.show', $order->id) }}"
                             class="shrink-0 w-full sm:w-auto text-center text-xs font-semibold px-5 py-2.5 sm:py-2 rounded-full bg-[#6D28D9] text-white hover:bg-[#5B21B6] transition min-h-[40px] sm:min-h-0 inline-flex items-center justify-center">
                                 Ambil
                             </a>

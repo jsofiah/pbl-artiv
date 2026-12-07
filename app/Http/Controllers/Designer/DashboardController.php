@@ -115,11 +115,17 @@ class DashboardController extends Controller
             ];
         }
 
+        // Dihitung dari semua order, bukan $orderAktif yang hanya 3 teratas
+        $perStatus = Order::where('designer_id', $designerId)
+            ->selectRaw('status, count(*) as jumlah')
+            ->groupBy('status')
+            ->pluck('jumlah', 'status');
+
         $statusBreakdown = [
-            'in_progress'      => $orderAktif->where('status', Order::STATUS_IN_PROGRESS)->count(),
-            'deliverable_sent' => $orderAktif->where('status', Order::STATUS_DELIVERABLE_SENT)->count(),
-            'revision_needed'  => $orderAktif->where('status', Order::STATUS_REVISION_NEEDED)->count(),
-            'waiting_decision' => $orderAktif->where('status', Order::STATUS_WAITING_CUSTOMER_DECISION)->count(),
+            'in_progress'      => (int) ($perStatus[Order::STATUS_IN_PROGRESS] ?? 0),
+            'deliverable_sent' => (int) ($perStatus[Order::STATUS_DELIVERABLE_SENT] ?? 0),
+            'revision_needed'  => (int) ($perStatus[Order::STATUS_REVISION_NEEDED] ?? 0),
+            'waiting_decision' => (int) ($perStatus[Order::STATUS_WAITING_CUSTOMER_DECISION] ?? 0),
         ];
 
         $kapasitasMax     = $stats?->max_active_orders ?? 5;

@@ -24,9 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return route('login');
         });
-    })
 
-    ->withMiddleware(function (Middleware $middleware): void {
+        // Harus satu withMiddleware: panggilan kedua mereset redirectGuestsTo ke route('login')
         $middleware->trustProxies(at: '*');
     })
 

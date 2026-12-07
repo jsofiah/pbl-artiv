@@ -22,9 +22,7 @@ class JobPoolController extends Controller
         $kategori = $request->query('kategori');
         $urutkan  = $request->query('urutkan', 'terbaru');
 
-        $query = Order::query()
-            ->whereNull('designer_id')
-            ->whereIn('status', ['waiting_designer'])
+        $query = Order::inJobPool()
             ->with(['product', 'productTier', 'customer', 'references']);
 
         if ($q !== '') {
@@ -80,8 +78,7 @@ class JobPoolController extends Controller
             'expressFee',
             'references',
         ])
-            ->whereNull('designer_id')
-            ->whereIn('status', ['pending', 'waiting_designer'])
+            ->inJobPool()
             ->findOrFail($order);
 
         return view('designer.detail-job', compact('order'));
@@ -89,9 +86,7 @@ class JobPoolController extends Controller
 
     public function ambil(Request $request, string $order)
     {
-        $orderModel = Order::whereNull('designer_id')
-            ->whereIn('status', ['pending', 'waiting_designer'])
-            ->findOrFail($order);
+        $orderModel = Order::inJobPool()->findOrFail($order);
 
         if ($orderModel->deadline && $orderModel->deadline->isPast()) {
             return back()->withErrors([
@@ -101,9 +96,9 @@ class JobPoolController extends Controller
 
         DB::beginTransaction();
         try {
-            $orderModel = Order::lockForUpdate()->findOrFail($order);
+            $orderModel = Order::inJobPool()->lockForUpdate()->find($order);
 
-            if ($orderModel->designer_id !== null) {
+            if (!$orderModel) {
                 DB::rollBack();
                 return back()->withErrors(['error' => 'Job sudah diambil designer lain.']);
             }
@@ -144,9 +139,7 @@ class JobPoolController extends Controller
 
     public function downloadReference(string $order, string $reference)
     {
-        $orderModel = Order::whereNull('designer_id')
-            ->whereIn('status', ['pending', 'waiting_designer'])
-            ->findOrFail($order);
+        $orderModel = Order::inJobPool()->findOrFail($order);
 
         $ref = OrderReference::where('order_id', $orderModel->id)
             ->where('id', $reference)
@@ -168,9 +161,7 @@ class JobPoolController extends Controller
 
     public function previewReference(string $order, string $reference)
     {
-        $orderModel = Order::whereNull('designer_id')
-            ->whereIn('status', ['pending', 'waiting_designer'])
-            ->findOrFail($order);
+        $orderModel = Order::inJobPool()->findOrFail($order);
 
         $ref = OrderReference::where('order_id', $orderModel->id)
             ->where('id', $reference)

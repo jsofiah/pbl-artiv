@@ -264,16 +264,16 @@ class PembayaranControllerTest extends TestCase
         $payment = $this->createPayment();
         $refund = $this->createRefund();
 
-        $this->get(route('admin.monitoring'))->assertRedirect(route('login'));
+        $this->get(route('admin.monitoring'))->assertRedirect(route('staff.login'));
 
         $this->patch(route('admin.monitoring.pembayaran.approve', $payment))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('staff.login'));
 
         $this->patch(route('admin.monitoring.pembayaran.reject', $payment))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('staff.login'));
 
         $this->patch(route('admin.monitoring.refund.selesai', $refund))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('staff.login'));
 
         $this->assertEquals(Payment::STATUS_PENDING, $payment->fresh()->status);
         $this->assertTrue($refund->fresh()->isPending());
