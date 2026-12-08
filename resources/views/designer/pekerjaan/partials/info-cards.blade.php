@@ -92,7 +92,6 @@
     <x-shared.ui.card title="BRIEF & REFERENSI">
         @if ($order->brief_note)
             <x-slot:action>
-                {{-- [RESPONSIVE] area tap tombol detail diperbesar di mobile --}}
                 <button type="button"
                         onclick="document.getElementById('brief-modal').style.display = 'flex'"
                         class="text-xs font-semibold text-[#6D28D9] hover:underline py-1.5 px-2 -mr-2 inline-flex items-center min-h-[36px] lg:min-h-0 lg:p-0 lg:mr-0">
@@ -104,7 +103,7 @@
         <div class="mb-3">
             @if ($order->brief_note)
                 <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 break-words">
-                    {{ $order->brief_note }}
+                    {{ \App\Helpers\TextHelper::linkify($order->brief_note) }}
                 </p>
             @else
                 <p class="text-sm text-slate-400 italic">Tidak ada brief.</p>

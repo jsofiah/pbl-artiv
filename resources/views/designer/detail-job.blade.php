@@ -142,7 +142,7 @@
                 </div>
                 @if ($order->brief_note)
                     <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">{{ $order->brief_note }}</p>
+                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">{{ \App\Helpers\TextHelper::linkify($order->brief_note) }}</p>
                     </div>
                 @else
                     <p class="text-sm text-slate-400 italic">Customer tidak memberikan brief tambahan.</p>

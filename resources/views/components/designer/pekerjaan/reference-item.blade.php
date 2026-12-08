@@ -5,13 +5,33 @@
     $isImage = $ref->type === 'file' && in_array(strtolower($ref->mime_type ?? ''), $imageMimes);
 @endphp
 
-{{-- [RESPONSIVE] min-w-0 dan area tap tombol aksi diperbesar di mobile --}}
-<div class="flex items-center justify-between gap-2 bg-slate-50 rounded-lg p-2 min-w-0">
+<div class="flex items-center justify-between gap-2 bg-slate-50 rounded-lg p-2 min-w-0 border border-slate-100 hover:border-[#6D28D9]/30 transition group">
     <div class="min-w-0 flex-1">
-        <p class="text-xs font-semibold text-slate-800 truncate">
-            {{ $ref->file_name ?? $ref->external_url }}
-        </p>
+        @if ($ref->type === 'link')
+            {{-- JIKA TIPE LINK (Google Drive, dll) --}}
+            <a href="{{ $ref->external_url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#6D28D9] hover:underline truncate block">
+                {{ $ref->external_url }}
+            </a>
+        @else
+            @if ($isImage)
+                <button type="button"
+                        onclick="previewImage(
+                            '{{ route('designer.pekerjaan.reference.preview', ['order' => $order->id, 'reference' => $ref->id]) }}',
+                            '{{ route('designer.pekerjaan.reference.download', ['order' => $order->id, 'reference' => $ref->id]) }}',
+                            '{{ addslashes($ref->file_name ?? 'Gambar') }}'
+                        )"
+                        class="text-xs font-semibold text-slate-800 hover:text-[#6D28D9] truncate text-left block w-full">
+                    {{ $ref->file_name ?? 'File' }}
+                </button>
+            @else
+                <a href="{{ route('designer.pekerjaan.reference.download', ['order' => $order->id, 'reference' => $ref->id]) }}"
+                   class="text-xs font-semibold text-slate-800 hover:text-[#6D28D9] truncate block" title="Unduh {{ $ref->file_name }}">
+                    {{ $ref->file_name ?? 'File' }}
+                </a>
+            @endif
+        @endif
     </div>
+
     @if ($ref->type === 'file' && $ref->file_url)
         <div class="flex items-center gap-1 shrink-0 ml-2">
             @if ($isImage)
@@ -35,6 +55,14 @@
                title="Unduh file">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+            </a>
+        </div>
+    @elseif ($ref->type === 'link')
+        <div class="shrink-0 ml-2">
+            <a href="{{ $ref->external_url }}" target="_blank" rel="noopener noreferrer" class="w-9 h-9 lg:w-auto lg:h-auto flex items-center justify-center rounded-lg text-slate-400 hover:text-[#6D28D9] transition" title="Buka tautan">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>
             </a>
         </div>
