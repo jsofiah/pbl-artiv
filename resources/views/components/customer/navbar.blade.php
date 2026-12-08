@@ -52,14 +52,16 @@
                     @endpersist
                     <x-shared.user-menu />
                 @else
-                    <a href="{{ route('login') }}"
-                       class="px-5 py-2 rounded-full bg-[#D5FC55] text-neutral-900 text-sm font-semibold hover:bg-[#c5ec45] transition">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}"
-                       class="px-5 py-2 rounded-full border-2 border-white/30 text-white text-sm font-medium hover:bg-white/10 transition">
-                        Daftar
-                    </a>
+                    <div class="hidden lg:!flex items-center gap-4">
+                        <a href="{{ route('login') }}"
+                           class="px-5 py-2 rounded-full bg-[#D5FC55] text-neutral-900 text-sm font-semibold hover:bg-[#c5ec45] transition">
+                            Masuk
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="px-5 py-2 rounded-full border-2 border-white/30 text-white text-sm font-medium hover:bg-white/10 transition">
+                            Daftar
+                        </a>
+                    </div>
                 @endauth
 
                 <div class="-me-2 flex items-center lg:hidden">

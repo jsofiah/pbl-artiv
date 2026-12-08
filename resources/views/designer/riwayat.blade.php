@@ -151,7 +151,7 @@
                             {{-- 3. Brief (Deskripsi dibuat miring & abu-abu agar tidak mendominasi) --}}
                             @if($order->brief_note)
                                 <p class="text-xs sm:text-sm text-slate-500 italic line-clamp-2 leading-relaxed break-words">
-                                    "{{ $order->brief_note }}"
+                                    "{{ \App\Helpers\TextHelper::linkify($order->brief_note) }}"
                                 </p>
                             @else
                                 <p class="text-xs sm:text-sm text-slate-400 italic">Tidak ada brief tambahan.</p>

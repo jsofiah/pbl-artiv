@@ -6,8 +6,8 @@
         size="lg"
         closeFn="closeBriefModal">
 
-        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            {{ $order->brief_note }}
+        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words">
+            {{ \App\Helpers\TextHelper::linkify($order->brief_note) }}
         </p>
 
         <x-slot:footer>

@@ -215,7 +215,7 @@
                 </dl>
 
                 <p class="mt-6 text-xs text-muted">Brief customer</p>
-                <div class="mt-2 whitespace-pre-line break-words border-l-4 border-primary bg-primary/10 px-4 py-3 text-sm text-ink">{{ $order->brief_note ?: 'Customer tidak menulis brief.' }}</div>
+                <div class="mt-2 whitespace-pre-line break-words border-l-4 border-primary bg-primary/10 px-4 py-3 text-sm text-ink">{{ $order->brief_note ? \App\Helpers\TextHelper::linkify($order->brief_note) : 'Customer tidak menulis brief.' }}</div>
 
                 <p class="mt-6 text-xs text-muted">Lampiran dan referensi customer</p>
                 <div class="mt-2 space-y-3">

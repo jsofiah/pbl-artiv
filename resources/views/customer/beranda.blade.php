@@ -194,7 +194,7 @@
         </div>
     </section>
 
-    <section class="artiv-bleed artiv-bleed--tilt relative bg-[#D5FC55] text-neutral-900 py-4 overflow-hidden -rotate-1 my-6 shadow-md" aria-hidden="true">
+    <section class="relative w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] bg-[#D5FC55] text-neutral-900 py-4 overflow-hidden -rotate-1 my-6 shadow-md z-10" aria-hidden="true">
         <div class="artiv-marquee flex w-max">
             @for ($loop2 = 0; $loop2 < 2; $loop2++)
                 <div class="flex shrink-0 items-center gap-8 pr-8 text-lg sm:text-xl font-black tracking-tight">

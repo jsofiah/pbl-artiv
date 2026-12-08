@@ -18,7 +18,7 @@
             <div class="mb-6 text-sm font-medium text-green-600">{{ session('status') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('staff.login.store') }}" class="space-y-4">
+        <form id="staff-login-form" method="POST" action="{{ route('staff.login.store') }}" class="space-y-4">
             @csrf
 
             <div>
@@ -104,13 +104,45 @@
                 @endif
             </div>
 
-            <button
-                type="submit"
-                class="w-full mt-2 rounded-2xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-medium py-3.5 text-sm transition"
-            >
-                Masuk ke Panel
-            </button>
+            <div class="pt-1">
+                <button
+                    type="submit"
+                    id="staff-login-btn"
+                    class="group peer w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-transparent bg-[#7C3AED] text-white font-semibold py-3.5 text-sm shadow-lg shadow-[#7C3AED]/30 transition-all duration-300 hover:bg-[#6D28D9] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:border-dashed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:bg-gray-100"
+                >
+                    <svg class="hidden group-disabled:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                    <span>Masuk ke Panel</span>
+                </button>
+
+                <p class="hidden peer-disabled:block text-xs text-gray-400 text-center mt-2">
+                    Isi email dan kata sandi untuk masuk
+                </p>
+            </div>
         </form>
+
+                <script>
+            (function () {
+                const form = document.getElementById('staff-login-form');
+                if (!form) return;
+                
+                const email = form.querySelector('#email');
+                const password = form.querySelector('#password');
+                const btn = document.getElementById('staff-login-btn');
+                
+                const sync = () => {
+                    btn.disabled = !(email.value.trim() !== '' && password.value !== '');
+                };
+                
+                form.addEventListener('input', sync);
+                form.addEventListener('change', sync);
+                
+                sync();
+                setTimeout(sync, 150);
+                setTimeout(sync, 600);
+            })();
+        </script>
     </div>
 
     <div class="hidden lg:block relative rounded-[24px] overflow-hidden bg-[#17122B] min-h-[600px]">
