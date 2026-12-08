@@ -27,6 +27,7 @@ use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ManajemenFileController;
 use App\Http\Controllers\Admin\HargaExpressController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\PushSubscriptionController;
 
 Route::get('/', function () {
@@ -137,6 +138,7 @@ Route::middleware('auth')->group(function () {
 
     // Notifikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/unread-count', [NotificationController::class, 'unreadCount'])->name('notifikasi.unread-count');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.read-all');
     Route::get('/notifikasi/{notification}', [NotificationController::class, 'read'])->name('notifikasi.read');
 
@@ -238,6 +240,7 @@ Route::middleware('auth')->group(function () {
 
         // Modul Terpisah
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+        Route::get('/log', [LogController::class, 'index'])->name('log.index');
 
         // Pengaturan
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');

@@ -349,9 +349,9 @@
                     </div>
                     <p class="font-semibold text-[#6D28D9] mb-1">Upload File Referensi Desain</p>
                     <p class="text-sm text-slate-500">Drag & drop file moodboard, sketsa, logo lama, atau dokumen pendukung.</p>
-                    <p class="text-xs text-slate-400 mt-2">Format didukung: JPG, PNG, PDF, ZIP (Maksimal 20MB per file)</p>
+                    <p class="text-xs text-slate-400 mt-2">Format didukung: JPG, PNG, WEBP, PDF, ZIP (Maksimal 20MB per file)</p>
                     <input type="file" id="reference-files" name="reference_files[]" multiple class="hidden"
-                        accept=".jpg,.jpeg,.png,.pdf,.zip"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf,.zip"
                         onchange="handleReferenceFiles(this)">
                 </div>
 

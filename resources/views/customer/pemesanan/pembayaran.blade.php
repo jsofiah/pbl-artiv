@@ -160,7 +160,7 @@
                                 ? 'border-[#745BB8] bg-[#745BB8]/5'
                                 : 'border-neutral-300 bg-neutral-50/50 hover:bg-neutral-50 hover:border-[#745BB8]')">
 
-                        <input type="file" name="proof" id="proof" accept="image/jpeg,image/png,image/jpg"
+                        <input type="file" name="proof" id="proof" accept="image/jpeg,image/png,image/jpg,image/webp"
                             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                             @change="handleFileChange" required>
 
@@ -178,7 +178,7 @@
                                 </p>
                                 <p class="text-xs text-neutral-500 mt-0.5" x-show="!fileName">
                                     Seret & letakkan file di sini, atau <span class="text-[#745BB8] font-medium">pilih
-                                        file</span> (JPG, PNG, Maks. 2MB)
+                                        file</span> (JPG, PNG, WEBP, Maks. 2MB)
                                 </p>
                                 <p class="text-xs text-[#745BB8] font-medium mt-0.5" x-show="fileName">
                                     Klik atau seret file lain untuk mengganti

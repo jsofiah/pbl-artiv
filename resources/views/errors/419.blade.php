@@ -1,0 +1,11 @@
+@extends('errors.layout')
+
+@section('code', '419')
+@section('digit_left', '4')
+@section('digit_right', '9')
+@section('title', 'Sesi Kedaluwarsa')
+@section('heading', 'Yah! Sesi kamu habis!')
+@section('message', 'Halaman terlalu lama dibiarkan sehingga token keamanan sudah kedaluwarsa.')
+@section('cta_url', url()->current())
+@section('cta_text', 'Muat Ulang Halaman')
+@section('meaning', 'Kode 419 (Page Expired) muncul saat formulir atau halaman dibiarkan terlalu lama sehingga token keamanan (CSRF) tidak lagi berlaku. Muat ulang halaman untuk mencoba lagi.')

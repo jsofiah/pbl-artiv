@@ -100,7 +100,7 @@ class Order extends Model
     ];
 
     public const STATUS_LABELS = [
-        self::STATUS_PENDING                   => 'Menunggu Konfirmasi',
+        self::STATUS_PENDING                   => 'Menunggu Pembayaran / Verifikasi',
         self::STATUS_WAITING_DESIGNER          => 'Mencari Kreator',
         self::STATUS_IN_PROGRESS               => 'Sedang Dikerjakan',
         self::STATUS_REVISION_NEEDED           => 'Revisi Diperlukan',
@@ -113,7 +113,7 @@ class Order extends Model
     ];
 
     public const STAGES = [
-        self::STATUS_PENDING                   => ['step' => 1, 'label' => 'Brief Diterima',          'percent' => 10],
+        self::STATUS_PENDING                   => ['step' => 0, 'label' => 'Menunggu Pembayaran',     'percent' => 0],
         self::STATUS_WAITING_DESIGNER          => ['step' => 1, 'label' => 'Mencari Kreator',         'percent' => 15],
         self::STATUS_IN_PROGRESS               => ['step' => 2, 'label' => 'Eksplorasi Konsep',       'percent' => 65],
         self::STATUS_REVISION_NEEDED           => ['step' => 2, 'label' => 'Revisi',                  'percent' => 70],
@@ -126,7 +126,7 @@ class Order extends Model
     ];
 
     public const STEP_LABELS = [
-        1 => 'Brief Diterima',
+        1 => 'Verifikasi & Kreator',
         2 => 'Eksplorasi Konsep',
         3 => 'Finishing',
     ];
@@ -209,9 +209,16 @@ class Order extends Model
     protected function progress(): Attribute
     {
         return Attribute::get(function () {
-            // Bukti bayar ditolak: jangan tampil sebagai "Brief Diterima / Menunggu Konfirmasi"
             if ($this->hasRejectedPayment()) {
                 return ['step' => 0, 'label' => 'Pembayaran Ditolak', 'percent' => 0, 'total' => 3];
+            }
+
+            if ($this->isPending()) {
+                if ($this->hasUploadedPayment()) {
+                    return ['step' => 1, 'label' => 'Menunggu Verifikasi', 'percent' => 10, 'total' => 3];
+                }
+
+                return ['step' => 0, 'label' => 'Menunggu Pembayaran', 'percent' => 0, 'total' => 3];
             }
 
             return (self::STAGES[$this->status] ?? self::STAGES[self::STATUS_PENDING]) + ['total' => 3];
@@ -226,7 +233,15 @@ class Order extends Model
                 ? (bool) $this->attributes['has_pending_payment']
                 : $this->payments()->where('status', Payment::STATUS_PENDING)->exists();
 
-            return $hasPending ? 'Menunggu Konfirmasi' : 'Menunggu Pembayaran';
+            if ($hasPending) {
+                return 'Menunggu Verifikasi';
+            }
+
+            if ($this->hasRejectedPayment()) {
+                return 'Pembayaran Ditolak';
+            }
+
+            return 'Menunggu Pembayaran';
         }
 
         return self::STATUS_LABELS[$this->status] ?? $this->status;
@@ -431,6 +446,13 @@ class Order extends Model
      */
     public function hasUploadedPayment(): bool
     {
+        if ($this->relationLoaded('payments')) {
+            return $this->payments
+                ->where('type', Payment::TYPE_ORDER)
+                ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_BERHASIL])
+                ->isNotEmpty();
+        }
+
         return $this->payments()
             ->where('type', Payment::TYPE_ORDER)
             ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_BERHASIL])

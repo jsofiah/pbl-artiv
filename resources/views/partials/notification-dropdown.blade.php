@@ -20,7 +20,9 @@
                   d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
         </svg>
         @if ($notifUnread > 0)
-            <span style="position:absolute; top:2px; right:2px; width:10px; height:10px; border-radius:9999px; background:#D5FC55; box-shadow:0 0 0 2px {{ $ringColor }};"></span>
+            <span id="notif-dot" style="position:absolute; top:2px; right:2px; width:10px; height:10px; border-radius:9999px; background:#D5FC55; box-shadow:0 0 0 2px {{ $ringColor }};"></span>
+        @else
+            <span id="notif-dot" class="hidden" style="position:absolute; top:2px; right:2px; width:10px; height:10px; border-radius:9999px; background:#D5FC55; box-shadow:0 0 0 2px {{ $ringColor }};"></span>
         @endif
     </button>
 
@@ -44,7 +46,7 @@
                     </span>
                 @endif
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
                 @if ($notifUnread > 0)
                     <form method="POST" action="{{ route('notifikasi.read-all') }}">
                         @csrf
@@ -53,6 +55,15 @@
                         </button>
                     </form>
                 @endif
+                <button type="button" id="notif-sound-toggle" title="Suara notifikasi" aria-label="Toggle suara notifikasi"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-600 hover:bg-slate-100">
+                    <svg id="notif-sound-on" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/>
+                    </svg>
+                    <svg id="notif-sound-off" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/>
+                    </svg>
+                </button>
                 <button type="button" id="notif-close" aria-label="Tutup"
                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-slate-600 hover:bg-slate-100">
                     ✕
@@ -138,6 +149,9 @@
         const panel  = document.getElementById('notif-panel');
         const close  = document.getElementById('notif-close');
 
+        // Tempatkan panel & sesuaikan tingginya dengan sisa ruang layar.
+        // Di layar < 768px panel dibuat fixed di bawah header, di tengah layar, lebar menyesuaikan layar;
+        // di layar besar kembali absolute di bawah lonceng.
         const fitPanel = () => {
             if (panel.classList.contains('hidden')) return;
 
@@ -190,6 +204,7 @@
         document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
+        // ===== WEB PUSH: tampilkan ajakan hanya kalau browser mendukung & izin belum diputuskan =====
         const pushPrompt = document.getElementById('push-prompt');
         const pushEnable = document.getElementById('push-enable');
 
@@ -214,5 +229,54 @@
                 pushEnable.textContent = 'Aktifkan';
             });
         }
+
+        // ===== SUARA NOTIFIKASI: toggle mute & polling unread =====
+        const soundToggle = document.getElementById('notif-sound-toggle');
+        const soundOnIcon = document.getElementById('notif-sound-on');
+        const soundOffIcon = document.getElementById('notif-sound-off');
+        const notifDot = document.getElementById('notif-dot');
+
+        const syncSoundIcon = () => {
+            const muted = window.isNotificationMuted ? window.isNotificationMuted() : false;
+            if (soundOnIcon && soundOffIcon) {
+                soundOnIcon.classList.toggle('hidden', muted);
+                soundOffIcon.classList.toggle('hidden', !muted);
+            }
+            if (soundToggle) {
+                soundToggle.title = muted ? 'Aktifkan suara notifikasi' : 'Bisukan suara notifikasi';
+            }
+        };
+
+        if (soundToggle) {
+            syncSoundIcon();
+            soundToggle.addEventListener('click', () => {
+                const muted = window.toggleNotificationMute ? window.toggleNotificationMute() : false;
+                syncSoundIcon();
+                if (!muted) window.playNotificationSound?.();
+            });
+        }
+
+        let lastUnread = {{ (int) $notifUnread }};
+        const unreadUrl = @json(route('notifikasi.unread-count'));
+
+        const checkUnread = async (silent = false) => {
+            if (document.hidden) return;
+            try {
+                const res = await fetch(unreadUrl, { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                const current = Number(data.unread ?? 0);
+                if (!silent && current > lastUnread) {
+                    window.playNotificationSound?.();
+                }
+                if (notifDot) {
+                    notifDot.classList.toggle('hidden', current <= 0);
+                }
+                lastUnread = current;
+            } catch {}
+        };
+
+        window.addEventListener('artiv:notif-received', () => checkUnread(true));
+        setInterval(() => checkUnread(false), 20000);
     })();
 </script>

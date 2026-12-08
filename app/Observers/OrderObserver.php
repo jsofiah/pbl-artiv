@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Http\Controllers\Customer\BerandaController;
 use App\Models\Notification;
 use App\Models\Order;
+use App\Services\DesignerStatService;
 use App\Services\NotificationService;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
@@ -13,6 +14,10 @@ class OrderObserver implements ShouldHandleEventsAfterCommit
     public function created(Order $order): void
     {
         BerandaController::forgetHomeCache();
+
+        if ($order->designer_id) {
+            app(DesignerStatService::class)->syncOrderStats($order->designer_id);
+        }
     }
 
     public function updated(Order $order): void
@@ -27,6 +32,15 @@ class OrderObserver implements ShouldHandleEventsAfterCommit
                 || in_array($order->getOriginal('status'), $statusBerpengaruh, true)) {
                 BerandaController::forgetHomeCache();
             }
+        }
+
+        $statService = app(DesignerStatService::class);
+
+        if ($order->wasChanged('designer_id')) {
+            $statService->syncOrderStats($order->getOriginal('designer_id'));
+            $statService->syncOrderStats($order->designer_id);
+        } elseif ($order->wasChanged('status') && $order->designer_id) {
+            $statService->syncOrderStats($order->designer_id);
         }
 
         $service = app(NotificationService::class);
@@ -65,5 +79,9 @@ class OrderObserver implements ShouldHandleEventsAfterCommit
     public function deleted(Order $order): void
     {
         BerandaController::forgetHomeCache();
+
+        if ($order->designer_id) {
+            app(DesignerStatService::class)->syncOrderStats($order->designer_id);
+        }
     }
 }

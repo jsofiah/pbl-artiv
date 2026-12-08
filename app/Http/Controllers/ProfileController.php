@@ -13,6 +13,8 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\R2StorageService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Illuminate\Support\Str;
+use App\Models\Order;
 
 class ProfileController extends Controller
 {
@@ -46,10 +48,6 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $user->fill($request->validated());
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
 
         $user->save();
 
@@ -118,31 +116,96 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, R2StorageService $r2Storage): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
+        /** @var \App\Models\User $user */
         $user = $request->user();
 
-        Auth::logout();
+        // 1) Blokir jika masih ada order berjalan
+        if ($user->hasActiveOrders()) {
+            $pesan = $this->buildActiveOrdersMessage($user);
 
-        $user->delete();
+            return back()->withErrors(
+                ['active_orders' => $pesan],
+                'userDeletion'
+            );
+        }
+
+        // 2) Simpan avatar lama untuk dihapus di R2 setelah DB aman
+        $oldAvatarUrl = $user->avatar_url;
+
+        // 3) Anonimkan data pribadi (Order TIDAK disentuh)
+        $shortId = substr($user->id, 0, 8);
+
+        $user->forceFill([
+            'full_name'         => 'User Dihapus',
+            'username'          => 'deleted-' . $shortId,
+            'email'             => 'deleted-' . $shortId . '@deleted.local',
+            'phone'             => null,
+            'avatar_url'        => null,
+            'google_id'         => null,
+            'password'          => Hash::make(Str::random(64)),
+            'remember_token'    => null,
+            'is_active'         => false
+        ])->save();
+
+        // 4) Hapus file avatar di R2 (best-effort; kalau gagal, cukup di-log)
+        if ($oldAvatarUrl) {
+            try {
+                $r2Storage->delete($oldAvatarUrl, R2StorageService::DISK_PUBLIC);
+            } catch (\Exception $e) {
+                Log::error('Gagal hapus avatar di R2 saat destroy akun: ' . $e->getMessage());
+            }
+        }
+
+        // 5) Catat aktivitas SEBELUM soft delete (user_id masih valid)
+        ActivityLog::record(
+            'delete_akun',
+            'Menghapus akun (soft delete + anonimisasi PII)',
+            'user',
+            $user->id
+        );
+
+        // 6) Logout + soft delete + invalidate session
+        Auth::logout();
+        $user->delete(); // SoftDeletes → hanya isi deleted_at
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/')->with('success', 'Akun Anda telah dihapus.');
     }
 
+    /**
+     * Bangun pesan error saat user masih punya order aktif.
+     * Memisahkan sisi customer vs designer agar pesan lebih informatif.
+     */
+    private function buildActiveOrdersMessage(\App\Models\User $user): string
+    {
+        $sisi = [];
+        if ($user->hasActiveOrdersAsCustomer()) {
+            $sisi[] = 'customer';
+        }
+        if ($user->hasActiveOrdersAsDesigner()) {
+            $sisi[] = 'designer';
+        }
+
+        $role = implode(' & ', $sisi);
+
+        return "Anda masih memiliki pesanan aktif sebagai {$role}. "
+            . "Selesaikan atau batalkan terlebih dahulu sebelum menghapus akun.";
+    }
     /**
      * Memperbarui foto profil / avatar user ke Cloudflare R2.
      */
     public function updateAvatar(Request $request, R2StorageService $r2Storage): RedirectResponse
     {
         $request->validate([
-            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
         /** @var \App\Models\User $user */

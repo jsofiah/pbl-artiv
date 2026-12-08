@@ -90,7 +90,7 @@ class PemesananController extends Controller
             'target_deadline' => 'required_if:deadline_option,express|nullable|date|after:today',
             'brief_note' => 'required|string|min:10|max:1000',
 
-            'reference_files.*' => 'nullable|file|max:20480|mimes:jpg,jpeg,png,pdf,zip',
+            'reference_files.*' => 'nullable|file|max:20480|mimes:jpg,jpeg,png,webp,pdf,zip',
             'reference_links.*' => 'nullable|url',
             'existing_files.*' => 'nullable|string',
         ], [
@@ -332,7 +332,7 @@ class PemesananController extends Controller
                 'actor_id' => Auth::id(),
                 'action'   => OrderLog::ACTION_CREATE,
                 'status'   => Order::STATUS_PENDING,
-                'note'     => 'Order dibuat oleh customer dan menunggu designer mengambil pekerjaan.',
+                'note'     => 'Order dibuat oleh customer dan menunggu pembayaran.',
             ]);
 
             session()->forget(['pemesanan_data', 'pemesanan_references']);

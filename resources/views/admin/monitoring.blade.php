@@ -53,6 +53,7 @@
             </div>
         </div>
 
+        {{-- Flash Message Alert --}}
         @if (session('success'))
             <div
                 class="px-4 py-3 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
@@ -194,6 +195,7 @@
             </button>
         </div>
 
+        {{-- ==================== TAB 1: PROGRESS PEKERJAAN ==================== --}}
         <div x-show="tab === 'pekerjaan'" x-cloak>
             <form action="{{ route('admin.monitoring') }}" method="GET"
                 class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-end gap-3 mb-6 w-full">
@@ -216,6 +218,7 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 w-full lg:w-auto lg:flex lg:items-center lg:gap-3">
+                {{-- Filter Status Order --}}
                 <div x-data="{ open: false }" class="relative min-w-0 lg:w-auto">
                     <button type="button" @click="open = !open" aria-label="Filter Status Order"
                         class="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto h-11 bg-white border border-slate-200 rounded-full pl-3.5 sm:pl-4 pr-3 text-xs sm:text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition min-w-0 lg:min-w-[190px] justify-between">
@@ -224,11 +227,14 @@
                                 $statusLabels = [
                                     '' => 'Semua Status',
                                     'pending_unpaid' => 'Menunggu Pembayaran',
-                                    'pending_paid' => 'Menunggu Konfirmasi',
+                                    'pending_paid' => 'Menunggu Verifikasi',
                                     'waiting_designer' => 'Mencari Kreator',
                                     'in_progress' => 'Sedang Dikerjakan',
                                     'revision_needed' => 'Revisi Diperlukan',
                                     'deliverable_sent' => 'Hasil Dikirim',
+                                    'waiting_customer_decision' => 'Menunggu Keputusan',
+                                    'refund_requested' => 'Pengajuan Refund',
+                                    'refunded' => 'Dana Dikembalikan',
                                     'completed' => 'Selesai',
                                     'cancelled' => 'Dibatalkan',
                                 ];
@@ -440,6 +446,7 @@
             </div>
         </div>
 
+        {{-- ==================== TAB 2: VERIFIKASI PEMBAYARAN ==================== --}}
         <div x-show="tab === 'pembayaran'" x-cloak>
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -538,7 +545,7 @@
                                         @if ($payment->status === 'pending')
                                             <span
                                                 class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                                Menunggu ACC
+                                                Menunggu Verifikasi
                                             </span>
                                         @elseif($payment->status === 'berhasil')
                                             <span
@@ -673,6 +680,7 @@
             </div>
         </div>
 
+    {{-- MODAL PREVIEW BUKTI TRANSFER PEMBAYARAN --}}
     <template x-teleport="body">
         <div x-show="openModal" 
              x-cloak
@@ -732,6 +740,7 @@
         </div>
     </template>
 
+        {{-- MODAL KONFIRMASI ACC/TOLAK PEMBAYARAN --}}
         <template x-teleport="body">
             <div x-show="confirmModalOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
@@ -782,6 +791,7 @@
             </div>
         </template>
 
+        {{-- MODAL DETAIL MONITORING PENGERJAAN --}}
         <template x-teleport="body">
             <div x-show="detailModalOpen" x-cloak x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
@@ -808,6 +818,7 @@
                         </button>
                     </div>
 
+                    {{-- Loading Indicator --}}
                     <template x-if="detailLoading">
                         <div class="flex items-center justify-center gap-2 py-12 text-xs text-slate-400 font-medium">
                             <svg class="w-5 h-5 animate-spin text-purple-600" fill="none" viewBox="0 0 24 24">
@@ -821,6 +832,7 @@
                         </div>
                     </template>
 
+                    {{-- Modal Body Data --}}
                     <template x-if="!detailLoading && detailData">
                         <div class="space-y-4 sm:space-y-6 flex-1 min-h-0 max-h-[75dvh] overflow-y-auto pr-1 no-scrollbar">
 
@@ -876,6 +888,7 @@
                                 </div>
                             </div>
 
+                            {{-- Section 2: Timeline Progress --}}
                             <div class="p-4 sm:p-5 bg-white rounded-2xl border border-slate-100 space-y-4">
                                 <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2">
                                     <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Timeline Progress
@@ -903,6 +916,7 @@
                                                 </svg>
                                             </span>
 
+                                            {{-- Content Info --}}
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex items-center gap-2">
                                                     <p class="text-xs font-bold text-slate-900"
@@ -942,6 +956,7 @@
 
     </div>
 
+    {{-- MODAL REFUND (di luar root Alpine karena pakai vanilla JS) --}}
     @foreach ($refunds as $refund)
         @if (!$refund->isCompleted())
             <div id="modal-refund-{{ $refund->id }}"

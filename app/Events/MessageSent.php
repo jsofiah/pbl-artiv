@@ -43,6 +43,10 @@ class MessageSent implements ShouldBroadcast
                 'revision_limit'       => \App\Models\Order::FREE_REVISION_LIMIT,
                 'remaining'            => max(0, \App\Models\Order::FREE_REVISION_LIMIT - $order->revision_count),
                 'can_request_revision' => $order->canRequestFreeRevision(),
+                'has_free_quota'       => $order->canRequestFreeRevision(),
+                'has_paid_quota'       => $order->canRequestPaidRevision(),
+                'paid_revision_quota'  => (int) $order->paid_revision_quota,
+                'needs_payment'        => $order->needsPaidRevisionPayment(),
             ];
         }
 
@@ -61,6 +65,7 @@ class MessageSent implements ShouldBroadcast
                 'id'        => $a->id,
                 'file_name' => $a->file_name,
                 'file_size' => $a->file_size,
+                'mime_type' => $a->mime_type,
             ])->toArray(),
             'deliverable'  => $deliverable ? [
                 'id'     => $deliverable->id,

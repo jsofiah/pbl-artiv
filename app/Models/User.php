@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Order;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasUuids;
+    use HasFactory, Notifiable, HasUuids, SoftDeletes;
 
     protected $table = 'users';
     protected $primaryKey = 'id';
@@ -28,8 +30,8 @@ class User extends Authenticatable
         'role',
         'password',
         'remember_token',
-        'is_active',        
-        'last_login_at', 
+        'is_active',
+        'last_login_at',
     ];
 
     protected $hidden = [
@@ -197,6 +199,28 @@ class User extends Authenticatable
 
     public function pushSubscriptions(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-    return $this->hasMany(PushSubscription::class);
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    public function hasActiveOrders(): bool
+    {
+        return $this->customerOrders()->aktif()->exists()
+            || $this->designerOrders()->aktif()->exists();
+    }
+
+    public function hasActiveOrdersAsCustomer(): bool
+    {
+        return $this->customerOrders()->aktif()->exists();
+    }
+
+    public function hasActiveOrdersAsDesigner(): bool
+    {
+        return $this->designerOrders()->aktif()->exists();
+    }
+
+    public function activeOrdersCount(): int
+    {
+        return $this->customerOrders()->aktif()->count()
+            + $this->designerOrders()->aktif()->count();
     }
 }

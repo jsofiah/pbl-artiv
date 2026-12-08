@@ -1,5 +1,5 @@
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+function initCustomerOrderChat() {
     const scrollKey = 'artiv_customer_chat_scroll_{{ $order->id }}';
     const savedY = sessionStorage.getItem(scrollKey);
     if (savedY !== null) {
@@ -12,18 +12,38 @@ document.addEventListener('DOMContentLoaded', () => {
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
+    const note = document.getElementById('revision-note');
+    const counter = document.getElementById('revision-char-count');
+    if (note && counter && !note.dataset.counterBound) {
+        note.dataset.counterBound = '1';
+        note.addEventListener('input', () => {
+            counter.textContent = 2000 - note.value.length;
+        });
+    }
+
     const conversationId = '{{ $order->conversation?->id }}';
-    if (!conversationId) return;
+    if (!conversationId || !window.Echo) return;
+
+    if (window.__artivChatChannelId === conversationId) return;
+    window.__artivChatChannelId = conversationId;
 
     window.Echo.private(`chat.${conversationId}`)
         .listen('.message.sent', (e) => {
             if (e.sender.id === '{{ auth()->id() }}') return;
+            window.playNotificationSound?.();
             appendMessage(e);
         })
         .listen('.deliverable.updated', (e) => {
             updateDeliverableInChat(e);
         });
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCustomerOrderChat);
+} else {
+    initCustomerOrderChat();
+}
+document.addEventListener('livewire:navigated', initCustomerOrderChat);
 
 function appendMessage(e) {
     const container = document.getElementById('chat-container');
@@ -120,14 +140,23 @@ function appendMessage(e) {
             revision_limit: e.revision_limit ?? 3,
             remaining: e.remaining ?? 0,
             can_request_revision: e.can_request_revision ?? true,
+            has_free_quota: e.has_free_quota ?? (e.can_request_revision ?? true),
+            has_paid_quota: e.has_paid_quota ?? false,
+            paid_revision_quota: e.paid_revision_quota ?? 0,
+            needs_payment: e.needs_payment ?? false,
         };
 
         actionsHtml = `<div data-deliverable-actions>${buildDeliverableActionsHtml(eventData)}</div>`;
     }
 
+    const statusHtml = (isDeliverable && e.deliverable) ? '<div data-deliverable-status></div>' : '';
+
     // [RESPONSIVE] gelembung realtime tidak meluber di layar sempit
     const bubble = document.createElement('div');
     bubble.className = isMe ? 'flex flex-col items-end max-w-full' : 'max-w-[88%] sm:max-w-[80%]';
+    if (isDeliverable && e.deliverable) {
+        bubble.dataset.deliverableId = e.deliverable.id;
+    }
 
     const bubbleCls = isMe
         ? 'bg-[#6D28D9] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[88%] sm:max-w-[80%] lg:max-w-full min-w-0 break-words'
@@ -142,6 +171,7 @@ function appendMessage(e) {
             ${e.body ? `<p class="text-sm ${isMe ? 'text-white' : 'text-slate-700'} leading-relaxed whitespace-pre-line">${escapeHtml(e.body)}</p>` : ''}
             ${attachmentsHtml}
             ${actionsHtml}
+            ${statusHtml}
         </div>
     `;
 
@@ -273,18 +303,30 @@ document.addEventListener('keydown', (e) => {
 function openRevisionModal(deliverableId) {
     const modal = document.getElementById('revision-modal');
     const form  = document.getElementById('revision-form');
+    if (!modal || !form) return;
 
     form.action = `{{ route('customer.pesanan.deliverable.revisi', ['order' => $order->id, 'deliverable' => '__ID__']) }}`
         .replace('__ID__', deliverableId);
 
     modal.classList.remove('hidden');
-    document.getElementById('revision-note').focus();
-    document.getElementById('revision-char-count').textContent = '2000';
-    document.getElementById('revision-note').value = '';
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    const note = document.getElementById('revision-note');
+    const counter = document.getElementById('revision-char-count');
+    if (note) {
+        note.value = '';
+        note.focus();
+    }
+    if (counter) counter.textContent = '2000';
 }
 
 function closeRevisionModal() {
-    document.getElementById('revision-modal').classList.add('hidden');
+    const modal = document.getElementById('revision-modal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
 }
 
 function updateDeliverableInChat(e) {
@@ -351,56 +393,125 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function buildDeliverableActionsHtml(data) {
     const remaining = data.remaining ?? 0;
-    const canRequest = data.can_request_revision ?? (remaining > 0);
-    const isLastChance = remaining === 0;
+    const hasFreeQuota = data.has_free_quota ?? (data.can_request_revision ?? (remaining > 0));
+    const hasPaidQuota = data.has_paid_quota ?? false;
+    const paidQuota = data.paid_revision_quota ?? 0;
+    const needsPayment = data.needs_payment ?? (!hasFreeQuota && !hasPaidQuota);
+    const isLastChance = !hasFreeQuota && !hasPaidQuota;
     const deliverableId = data.deliverable_id;
-    const orderId = getOrderId();
 
     let html = `
         <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-2">
-            <form method="POST"
-                  action="/customer/pesanan/${orderId}/deliverable/${deliverableId}/approve"
-                  onsubmit="return confirm('Setujui hasil desain ini? Pesanan akan ditandai selesai.')">
-                <input type="hidden" name="_token" value="${getCsrfToken()}">
-                <button type="submit"
-                        class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
-                               bg-[#D5FC55] text-neutral-900 text-sm font-bold
-                               shadow-[0_2px_8px_-2px_rgba(213,252,85,0.5)]
-                               hover:bg-[#c5ec45] hover:shadow-[0_4px_12px_-2px_rgba(213,252,85,0.6)]
-                               hover:-translate-y-0.5 active:translate-y-0
-                               transition-all duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                         stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
-                    </svg>
-                    <span>Approve</span>
-                </button>
-            </form>
+            <button type="button"
+                    onclick="openApproveModal('${deliverableId}')"
+                    class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
+                           bg-[#D5FC55] text-neutral-900 text-sm font-bold
+                           shadow-[0_2px_8px_-2px_rgba(213,252,85,0.5)]
+                           hover:bg-[#c5ec45] hover:shadow-[0_4px_12px_-2px_rgba(213,252,85,0.6)]
+                           hover:-translate-y-0.5 active:translate-y-0
+                           transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0 transition-transform group-hover:scale-110">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+                </svg>
+                <span>Approve</span>
+            </button>
     `;
 
-    if (canRequest) {
+    if (hasFreeQuota || hasPaidQuota) {
+        const btnBg = hasFreeQuota
+            ? 'bg-[#FBC003] text-neutral-900 hover:bg-[#e8b202] hover:shadow-[0_4px_12px_-2px_rgba(251,192,3,0.6)]'
+            : 'bg-[#6D28D9] text-white hover:bg-[#5B21B6]';
+        const quotaLabel = hasFreeQuota
+            ? `<span class="text-[10px] opacity-75 font-normal">(${remaining} sisa gratis)</span>`
+            : `<span class="text-[10px] opacity-90 font-normal">(${paidQuota}x berbayar)</span>`;
+
         html += `
             <button type="button"
-                    onclick="openRevisionModal('${deliverableId}')"
-                    class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl
-                           bg-[#FBC003] text-neutral-900 text-sm font-bold
+                    onclick="document.getElementById('revision-form-${deliverableId}').classList.toggle('hidden')"
+                    class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center flex-wrap gap-2 px-4 py-2.5 rounded-xl
+                           ${btnBg}
+                           text-sm font-bold
                            shadow-[0_2px_8px_-2px_rgba(251,192,3,0.5)]
-                           hover:bg-[#e8b202] hover:shadow-[0_4px_12px_-2px_rgba(251,192,3,0.6)]
+                           hover:-translate-y-0.5 active:translate-y-0
+                           transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-180">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                </svg>
+                <span>Minta Revisi</span>
+                ${quotaLabel}
+            </button>
+        `;
+    } else if (needsPayment) {
+        html += `
+            <button type="button"
+                    onclick="openRevisionPaymentModal()"
+                    class="group w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
+                           bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-bold
+                           shadow-[0_2px_8px_-2px_rgba(244,63,94,0.5)]
+                           hover:from-rose-600 hover:to-rose-700 hover:shadow-[0_4px_12px_-2px_rgba(244,63,94,0.6)]
                            hover:-translate-y-0.5 active:translate-y-0
                            transition-all duration-200">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                      stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
                 </svg>
-                <span>Minta Revisi</span>
-                <span class="text-[10px] opacity-75 font-normal">(${remaining} sisa)</span>
+                <span>Beli Kuota Revisi</span>
             </button>
         `;
     }
 
     html += `</div>`;
 
-    if (remaining === 1 && canRequest) {
+    if (hasFreeQuota || hasPaidQuota) {
+        const orderId = getOrderId();
+        const quotaInfo = hasFreeQuota
+            ? `Revisi ini menggunakan kuota gratis (sisa ${remaining}x).`
+            : `Revisi ini menggunakan kuota berbayar (sisa ${paidQuota}x).`;
+
+        html += `
+            <div id="revision-form-${deliverableId}" class="hidden mt-3">
+                <form method="POST"
+                      action="/customer/pesanan/${orderId}/deliverable/${deliverableId}/revisi"
+                      class="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4">
+                    <input type="hidden" name="_token" value="${getCsrfToken()}">
+
+                    <div class="flex items-start gap-2 mb-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                        </svg>
+                        <div>
+                            <p class="text-sm font-semibold text-amber-900">Jelaskan revisi yang Anda inginkan</p>
+                            <p class="text-xs text-amber-700 mt-0.5">${quotaInfo}</p>
+                        </div>
+                    </div>
+
+                    <textarea name="revision_note"
+                              required
+                              minlength="5"
+                              maxlength="2000"
+                              rows="3"
+                              placeholder="Contoh: Tolong ubah warna background jadi lebih cerah, dan ganti font judul..."
+                              class="w-full text-sm border border-amber-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none bg-white"></textarea>
+
+                    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-3">
+                        <button type="button"
+                                onclick="document.getElementById('revision-form-${deliverableId}').classList.add('hidden')"
+                                class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="w-full sm:w-auto min-h-[40px] px-4 py-2 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg shadow-sm transition">
+                            Kirim Revisi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        `;
+    }
+
+    if (remaining === 1 && hasFreeQuota) {
         html += `
             <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2">
                 <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -409,14 +520,14 @@ function buildDeliverableActionsHtml(data) {
                 <div class="text-xs text-amber-800">
                     <p class="font-semibold mb-0.5">Sisa 1 revisi gratis</p>
                     <p class="text-amber-700 leading-relaxed">
-                        Gunakan dengan bijak. Setelah revisi berikutnya, Anda hanya bisa menyetujui hasil desain.
+                        Gunakan dengan bijak. Setelah ini, revisi berikutnya memerlukan biaya tambahan.
                     </p>
                 </div>
             </div>
         `;
     }
 
-    if (isLastChance) {
+    if (isLastChance && needsPayment) {
         html += `
             <div class="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2">
                 <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -425,8 +536,7 @@ function buildDeliverableActionsHtml(data) {
                 <div class="text-xs text-red-800">
                     <p class="font-semibold mb-0.5">Revisi gratis sudah habis</p>
                     <p class="text-red-700 leading-relaxed">
-                        Ini adalah hasil akhir dari desainer. Anda hanya bisa <strong>Approve</strong> untuk menyelesaikan pesanan.
-                        Jika masih butuh revisi tambahan, silakan hubungi admin.
+                        Anda bisa <strong>Approve</strong> untuk menyelesaikan pesanan, atau <strong>beli kuota revisi tambahan</strong> jika masih perlu revisi lagi.
                     </p>
                 </div>
             </div>
@@ -463,10 +573,25 @@ function closeApproveModal() {
 function submitApprove() {
     if (!currentApproveDeliverableId) return;
 
-    const form = document.getElementById('approve-form-' + currentApproveDeliverableId);
-    if (form) {
-        form.submit();
+    const existing = document.getElementById('approve-form-' + currentApproveDeliverableId);
+    if (existing) {
+        existing.submit();
+        return;
     }
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `{{ route('customer.pesanan.deliverable.approve', ['order' => $order->id, 'deliverable' => '__ID__']) }}`
+        .replace('__ID__', currentApproveDeliverableId);
+
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden';
+    csrf.name = '_token';
+    csrf.value = getCsrfToken();
+
+    form.appendChild(csrf);
+    document.body.appendChild(form);
+    form.submit();
 }
 
 document.addEventListener('keydown', (e) => {
@@ -474,6 +599,10 @@ document.addEventListener('keydown', (e) => {
         const modal = document.getElementById('approve-modal');
         if (modal && !modal.classList.contains('hidden')) {
             closeApproveModal();
+        }
+        const revModal = document.getElementById('revision-modal');
+        if (revModal && revModal.style.display !== 'none' && !revModal.classList.contains('hidden')) {
+            closeRevisionModal();
         }
     }
 });

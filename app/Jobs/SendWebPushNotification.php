@@ -26,7 +26,7 @@ class SendWebPushNotification implements ShouldQueue
         $push->sendToUser($n->user_id, [
             'title' => $n->title,
             'body'  => $n->body,
-            'icon'  => asset('images/logo-artiv.png'),   // sesuaikan path logo
+            'icon'  => asset('assets/logo.png'),
             'tag'   => $n->data['conversation_id'] ?? $n->id,
             'data'  => ['url' => route('notifikasi.read', $n)],
         ]);

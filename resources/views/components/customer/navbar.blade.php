@@ -36,7 +36,7 @@
                               : 'text-white/90 hover:bg-white/10 hover:text-white' }}">
                     Pesanan Saya
                 </a>
-                <a href="{{ route('customer.galeri') }}" wire:navigate
+                <a href="{{ route('customer.galeri') }}"
                    class="px-4 py-1.5 rounded-full text-sm font-medium transition
                           {{ request()->routeIs('customer.galeri')
                               ? 'bg-[#D5FC55] text-neutral-900 font-semibold'
@@ -105,7 +105,7 @@
                           : 'border-transparent text-white hover:text-[#D5FC55] hover:bg-[#FFFFFF]/5' }}">
                 Pesanan Saya
             </a>
-            <a href="{{ route('customer.galeri') }}" wire:navigate
+            <a href="{{ route('customer.galeri') }}"
                class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium
                       {{ request()->routeIs('customer.galeri')
                           ? 'border-[#D5FC55] text-[#D5FC55] bg-[#FFFFFF]/10'
