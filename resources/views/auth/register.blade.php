@@ -7,7 +7,6 @@
         >
     </div>
 
-    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
     <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 min-w-0">
         <div class="mb-6 sm:mb-8 flex items-center gap-2">
             <img
@@ -39,7 +38,7 @@
             Daftar dengan Google
         </a>
 
-        <div class="relative mb-6">
+        <div class="relative mb-4 sm:mb-2 mt-4">
             <div class="absolute inset-0 flex items-center">
                 <div class="w-full border-t border-gray-200"></div>
             </div>
@@ -48,7 +47,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+        <form id="register-form" method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -150,7 +149,6 @@
                             placeholder="••••••••"
                             class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                         >
-                        {{-- [RESPONSIVE] perbesar area tap tombol toggle password --}}
                         <button
                             type="button"
                             onclick="const i=document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password';"
@@ -172,7 +170,7 @@
                     <label for="password_confirmation" class="block text-xs font-medium text-gray-500 mb-1.5">
                         Konfirmasi Kata Sandi
                     </label>
-                    <div class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#7C3AED] focus-within:ring-2 focus-within:ring-[#7C3AED]/15 transition">
+                    <div id="pw-confirm-box" class="flex items-center gap-3 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-[#7C3AED] focus-within:ring-2 focus-within:ring-[#7C3AED]/15 transition">
                         <svg class="w-5 h-5 text-gray-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
                         </svg>
@@ -197,6 +195,9 @@
                             </svg>
                         </button>
                     </div>
+                    <p id="pw-mismatch" class="hidden text-xs text-red-500 mt-1.5">
+                        Konfirmasi kata sandi belum sama.
+                    </p>
                     @error('password_confirmation')
                         <p class="text-xs text-red-500 mt-1.5">{{ $message }}</p>
                     @enderror
@@ -206,10 +207,20 @@
             <div class="pt-2">
                 <button
                     type="submit"
-                    class="w-full rounded-2xl bg-[#AE97DB] hover:bg-[#9E7ED3] text-white font-medium py-3.5 text-sm transition"
+                    class="group peer w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-transparent bg-[#7C3AED] text-white font-semibold py-3.5 text-sm shadow-lg shadow-[#7C3AED]/30 transition-all duration-300 hover:bg-[#6D28D9] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:border-dashed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:bg-gray-100"
                 >
-                    Daftar
+                    <svg class="hidden group-disabled:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                    <span>Daftar</span>
+                    <svg class="block group-disabled:hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                 </button>
+
+                <p class="hidden peer-disabled:block text-xs text-gray-400 text-center mt-2">
+                    Lengkapi semua kolom untuk mendaftar
+                </p>
 
                 <p class="text-center text-sm text-gray-600 mt-4">
                     Sudah punya akun?
@@ -219,5 +230,35 @@
                 </p>
             </div>
         </form>
+
+        <script>
+            (function () {
+                const form = document.getElementById('register-form');
+                if (!form) return;
+                const $ = (id) => form.querySelector('#' + id);
+                const fields = ['full_name', 'username', 'email'].map($);
+                const password = $('password');
+                const confirm = $('password_confirmation');
+                const box = $('pw-confirm-box');
+                const hint = $('pw-mismatch');
+                const btn = form.querySelector('button[type="submit"]');
+
+                const sync = () => {
+                    const mismatch = confirm.value !== '' && password.value !== confirm.value;
+                    hint.classList.toggle('hidden', !mismatch);
+                    box.classList.toggle('border-red-300', mismatch);
+                    box.classList.toggle('border-gray-200', !mismatch);
+
+                    const filled = fields.every((el) => el.value.trim() !== '')
+                        && password.value !== '' && confirm.value !== '';
+                    btn.disabled = !(filled && !mismatch);
+                };
+                form.addEventListener('input', sync);
+                form.addEventListener('change', sync);
+                sync();
+                setTimeout(sync, 150);
+                setTimeout(sync, 600);
+            })();
+        </script>
     </div>
 </x-guest-layout>

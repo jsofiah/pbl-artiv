@@ -1,6 +1,5 @@
 <x-guest-layout>
 
-    {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
     <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 min-w-0">
         <div class="mb-6 sm:mb-10 flex items-center gap-2">
             <img src="{{ asset('assets/logo.png') }}" alt="Artiv" class="h-10 w-auto object-contain object-left">
@@ -36,7 +35,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        <form id="login-form" method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
 
             <div>
@@ -87,7 +86,6 @@
                         class="w-full min-w-0 border-0 p-0 text-gray-900 placeholder:text-gray-400 focus:ring-0 text-sm"
                     >
 
-                    {{-- [RESPONSIVE] perbesar area tap tombol toggle password tanpa ubah layout visual --}}
                     <button
                         type="button"
                         onclick="const i=document.getElementById('password'); i.type = i.type === 'password' ? 'text' : 'password';"
@@ -106,7 +104,6 @@
                 @enderror
             </div>
 
-            {{-- [RESPONSIVE] izinkan wrap & area tap minimal 40px di mobile --}}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <label class="inline-flex items-center gap-2 text-sm text-gray-600 min-h-[40px] sm:min-h-0">
                     <input
@@ -124,13 +121,40 @@
                 @endif
             </div>
 
-            <button
-                type="submit"
-                class="w-full mt-2 rounded-2xl bg-[#AE97DB] hover:bg-[#9E7ED3] text-white font-medium py-3.5 text-sm transition"
-            >
-                Masuk
-            </button>
+            <div class="pt-1">
+                <button
+                    type="submit"
+                    class="group peer w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-transparent bg-[#7C3AED] text-white font-semibold py-3.5 text-sm shadow-lg shadow-[#7C3AED]/30 transition-all duration-300 hover:bg-[#6D28D9] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:border-dashed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:bg-gray-100"
+                >
+                    <svg class="hidden group-disabled:block w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                    <span>Masuk</span>
+                </button>
+
+                <p class="hidden peer-disabled:block text-xs text-gray-400 text-center mt-2">
+                    Isi email dan kata sandi untuk masuk
+                </p>
+            </div>
         </form>
+
+        <script>
+            (function () {
+                const form = document.getElementById('login-form');
+                if (!form) return;
+                const email = form.querySelector('#email');
+                const password = form.querySelector('#password');
+                const btn = form.querySelector('button[type="submit"]');
+                const sync = () => {
+                    btn.disabled = !(email.value.trim() !== '' && password.value !== '');
+                };
+                form.addEventListener('input', sync);
+                form.addEventListener('change', sync);
+                sync();
+                setTimeout(sync, 150);
+                setTimeout(sync, 600);
+            })();
+        </script>
 
         <p class="text-center text-sm text-gray-600 mt-6">
             Belum punya akun?
