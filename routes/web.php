@@ -55,7 +55,8 @@ Route::prefix('customer')->name('customer.')->group(function () {
     Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri');
 
     // Halaman wajib login + role customer
-    Route::middleware(['auth', 'role:customer'])->group(function () {
+    // no_store: browser tidak menyimpan halaman, jadi tombol back setelah logout tidak menampilkan halaman lama (BUG-003)
+    Route::middleware(['auth', 'role:customer', 'cache.headers:no_store;private'])->group(function () {
         Route::get('/pesanan', [BerandaController::class, 'pesanan'])->name('pesanan');
         Route::get('/pesanan/{order}', [PesananController::class, 'show'])->name('pesanan.show');
         Route::post('/pesanan/{order}/pesan', [PesananController::class, 'kirimPesan'])->name('pesanan.kirimPesan');
@@ -123,7 +124,7 @@ Route::prefix('customer')->name('customer.')->group(function () {
 
 
 // ============ ROUTE WAJIB LOGIN ============
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function () {
 
     Route::post('/terms/accept', [TermsController::class, 'accept'])
         ->name('terms.accept');

@@ -64,6 +64,22 @@ class LogoutTest extends TestCase
         $response->assertRedirect('/login');
     }
 
+    /** @test BUG-003: halaman wajib login tidak boleh disimpan browser (bfcache) */
+    public function test_halaman_wajib_login_mengirim_header_no_store(): void
+    {
+        foreach (['customer.pesanan', 'customer.pemesanan.create', 'profile.edit', 'designer.dashboard', 'admin.dashboard'] as $name) {
+            $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($name);
+            $this->assertNotNull($route, "route {$name} tidak ada");
+            $this->assertContains('cache.headers:no_store;private', $route->gatherMiddleware(), "route {$name} belum no_store");
+        }
+
+        // pastikan opsi middleware-nya benar-benar menghasilkan header no-store
+        \Illuminate\Support\Facades\Route::middleware('cache.headers:no_store;private')->get('/_bug003', fn () => 'ok');
+        $cacheControl = $this->get('/_bug003')->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('private', $cacheControl);
+    }
+
         /** @test TC-LO-004 */
     public function test_pengguna_tidak_dapat_mengakses_dashboard_setelah_logout(): void
     {
