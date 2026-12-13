@@ -10,6 +10,11 @@ import Chart from "chart.js/auto";
 import "./web-push";
 import "./notification-sound";
 
+// BUG-003: halaman yang dipulihkan dari bfcache (tombol back) di-reload agar server cek ulang login
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted) window.location.reload();
+});
+
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (event) => {
         if (event.data?.type === "PLAY_NOTIF_SOUND") {
