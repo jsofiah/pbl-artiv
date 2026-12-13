@@ -42,7 +42,7 @@ class LogoutTest extends TestCase
         $response = $this->post('/logout');
 
         // 4. Pastikan session auth hilang
-        $response->assertRedirect('/');
+        $response->assertRedirect(route('customer.beranda'));
         $this->assertGuest(); // PASS jika user sudah tidak login
     }
 
