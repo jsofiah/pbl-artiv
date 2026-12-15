@@ -111,18 +111,23 @@
         </div>
 
         @if ($order->references->isNotEmpty())
-            <div class="mt-auto pt-3 border-t border-slate-100">
+            <div class="mt-auto pt-3 border-t border-slate-100" x-data="{ showAllRefs: false }">
                 <p class="text-[10px] font-bold text-slate-400 mb-2 uppercase tracking-wide">
                     {{ $order->references->count() }} Berkas Referensi
                 </p>
                 <div class="space-y-1">
-                    @foreach ($order->references->take(2) as $ref)
-                        <x-designer.pekerjaan.reference-item :ref="$ref" :order="$order" />
+                    @foreach ($order->references as $ref)
+                        <div @if ($loop->index >= 2) x-show="showAllRefs" x-cloak @endif>
+                            <x-designer.pekerjaan.reference-item :ref="$ref" :order="$order" />
+                        </div>
                     @endforeach
                     @if ($order->references->count() > 2)
-                        <p class="text-[10px] text-slate-400 text-center pt-1">
-                            +{{ $order->references->count() - 2 }} berkas lagi
-                        </p>
+                        <button type="button"
+                                @click="showAllRefs = !showAllRefs"
+                                class="w-full text-[11px] font-semibold text-[#6D28D9] hover:text-[#5B21B6] hover:bg-violet-50 rounded-lg text-center py-1.5 transition cursor-pointer">
+                            <span x-show="!showAllRefs">+{{ $order->references->count() - 2 }} berkas lagi (klik untuk lihat)</span>
+                            <span x-show="showAllRefs" x-cloak>Sembunyikan</span>
+                        </button>
                     @endif
                 </div>
             </div>
