@@ -85,7 +85,7 @@ class AdminGalleryController extends Controller
             $attachment = MessageAttachment::with('message.conversation.order.product')
                 ->find($attachmentId);
 
-            if (! $attachment || $attachment->galleryItem()->exists()) {
+            if (! $attachment || $attachment->galleryItem()->withTrashed()->exists()) {
                 continue;
             }
 
@@ -131,7 +131,7 @@ class AdminGalleryController extends Controller
             $id
         );
 
-        return back()->with('success', 'Item galeri dihapus.');
+        return back()->with('success', 'Item galeri dipindahkan ke Keranjang Arsip.');
     }
 
     public function toggle(GalleryItem $galleryItem)
