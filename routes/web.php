@@ -27,8 +27,11 @@ use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ManajemenFileController;
 use App\Http\Controllers\Admin\HargaExpressController;
+use App\Http\Controllers\Admin\KeranjangArsipController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\SidebarBadgeController;
+use App\Http\Middleware\MarkSidebarMenuRead;
 
 Route::get('/', function () {
     if (!Auth::check()) {
@@ -145,12 +148,13 @@ Route::middleware('auth')->group(function () {
     // Web Push (customer, designer, admin)
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
+    Route::get('/sidebar/badges', SidebarBadgeController::class)->name('sidebar.badges');
 
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
 
     // Designer
-    Route::middleware('role:designer')->prefix('designer')->name('designer.')->group(function () {
+    Route::middleware(['role:designer', MarkSidebarMenuRead::class])->prefix('designer')->name('designer.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/availability/toggle', [DashboardController::class, 'toggleAvailability'])->name('availability.toggle');
 
@@ -197,7 +201,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ============ ADMIN ============
-    Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['auth', 'role:admin', MarkSidebarMenuRead::class])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
 
@@ -242,7 +246,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
         Route::get('/log', [LogController::class, 'index'])->name('log.index');
 
-        // Pengaturan
+        // Pengaturan & Keranjang Arsip
+        Route::get('/keranjang-arsip', [KeranjangArsipController::class, 'index'])->name('keranjang-arsip.index');
+        Route::post('/keranjang-arsip/{tab}/{id}/pulihkan', [KeranjangArsipController::class, 'pulihkan'])->name('keranjang-arsip.pulihkan');
+        Route::delete('/keranjang-arsip/{tab}/{id}', [KeranjangArsipController::class, 'hapusPermanen'])->name('keranjang-arsip.hapus-permanen');
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
         Route::post('/pengaturan/blacklist', [PengaturanController::class, 'storeBlacklist'])->name('pengaturan.blacklist.store');
         Route::put('/pengaturan/blacklist/{keyword}', [PengaturanController::class, 'updateBlacklist'])->name('pengaturan.blacklist.update');

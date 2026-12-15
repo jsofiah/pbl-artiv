@@ -177,21 +177,8 @@ class KatalogController extends Controller
 
     public function destroy(string $product): RedirectResponse
     {
-        $productModel = Product::with('tiers')->findOrFail($product);
+        $productModel = Product::findOrFail($product);
         $nama = $productModel->name;
-
-        /** @var R2StorageService $storage */
-        $storage = app(R2StorageService::class);
-
-        if ($productModel->thumbnail_url) {
-            $storage->delete($productModel->thumbnail_url, R2StorageService::DISK_PUBLIC);
-        }
-
-        foreach ($productModel->tiers as $tier) {
-            if ($tier->thumbnail_url) {
-                $storage->delete($tier->thumbnail_url, R2StorageService::DISK_PUBLIC);
-            }
-        }
 
         $productModel->delete();
 
@@ -205,7 +192,7 @@ class KatalogController extends Controller
 
         return redirect()
             ->route('admin.katalog.index')
-            ->with('status', "Katalog \"{$nama}\" berhasil dihapus.");
+            ->with('status', "Katalog \"{$nama}\" berhasil dipindahkan ke Keranjang Arsip.");
     }
 
 
