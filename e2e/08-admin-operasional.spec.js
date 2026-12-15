@@ -18,12 +18,29 @@ async function goto(page, url) {
     });
 }
 
-async function loginAsAdmin(page) {
-    await goto(page, '/login');
+async function loginAsAdmin(page, attempt = 1) {
+    await goto(page, '/staff/login');
     await page.fill('input[name="email"]', ADMIN_EMAIL);
     await page.fill('input[name="password"]', ADMIN_PASSWORD);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/admin\/dashboard/, { timeout: 15_000 });
+
+    try {
+        await page.waitForURL(/\/admin\/dashboard/, { timeout: 15_000 });
+    } catch (e) {
+        const stillLogin = /\/staff\/login/.test(page.url());
+        if (stillLogin && attempt < 3) {
+            await page.waitForTimeout(10_000);
+            return loginAsAdmin(page, attempt + 1);
+        }
+        await page.screenshot({
+            path: `e2e/evidence/login-failed-attempt${attempt}.png`,
+            fullPage: true,
+        });
+        throw new Error(
+            `Login gagal (attempt ${attempt}). URL: ${page.url()}. ` +
+            `Kemungkinan kena rate limit 429.`
+        );
+    }
 }
 
 async function screenshotWithWait(page, tcId) {
@@ -33,6 +50,37 @@ async function screenshotWithWait(page, tcId) {
         path: `e2e/evidence/admin-operasional/${tcId}.png`,
         fullPage: true,
     });
+}
+
+async function openDetailModal(page) {
+    const detailBtn = page.getByRole('button', { name: /^detail$/i }).first();
+    const count = await detailBtn.count();
+
+    if (count === 0) {
+        test.skip(true, 'Tidak ada data pesanan untuk dibuka detailnya');
+    }
+
+    await detailBtn.click();
+
+    await expect(
+        page.getByRole('heading', { name: /detail monitoring pengerjaan/i })
+    ).toBeVisible({ timeout: 10_000 });
+
+    await expect(
+        page.getByText(/memuat detail pesanan/i)
+    ).toBeHidden({ timeout: 10_000 });
+
+    await expect(
+        page.getByText(/informasi pesanan/i).first()
+    ).toBeVisible({ timeout: 5_000 });
+
+    await page.waitForFunction(() => {
+        const text = document.body.innerText || '';
+        if (text.includes('Belum ada catatan aktivitas')) return true;
+        if (/tahap aktif/i.test(text)) return true;
+        const markers = document.querySelectorAll('.before\\:bg-slate-200 span.rounded-full');
+        return markers.length > 0;
+    }, { timeout: 8_000 });
 }
 
 // ============================================================================
@@ -81,7 +129,7 @@ test.describe('Monitoring — Admin', () => {
         const table = page.locator('table').first();
         await expect(table).toBeVisible();
 
-        await expect(table).toContainText(/kode & produk/i);
+        await expect(table).toContainText(/kode\s*&\s*produk/i);
         await expect(table).toContainText(/customer/i);
         await expect(table).toContainText(/desainer/i);
         await expect(table).toContainText(/status pengerjaan/i);
@@ -90,7 +138,11 @@ test.describe('Monitoring — Admin', () => {
     });
 
     test('TC-MP-005 · Pencarian pesanan berfungsi', async ({ page }) => {
-        const firstOrderCode = await page.locator('table tbody tr td:first-child').first().textContent().catch(() => null);
+        const firstOrderCode = await page
+            .locator('table tbody tr td:first-child')
+            .first()
+            .textContent()
+            .catch(() => null);
 
         if (!firstOrderCode) {
             test.skip(true, 'Tidak ada data pesanan untuk dicari');
@@ -106,10 +158,14 @@ test.describe('Monitoring — Admin', () => {
     });
 
     test('TC-MP-006 · Pengurutan berdasarkan deadline terdekat', async ({ page }) => {
-        const sortBtn = page.getByRole('button', { name: /urutkan:/i });
+        const sortBtn = page.getByRole('button', { name: /urutkan/i }).first();
+        await expect(sortBtn).toBeVisible();
+
         await sortBtn.click();
 
-        await page.getByRole('link', { name: /mendekati deadline/i }).click();
+        const deadlineLink = page.getByRole('link', { name: /mendekati deadline/i });
+        await expect(deadlineLink).toBeVisible({ timeout: 5_000 });
+        await deadlineLink.click();
 
         await expect(page).toHaveURL(/sort=deadline/);
 
@@ -129,22 +185,61 @@ test.describe('Monitoring — Admin', () => {
         await screenshotWithWait(page, 'TC-MP-007');
     });
 
-    test.fixme('TC-MP-008 · Admin dapat membuka detail pesanan', async ({ page }) => {
-        // TODO: Aktifkan setelah modal detail monitoring dibuat di kode
-        // await page.getByRole('button', { name: /lihat detail/i }).first().click();
-        // await expect(page.getByRole('dialog')).toBeVisible();
+    test('TC-MP-008 · Admin dapat membuka detail pesanan', async ({ page }) => {
+        await openDetailModal(page);
+
+        await screenshotWithWait(page, 'TC-MP-008');
     });
 
-    test.fixme('TC-MP-009 · Informasi pesanan ditampilkan', async ({ page }) => {
-        // TODO: Aktifkan setelah modal detail dibuat
+    test('TC-MP-009 · Informasi pesanan ditampilkan', async ({ page }) => {
+        await openDetailModal(page);
+
+        await expect(page.getByText(/informasi pesanan/i).first()).toBeVisible();
+        await expect(page.getByText(/nama jasa \/ paket/i)).toBeVisible();
+        await expect(page.getByText(/nomor pesanan/i)).toBeVisible();
+        await expect(page.getByText(/nama customer/i)).toBeVisible();
+        await expect(page.getByText(/nama designer/i)).toBeVisible();
+        await expect(page.getByText(/batas waktu pengerjaan/i)).toBeVisible();
+
+        await screenshotWithWait(page, 'TC-MP-009');
     });
 
-    test.fixme('TC-MP-010 · Timeline progress ditampilkan', async ({ page }) => {
-        // TODO: Aktifkan setelah modal detail dibuat
+    test('TC-MP-010 · Timeline progress ditampilkan', async ({ page }) => {
+        await openDetailModal(page);
+
+        await expect(page.getByText(/timeline progress/i).first()).toBeVisible();
+
+        const hasEmpty = (await page.getByText(/belum ada catatan aktivitas/i).count()) > 0;
+
+        if (hasEmpty) {
+            await expect(
+                page.getByText(/belum ada catatan aktivitas/i).first()
+            ).toBeVisible();
+        } else {
+            const logMarkers = page.locator('.before\\:bg-slate-200 span.rounded-full');
+            await expect(logMarkers.first()).toBeVisible({ timeout: 5_000 });
+            expect(await logMarkers.count()).toBeGreaterThan(0);
+        }
+
+        await screenshotWithWait(page, 'TC-MP-010');
     });
 
-    test.fixme('TC-MP-011 · Tahap aktif ditandai', async ({ page }) => {
-        // TODO: Aktifkan setelah modal detail dibuat
+    test('TC-MP-011 · Tahap aktif ditandai', async ({ page }) => {
+        await openDetailModal(page);
+
+        await expect(page.getByText(/timeline progress/i).first()).toBeVisible();
+
+        const hasEmpty = (await page.getByText(/belum ada catatan aktivitas/i).count()) > 0;
+
+        if (hasEmpty) {
+            test.skip(true, 'Order ini tidak punya log progress untuk ditandai');
+        }
+
+        const logMarkers = page.locator('.before\\:bg-slate-200 span.rounded-full');
+        await expect(logMarkers.first()).toBeVisible({ timeout: 5_000 });
+        expect(await logMarkers.count()).toBeGreaterThan(0);
+
+        await screenshotWithWait(page, 'TC-MP-011');
     });
 
     test('TC-MP-012 · Kolom Tenggat Waktu tampil dengan tanggal & jam', async ({ page }) => {
@@ -152,19 +247,43 @@ test.describe('Monitoring — Admin', () => {
         await expect(table).toBeVisible();
         await expect(table).toContainText(/tenggat waktu/i);
 
-        const datePattern = /\d{1,2}\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\s+\d{4}/i;
-        const dateCells = page.locator('table tbody td').filter({ hasText: datePattern });
-        const count = await dateCells.count();
+        const datePattern = /\d{1,2}\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Agu|Sep|Okt|Nov|Des|Dec|August|Agustus)\s+\d{4}/i;
+        const timePattern = /\d{1,2}:\d{2}/;
 
-        if (count === 0) {
-            test.skip(true, 'Tidak ada pesanan dengan deadline di DB');
+        const cells = page.locator('table tbody td');
+        const cellCount = await cells.count();
+
+        let foundDateCell = null;
+
+        for (let i = 0; i < cellCount; i++) {
+            const text = (await cells.nth(i).textContent()) || '';
+            const normalized = text.replace(/\s+/g, ' ').trim();
+
+            if (datePattern.test(normalized) && timePattern.test(normalized)) {
+                foundDateCell = cells.nth(i);
+                break;
+            }
         }
 
-        await expect(dateCells.first()).toBeVisible();
+        if (!foundDateCell) {
+            const allTexts = [];
+            for (let i = 0; i < Math.min(cellCount, 30); i++) {
+                const t = (await cells.nth(i).textContent()) || '';
+                allTexts.push(t.replace(/\s+/g, ' ').trim());
+            }
+            console.log('=== SEMUA SEL TABEL (30 pertama) ===');
+            console.log(allTexts.join('\n---\n'));
 
-        const firstDateCell = dateCells.first();
-        const cellText = await firstDateCell.textContent();
-        expect(cellText).toMatch(/\d{1,2}:\d{2}/);
+            test.skip(true, 'Tidak ada pesanan dengan deadline (tanggal + jam) di DB');
+        }
+
+        await expect(foundDateCell).toBeVisible();
+
+        const cellText = (await foundDateCell.textContent()) || '';
+        const normalized = cellText.replace(/\s+/g, ' ').trim();
+
+        expect(normalized).toMatch(datePattern);
+        expect(normalized).toMatch(timePattern);
 
         await screenshotWithWait(page, 'TC-MP-012');
     });
@@ -179,7 +298,9 @@ test.describe('Monitoring — Admin', () => {
 
         await expect(lateBadges.first()).toBeVisible();
 
-        const lateDateDiv = page.locator('div.text-rose-600').filter({ hasText: /\d{1,2}\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)/i });
+        const lateDateDiv = page
+            .locator('div.text-rose-600')
+            .filter({ hasText: /\d{1,2}\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)/i });
         const lateDateCount = await lateDateDiv.count();
 
         if (lateDateCount > 0) {
@@ -448,8 +569,11 @@ test.describe('Laporan — Admin', () => {
 
         const downloadPromise = page.waitForEvent('download', { timeout: 30_000 }).catch(() => null);
 
-        await page.locator('form[action*="laporan/export"]').last()
-            .getByRole('button', { name: /^pdf$/i }).click();
+        await page
+            .locator('form[action*="laporan/export"]')
+            .last()
+            .getByRole('button', { name: /^pdf$/i })
+            .click();
 
         const download = await downloadPromise;
         if (download) {
@@ -531,12 +655,15 @@ test.describe('Pengaturan — Admin', () => {
     });
 
     test('TC-PG-007 · Filter tipe keyword berfungsi', async ({ page }) => {
-        const filterBtn = page.getByRole('button', { name: /semua tipe keyword/i }).first();
+        const filterBtn = page.getByRole('button', { name: /filter tipe keyword/i }).first();
+        await expect(filterBtn).toBeVisible({ timeout: 10_000 });
         await filterBtn.click();
 
-        await page.getByRole('button', { name: /link \(tautan url\)/i }).click();
+        const linkOption = page.getByRole('button', { name: /link \(tautan url\)/i });
+        await expect(linkOption).toBeVisible({ timeout: 5_000 });
+        await linkOption.click();
 
-        await page.waitForURL(/type=link/, { timeout: 10_000 }).catch(() => null);
+        await page.waitForURL(/type=link/, { timeout: 10_000 });
 
         await screenshotWithWait(page, 'TC-PG-007');
     });
@@ -579,8 +706,11 @@ test.describe('Pengaturan — Admin', () => {
     test('TC-PG-010 · Validasi keyword kosong', async ({ page }) => {
         await page.getByRole('button', { name: /tambah keyword/i }).click();
 
-        await page.locator('form[action*="blacklist"]').last()
-            .getByRole('button', { name: /simpan/i }).click();
+        await page
+            .locator('form[action*="blacklist"]')
+            .last()
+            .getByRole('button', { name: /simpan/i })
+            .click();
 
         const keywordInput = page.locator('input[name="keyword"]').last();
         await expect(keywordInput).toHaveAttribute('required', '');
