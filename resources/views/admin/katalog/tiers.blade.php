@@ -75,7 +75,7 @@
                         </button>
                         <form method="POST" action="{{ route('admin.katalog.tiers.destroy', [$product->id, $tier->id]) }}"
                                 class="flex-1 sm:flex-none"
-                                onsubmit="return confirm('Hapus tier {{ e($tier->name) }}?')">
+                                onsubmit="return confirm('Pindahkan tier {{ e($tier->name) }} ke Keranjang Arsip?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit"

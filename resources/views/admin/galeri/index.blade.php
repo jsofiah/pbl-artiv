@@ -137,7 +137,7 @@
             
             <h3 class="text-lg font-bold text-slate-900 mb-2">Hapus Item Galeri?</h3>
             <p class="text-sm text-slate-500 mb-6">
-                Anda yakin ingin menghapus <strong class="text-slate-800" x-text="itemTitle"></strong>? Tindakan ini tidak dapat dibatalkan.
+                Item <strong class="text-slate-800" x-text="itemTitle"></strong> akan dipindahkan ke Keranjang Arsip.
             </p>
             
             <div class="flex gap-3">

@@ -432,7 +432,7 @@
         <div class="flex items-center justify-center w-14 h-14 mx-auto text-2xl rounded-full bg-red-50 text-red-500">!</div>
         <h2 class="mt-4 text-lg font-bold text-slate-900">Yakin mau hapus akun?</h2>
         <p class="mt-2 text-sm text-slate-500">
-            Akun <b id="hNama" class="text-slate-800"></b> akan dihapus dan tidak bisa dikembalikan.
+            Akun <b id="hNama" class="text-slate-800"></b> akan dipindahkan ke Keranjang Arsip.
         </p>
 
         <form id="hForm" method="POST" class="flex items-center justify-center gap-3 mt-6">
