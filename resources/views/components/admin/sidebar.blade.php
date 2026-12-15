@@ -30,6 +30,7 @@
             'title' => 'OPERASIONAL',
             'items' => [
                 ['type' => 'link', 'label' => 'Monitoring Pekerjaan',  'route' => 'admin.monitoring', 'icon' => 'chart-bar',               'exact' => false],
+                ['type' => 'link', 'label' => 'Chat Customer',         'route' => 'admin.chat.index', 'icon' => 'chat-bubble-left-right',  'exact' => false],
                 ['type' => 'link', 'label' => 'Laporan & Statistik',   'route' => 'admin.laporan',    'icon' => 'document-chart-bar',      'exact' => false],
                 ['type' => 'link', 'label' => 'Log Aktivitas',         'route' => 'admin.log.index',  'icon' => 'clipboard-document-list', 'exact' => false],
             ],
