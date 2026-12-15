@@ -35,12 +35,12 @@ class Conversation extends Model
 
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'customer_id');
+        return $this->belongsTo(User::class, 'customer_id')->withTrashed();
     }
 
     public function designer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'designer_id');
+        return $this->belongsTo(User::class, 'designer_id')->withTrashed();
     }
 
     public function messages(): HasMany

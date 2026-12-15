@@ -141,27 +141,27 @@ class Order extends Model
 
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'customer_id');
+        return $this->belongsTo(User::class, 'customer_id')->withTrashed();
     }
 
     public function designer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'designer_id');
+        return $this->belongsTo(User::class, 'designer_id')->withTrashed();
     }
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function productTier(): BelongsTo
     {
-        return $this->belongsTo(ProductTier::class);
+        return $this->belongsTo(ProductTier::class)->withTrashed();
     }
 
     public function expressFee(): BelongsTo
     {
-        return $this->belongsTo(ExpressFee::class);
+        return $this->belongsTo(ExpressFee::class)->withTrashed();
     }
 
     public function references(): HasMany
