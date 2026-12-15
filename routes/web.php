@@ -28,6 +28,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ManajemenFileController;
 use App\Http\Controllers\Admin\HargaExpressController;
 use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\Admin\SupportChatController as AdminSupportChatController;
+use App\Http\Controllers\Customer\SupportChatController as CustomerSupportChatController;
 use App\Http\Controllers\PushSubscriptionController;
 
 Route::get('/', function () {
@@ -55,10 +57,10 @@ Route::prefix('customer')->name('customer.')->group(function () {
     Route::get('/galeri', [GalleryController::class, 'index'])->name('galeri');
 
     // Halaman wajib login + role customer
-    // no_store: browser tidak menyimpan halaman, jadi tombol back setelah logout tidak menampilkan halaman lama (BUG-003)
-    Route::middleware(['auth', 'role:customer', 'cache.headers:no_store;private'])->group(function () {
+    Route::middleware(['auth', 'role:customer'])->group(function () {
         Route::get('/pesanan', [BerandaController::class, 'pesanan'])->name('pesanan');
         Route::get('/pesanan/{order}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{order}/batalkan', [PesananController::class, 'batalkan'])->name('pesanan.batalkan');
         Route::post('/pesanan/{order}/pesan', [PesananController::class, 'kirimPesan'])->name('pesanan.kirimPesan');
 
         Route::get('/pesanan/{order}/reference/{reference}/download', [PesananController::class, 'downloadReference'])
@@ -119,12 +121,22 @@ Route::prefix('customer')->name('customer.')->group(function () {
             Route::post('/', [ReviewController::class, 'store'])->name('store');
             Route::get('/sukses', [ReviewController::class, 'sukses'])->name('sukses');
         });
+
+        // Chat Admin / Bantuan Customer
+        Route::prefix('/chat-admin')->name('support.')->group(function () {
+            Route::get('/messages', [CustomerSupportChatController::class, 'messages'])->name('messages');
+            Route::get('/unread-count', [CustomerSupportChatController::class, 'unreadCount'])->name('unread-count');
+            Route::post('/send', [CustomerSupportChatController::class, 'send'])->name('send');
+
+            Route::get('/attachment/{message}/preview', [CustomerSupportChatController::class, 'previewAttachment'])->name('attachment.preview');
+            Route::get('/attachment/{message}/download', [CustomerSupportChatController::class, 'downloadAttachment'])->name('attachment.download');
+        });
     });
 });
 
 
 // ============ ROUTE WAJIB LOGIN ============
-Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function () {
+Route::middleware('auth')->group(function () {
 
     Route::post('/terms/accept', [TermsController::class, 'accept'])
         ->name('terms.accept');
@@ -242,6 +254,14 @@ Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function ()
         // Modul Terpisah
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
         Route::get('/log', [LogController::class, 'index'])->name('log.index');
+
+        // Chat Customer (Support)
+        Route::get('/chat', [AdminSupportChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/{conversation}/messages', [AdminSupportChatController::class, 'messages'])->name('chat.messages');
+        Route::post('/chat/{conversation}/send', [AdminSupportChatController::class, 'send'])->name('chat.send');
+
+        Route::get('/chat/attachment/{message}/preview', [AdminSupportChatController::class, 'previewAttachment'])->name('chat.attachment.preview');
+        Route::get('/chat/attachment/{message}/download', [AdminSupportChatController::class, 'downloadAttachment'])->name('chat.attachment.download');
 
         // Pengaturan
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
