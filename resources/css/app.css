@@ -64,7 +64,7 @@
     scrollbar-width: none;
 }
 
-input:focus {
+input:not([type="checkbox"]):not([type="radio"]):focus {
     background-color: transparent !important;
     outline: none !important;
     box-shadow: none !important;

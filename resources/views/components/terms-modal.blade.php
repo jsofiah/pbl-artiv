@@ -58,7 +58,7 @@
                     <input type="checkbox" x-model="agreed" class="peer sr-only">
 
                     <span aria-hidden="true"
-                          class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition
+                          class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2
                                  peer-focus-visible:ring-2 peer-focus-visible:ring-[#6D28D9] peer-focus-visible:ring-offset-2"
                           :class="agreed ? 'border-[#6D28D9] bg-[#6D28D9]' : 'border-slate-400 bg-white'">
                         <svg x-show="agreed" class="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor"
