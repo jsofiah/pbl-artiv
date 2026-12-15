@@ -40,11 +40,9 @@
         <div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-4">
             <div class="flex items-center gap-2 whitespace-nowrap">
                 <h3 class="text-base font-bold text-slate-900 sm:text-lg">Notifikasi</h3>
-                @if ($notifUnread > 0)
-                    <span class="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white">
-                        {{ $notifUnread }} Baru
-                    </span>
-                @endif
+                <span id="notif-badge" class="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white {{ $notifUnread > 0 ? '' : 'hidden' }}">
+                    {{ $notifUnread }} Baru
+                </span>
             </div>
             <div class="flex items-center gap-2">
                 @if ($notifUnread > 0)
@@ -72,56 +70,8 @@
         </div>
 
         {{-- Daftar --}}
-        <div class="min-h-0 max-h-[420px] flex-1 overflow-y-auto overscroll-contain">
-            @foreach ($sections as $key => $label)
-                @if (isset($notifItems[$key]))
-                    <p class="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-500 sm:px-5">
-                        {{ $label }}
-                    </p>
-
-                    @foreach ($notifItems[$key] as $n)
-                        <a href="{{ route('notifikasi.read', $n) }}"
-                           class="flex items-start gap-3 border-b border-slate-100 px-4 py-4 transition hover:bg-slate-50 sm:px-5 {{ $n->isRead() ? '' : 'bg-violet-50/60' }}">
-
-                            {{-- Dot belum dibaca --}}
-                            <span class="mt-4 h-2 w-2 shrink-0 rounded-full {{ $n->isRead() ? 'bg-transparent' : 'bg-slate-900' }}"></span>
-
-                            {{-- Avatar / ikon --}}
-                            @if ($n->type === \App\Models\Notification::TYPE_NEW_CHAT)
-                                @if (!empty($n->data['sender_avatar']))
-                                    <img src="{{ $n->data['sender_avatar'] }}" alt=""
-                                         class="h-10 w-10 shrink-0 rounded-full object-cover">
-                                @else
-                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-[#5B21B6]">
-                                        {{ $initials($n->data['sender_name'] ?? '') }}
-                                    </span>
-                                @endif
-                            @else
-                                @php [$iconClass, $iconPath] = $n->uiIcon(); @endphp
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $iconClass }}">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/>
-                                    </svg>
-                                </span>
-                            @endif
-
-                            <div class="min-w-0 flex-1">
-                                <p class="break-words text-sm font-semibold text-slate-900">{{ $n->title }}</p>
-                                @if ($n->body)
-                                    <p class="mt-0.5 line-clamp-2 break-words text-sm text-slate-600">{{ $n->body }}</p>
-                                @endif
-                                <p class="mt-1 text-xs text-slate-400">{{ $n->created_at->locale('id')->diffForHumans() }}</p>
-                            </div>
-                        </a>
-                    @endforeach
-                @endif
-            @endforeach
-
-            @if ($notifItems->isEmpty())
-                <div class="px-5 py-12 text-center text-sm text-slate-500">
-                    Belum ada notifikasi.
-                </div>
-            @endif
+        <div id="notif-list" class="min-h-0 max-h-[420px] flex-1 overflow-y-auto overscroll-contain">
+            @include('partials.notification-items', ['notifItems' => $notifItems, 'sections' => $sections, 'initials' => $initials])
         </div>
 
         {{-- ===== WEB PUSH: ajakan aktifkan notifikasi browser ===== --}}
@@ -264,6 +214,8 @@
             const soundOnIcon  = document.getElementById('notif-sound-on');
             const soundOffIcon = document.getElementById('notif-sound-off');
             const notifDot     = document.getElementById('notif-dot');
+            const notifBadge   = document.getElementById('notif-badge');
+            const notifList    = document.getElementById('notif-list');
 
             const syncSoundIcon = () => {
                 const muted = window.isNotificationMuted ? window.isNotificationMuted() : false;
@@ -300,6 +252,13 @@
                     }
                     if (notifDot) {
                         notifDot.classList.toggle('hidden', current <= 0);
+                    }
+                    if (notifBadge) {
+                        notifBadge.textContent = current + ' Baru';
+                        notifBadge.classList.toggle('hidden', current <= 0);
+                    }
+                    if (notifList && typeof data.html === 'string') {
+                        notifList.innerHTML = data.html;
                     }
                     lastUnread = current;
                 } catch {}
