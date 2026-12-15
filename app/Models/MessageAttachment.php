@@ -53,7 +53,7 @@ class MessageAttachment extends Model
             ->whereHas('message.deliverable', function ($deliverable) {
                 $deliverable->where('status', 'approved');
             })
-            ->whereDoesntHave('galleryItem');
+            ->whereDoesntHave('galleryItem', fn ($gi) => $gi->withTrashed());
     }
 
 
