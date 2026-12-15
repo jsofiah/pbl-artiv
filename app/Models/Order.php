@@ -256,10 +256,7 @@ class Order extends Model
     public function scopeInJobPool($query)
     {
         return $query->whereNull('designer_id')
-            ->whereIn('status', [
-                self::STATUS_PENDING,
-                self::STATUS_WAITING_DESIGNER,
-            ]);
+            ->where('status', self::STATUS_WAITING_DESIGNER);
     }
 
     public function scopeAktif(Builder $q): Builder
@@ -283,8 +280,16 @@ class Order extends Model
                 });
             })
             ->when($f['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when($f['kategori'] ?? null, fn ($q, $k) =>
-                $q->whereHas('product', fn ($p) => $p->where('name', 'ilike', "%{$k}%")));
+            ->when($f['kategori'] ?? null, function ($q, $k) {
+                $keywords = Product::CATEGORY_KEYWORDS[$k] ?? [$k];
+                $q->whereHas('product', function ($p) use ($keywords) {
+                    $p->where(function ($sub) use ($keywords) {
+                        foreach ($keywords as $kw) {
+                            $sub->orWhere('name', 'ilike', "%{$kw}%");
+                        }
+                    });
+                });
+            });
     }
 
     public function scopeUrutkan(Builder $q, string $by): Builder
