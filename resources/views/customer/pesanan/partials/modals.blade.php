@@ -3,7 +3,7 @@
     <x-shared.modals.base
         id="brief-modal"
         title="Brief Pesanan Klien"
-        :subtitle="$order->product->name . ' · ' . $order->order_code"
+        :subtitle="($order->product?->name ?? 'Layanan') . ' · ' . $order->order_code"
         size="lg"
         closeFn="closeBriefModal">
 

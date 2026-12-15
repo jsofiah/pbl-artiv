@@ -1,4 +1,6 @@
 @php
+    $sidebarBadges = $sidebarBadges ?? [];
+
     $menuGroups = [
         [
             'title' => 'MENU',
@@ -10,34 +12,36 @@
             'title' => 'MANAJEMEN',
             'items' => [
                 [
-                    'type'     => 'dropdown',
-                    'label'    => 'Manajemen Akun',
-                    'icon'     => 'users',
-                    'base'     => '/admin/akun',
-                    'children' => [
-                        ['route' => 'admin.akun.designer', 'label' => 'Akun Designer'],
-                        ['route' => 'admin.akun.admin',    'label' => 'Akun Admin'],
-                        ['route' => 'admin.akun.customer', 'label' => 'Akun Customer'],
+                    'type'      => 'dropdown',
+                    'label'     => 'Manajemen Akun',
+                    'icon'      => 'users',
+                    'base'      => '/admin/akun',
+                    'badge_key' => 'admin.akun',
+                    'children'  => [
+                        ['route' => 'admin.akun.designer', 'label' => 'Akun Designer', 'badge_key' => 'admin.akun.designer'],
+                        ['route' => 'admin.akun.admin',    'label' => 'Akun Admin',    'badge_key' => 'admin.akun.admin'],
+                        ['route' => 'admin.akun.customer', 'label' => 'Akun Customer', 'badge_key' => 'admin.akun.customer'],
                     ],
                 ],
                 ['type' => 'link', 'label' => 'Manajemen Katalog',       'route' => 'admin.katalog.index',       'icon' => 'squares-2x2',     'exact' => false],
                 ['type' => 'link', 'label' => 'Manajemen Harga Express', 'route' => 'admin.harga-express.index', 'icon' => 'currency-dollar', 'exact' => false],
-                ['type' => 'link', 'label' => 'Manajemen File',          'route' => 'admin.manajemen-file.index','icon' => 'folder',          'exact' => false],
-                ['type' => 'link', 'label' => 'Manajemen Galeri',        'route' => 'admin.galeri.index',        'icon' => 'photo',           'exact' => false],
+                ['type' => 'link', 'label' => 'Manajemen File',          'route' => 'admin.manajemen-file.index','icon' => 'folder',          'exact' => false, 'badge_key' => 'admin.manajemen-file'],
+                ['type' => 'link', 'label' => 'Manajemen Galeri',        'route' => 'admin.galeri.index',        'icon' => 'photo',           'exact' => false, 'badge_key' => 'admin.galeri'],
             ],
         ],
         [
             'title' => 'OPERASIONAL',
             'items' => [
-                ['type' => 'link', 'label' => 'Monitoring Pekerjaan',  'route' => 'admin.monitoring', 'icon' => 'chart-bar',               'exact' => false],
-                ['type' => 'link', 'label' => 'Laporan & Statistik',   'route' => 'admin.laporan',    'icon' => 'document-chart-bar',      'exact' => false],
-                ['type' => 'link', 'label' => 'Log Aktivitas',         'route' => 'admin.log.index',  'icon' => 'clipboard-document-list', 'exact' => false],
+                ['type' => 'link', 'label' => 'Monitoring Pekerjaan',  'route' => 'admin.monitoring', 'icon' => 'chart-bar',               'exact' => false, 'badge_key' => 'admin.monitoring'],
+                ['type' => 'link', 'label' => 'Laporan & Statistik',   'route' => 'admin.laporan',    'icon' => 'document-chart-bar',      'exact' => false, 'badge_key' => 'admin.laporan'],
+                ['type' => 'link', 'label' => 'Log Aktivitas',         'route' => 'admin.log.index',  'icon' => 'clipboard-document-list', 'exact' => false, 'badge_key' => 'admin.log'],
             ],
         ],
         [
             'title' => 'SISTEM',
             'items' => [
-                ['type' => 'link', 'label' => 'Pengaturan', 'route' => 'admin.pengaturan', 'icon' => 'cog-6-tooth', 'exact' => false],
+                ['type' => 'link', 'label' => 'Keranjang Arsip', 'route' => 'admin.keranjang-arsip.index', 'icon' => 'archive-box', 'exact' => false, 'badge_key' => 'admin.keranjang-arsip'],
+                ['type' => 'link', 'label' => 'Pengaturan',      'route' => 'admin.pengaturan',            'icon' => 'cog-6-tooth', 'exact' => false],
             ],
         ],
     ];
@@ -124,6 +128,14 @@
                                             </span>
 
                                             <span class="flex-1 whitespace-normal break-words">{{ $item['label'] }}</span>
+
+                                            @if (isset($item['badge_key']))
+                                                @php $badgeVal = (int) ($sidebarBadges[$item['badge_key']] ?? 0); @endphp
+                                                <span data-sidebar-badge="{{ $item['badge_key'] }}"
+                                                      class="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#D5FC55] text-[#4A3A7A] shrink-0 {{ $badgeVal > 0 ? '' : 'hidden' }}">
+                                                    {{ $badgeVal }}
+                                                </span>
+                                            @endif
                                         </a>
                                     </li>
 
@@ -151,6 +163,14 @@
 
                                             <span class="flex-1 text-left truncate">{{ $item['label'] }}</span>
 
+                                            @if (isset($item['badge_key']))
+                                                @php $parentBadgeVal = (int) ($sidebarBadges[$item['badge_key']] ?? 0); @endphp
+                                                <span data-sidebar-badge="{{ $item['badge_key'] }}"
+                                                      class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#D5FC55] text-[#4A3A7A] shrink-0 {{ $parentBadgeVal > 0 ? '' : 'hidden' }}">
+                                                    {{ $parentBadgeVal }}
+                                                </span>
+                                            @endif
+
                                             <x-heroicon-o-chevron-down class="w-3.5 h-3.5 transition-transform duration-200"
                                                 x-bind:class="open && 'rotate-180'" />
                                         </button>
@@ -173,8 +193,15 @@
                                                     :class="{{ $childActiveExpr }}
                                                             ? 'bg-white/20 text-[#D5FC55] font-semibold'
                                                             : 'text-white/70 hover:bg-white/10 hover:text-white font-medium'"
-                                                    class="block px-3 py-2 text-sm rounded-lg transition-colors text-white/70">
-                                                        {{ $child['label'] }}
+                                                    class="flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg transition-colors text-white/70">
+                                                        <span class="truncate">{{ $child['label'] }}</span>
+                                                        @if (isset($child['badge_key']))
+                                                            @php $childBadgeVal = (int) ($sidebarBadges[$child['badge_key']] ?? 0); @endphp
+                                                            <span data-sidebar-badge="{{ $child['badge_key'] }}"
+                                                                  class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#D5FC55] text-[#4A3A7A] shrink-0 {{ $childBadgeVal > 0 ? '' : 'hidden' }}">
+                                                                {{ $childBadgeVal }}
+                                                            </span>
+                                                        @endif
                                                     </a>
                                                 </li>
                                             @endforeach
@@ -254,4 +281,5 @@
         </div>
     </aside>
 </div>
+@include('partials.sidebar-badge-script')
 @endpersist

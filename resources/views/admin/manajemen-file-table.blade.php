@@ -1,18 +1,28 @@
 <div class="rounded-xl border border-gray-100 overflow-hidden">
-<div class="overflow-x-auto">
-    <table class="w-full min-w-[820px] text-left border-separate border-spacing-0 table-fixed">
+<div class="overflow-hidden">
+    <table class="w-full text-left border-separate border-spacing-0 table-fixed">
+        <colgroup>
+            <col style="width: 40px;">
+            <col style="width: 134px;">
+            <col>
+            @if ($tab === 'deliverables')
+                <col style="width: 130px;">
+            @endif
+            <col style="width: 108px;">
+            <col style="width: 92px;">
+            <col style="width: 170px;">
+        </colgroup>
         <thead>
-            <tr
-                class="bg-gray-50 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                <th class="sticky left-0 z-20 bg-gray-50 border-b border-gray-100 py-3 px-2 sm:px-4 w-12 min-w-[3rem] text-center">NO</th>
-                <th class="sticky left-12 z-20 bg-gray-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-gray-100 py-3 px-3 sm:px-4 w-28 sm:w-40">ORDER ID</th>
-                <th class="border-b border-gray-100 py-3 px-4 w-auto">NAMA FILE</th>
+            <tr class="bg-gray-50 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                <th class="border-b border-gray-100 py-3 px-2 text-center overflow-hidden">NO</th>
+                <th class="border-b border-gray-100 py-3 px-2 overflow-hidden">ORDER ID</th>
+                <th class="border-b border-gray-100 py-3 px-3 overflow-hidden">NAMA FILE</th>
                 @if ($tab === 'deliverables')
-                    <th class="border-b border-gray-100 py-3 px-4 w-36 text-center">STATUS DESAIN</th>
+                    <th class="border-b border-gray-100 py-3 px-2 text-center overflow-hidden">STATUS DESAIN</th>
                 @endif
-                <th class="border-b border-gray-100 py-3 px-4 w-40">PENGUNGGAH</th>
-                <th class="border-b border-gray-100 py-3 px-4 w-36">DIUNGGAH</th>
-                <th class="border-b border-gray-100 py-3 px-4 w-36 text-center">AKSI</th>
+                <th class="border-b border-gray-100 py-3 px-2 overflow-hidden">PENGUNGGAH</th>
+                <th class="border-b border-gray-100 py-3 px-2 overflow-hidden">DIUNGGAH</th>
+                <th class="border-b border-gray-100 py-3 px-2 text-center overflow-hidden">AKSI</th>
             </tr>
         </thead>
         <tbody class="text-xs sm:text-sm text-gray-700">
@@ -44,21 +54,21 @@
                             : 'N/A';
                 @endphp
                 <tr class="group hover:bg-gray-50 transition">
-                    <td class="sticky left-0 z-10 bg-white group-hover:bg-gray-50 border-b border-gray-100 py-3.5 px-2 sm:px-4 font-medium text-gray-400 text-center">
+                    <td class="border-b border-gray-100 py-3 px-2 font-medium text-gray-400 text-center overflow-hidden">
                         {{ $files->firstItem() + $index }}
                     </td>
 
                     {{-- Order ID --}}
-                    <td class="sticky left-12 z-10 bg-white group-hover:bg-gray-50 shadow-[2px_0_4px_-2px_rgba(0,0,0,.12)] lg:shadow-none border-b border-gray-100 py-3.5 px-3 sm:px-4 font-bold text-gray-900 truncate">
+                    <td class="border-b border-gray-100 py-3 px-2 text-xs font-bold text-gray-900 truncate overflow-hidden">
                         <a href="{{ route('admin.monitoring', ['q' => $order?->order_code]) }}"
                             class="hover:text-[#745BB8] hover:underline">
                             #{{ $order?->order_code ?? '-' }}
                         </a>
                     </td>
 
-                    {{-- Nama File & Subtitle Size (HANYA 1 KOLOM) --}}
-                    <td class="border-b border-gray-100 py-3.5 px-4 min-w-0">
-                        <div class="min-w-0 flex-1">
+                    {{-- Nama File & Subtitle Size (terpotong jika ruang sempit) --}}
+                    <td class="border-b border-gray-100 py-3 px-3 min-w-0 overflow-hidden" style="max-width: 0;">
+                        <div class="w-full min-w-0">
                             <div class="font-semibold text-gray-800 truncate" title="{{ $fileName }}">
                                 {{ $fileName }}
                             </div>
@@ -70,7 +80,7 @@
 
                     {{-- Badge Status Desain --}}
                     @if ($tab === 'deliverables')
-                        <td class="border-b border-gray-100 py-3.5 px-4 text-center whitespace-nowrap">
+                        <td class="border-b border-gray-100 py-3 px-2 text-center whitespace-nowrap overflow-hidden">
                             @php
                                 $delivStatus = $item->message?->deliverable?->status ?? 'unknown';
 
@@ -90,40 +100,49 @@
                                 };
                             @endphp
                             <span
-                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $statusClass }}">
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $statusClass }}">
                                 {{ $statusLabel }}
                             </span>
                         </td>
                     @endif
 
-                    {{-- Pengunggah --}}
-                    <td class="border-b border-gray-100 py-3.5 px-4 text-xs sm:text-sm font-medium text-gray-700">
-                        <div class="truncate">{{ $uploader }}</div>
+                    <td class="border-b border-gray-100 py-3 px-2 text-xs sm:text-sm font-medium text-gray-700 overflow-hidden">
+                        <div class="truncate" title="{{ $uploader }}">{{ $uploader }}</div>
                         @if ($tab === 'attachment')
-                            <div class="text-[10px] text-gray-400 mt-0.5">{{ $uploaderRole }}</div>
+                            <div class="text-[10px] text-gray-400 mt-0.5 truncate">{{ $uploaderRole }}</div>
                         @endif
                     </td>
 
-                    {{-- Tanggal Upload --}}
-                    <td class="border-b border-gray-100 py-3.5 px-4 text-gray-500 text-xs whitespace-nowrap">
-                        {{ $item->created_at ? $item->created_at->translatedFormat('d/m/Y H:i') . ' WIB' : '-' }}
+                    <td class="border-b border-gray-100 py-3 px-2 text-gray-500 text-xs whitespace-nowrap overflow-hidden">
+                        @if ($item->created_at)
+                            <div>{{ $item->created_at->translatedFormat('d/m/Y') }}</div>
+                            <div class="text-[11px] text-gray-400">{{ $item->created_at->translatedFormat('H:i') }} WIB</div>
+                        @else
+                            -
+                        @endif
                     </td>
 
-                    {{-- Tombol Aksi --}}
-                    <td class="border-b border-gray-100 py-3.5 px-4 text-center whitespace-nowrap">
+                    <td class="border-b border-gray-100 py-3 px-2 text-center whitespace-nowrap overflow-hidden">
                         <div class="inline-flex items-center gap-1.5 justify-center">
-                            {{-- Lihat --}}
                             <button type="button"
                                 @click="openPreview('{{ route('admin.manajemen-file.preview', ['type' => $tab, 'id' => $item->id]) }}', '{{ route('admin.manajemen-file.download', ['type' => $tab, 'id' => $item->id]) }}', {{ \Illuminate\Support\Js::from($fileName) }})"
-                                class="inline-flex items-center justify-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-lg transition">
-                                Lihat
+                                style="padding-left: 0.625rem; padding-right: 0.625rem;"
+                                class="inline-flex items-center justify-center gap-1 py-1.5 bg-white border border-slate-200 hover:bg-violet-50 hover:border-[#6D28D9] hover:text-[#6D28D9] text-slate-700 font-semibold text-xs rounded-full transition shadow-sm whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                <span>Lihat</span>
                             </button>
 
-                            {{-- Hapus --}}
                             <button type="button"
                                 @click="deleteModalOpen = true; deleteUrl = '{{ route('admin.manajemen-file.destroy', ['type' => $tab, 'id' => $item->id]) }}'"
-                                class="inline-flex items-center justify-center px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-lg transition">
-                                Hapus
+                                style="padding-left: 0.625rem; padding-right: 0.625rem;"
+                                class="inline-flex items-center justify-center gap-1 py-1.5 bg-red-50 border border-red-200 text-red-600 hover:bg-red-600 hover:text-white font-semibold text-xs rounded-full transition shadow-sm whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                                <span>Hapus</span>
                             </button>
                         </div>
                     </td>

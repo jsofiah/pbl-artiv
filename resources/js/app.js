@@ -31,6 +31,10 @@ document.addEventListener("alpine:init", () => {
             const urlPath = new URL(url, window.location.origin).pathname;
             return this.path === urlPath || this.path.startsWith(urlPath + "/");
         },
+        isActiveExact(url) {
+            const urlPath = new URL(url, window.location.origin).pathname;
+            return this.path === urlPath;
+        },
     });
 
     Alpine.data("pemesananForm", () => ({

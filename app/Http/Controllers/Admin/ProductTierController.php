@@ -124,13 +124,6 @@ class ProductTierController extends Controller
         $tierModel = ProductTier::where('product_id', $product->id)->findOrFail($tier);
         $nama = $tierModel->name;
 
-        /** @var R2StorageService $storage */
-        $storage = app(R2StorageService::class);
-
-        if ($tierModel->thumbnail_url) {
-            $storage->delete($tierModel->thumbnail_url, R2StorageService::DISK_PUBLIC);
-        }
-
         $tierModel->delete();
 
         ActivityLog::create([
@@ -143,6 +136,6 @@ class ProductTierController extends Controller
 
         return redirect()
             ->route('admin.katalog.tiers.index', $product->id)
-            ->with('status', "Tier \"{$nama}\" berhasil dihapus.");
+            ->with('status', "Tier \"{$nama}\" berhasil dipindahkan ke Keranjang Arsip.");
     }
 }

@@ -169,7 +169,7 @@
     @forelse ($orders as $order)
         @php
             $p = $order->progress;
-            $thumbUrl = \App\Helpers\R2Helper::url($order->product->thumbnail_url);
+            $thumbUrl = \App\Helpers\R2Helper::url($order->product?->thumbnail_url);
             $needsPayment = $order->isPending() && !$order->hasUploadedPayment();
             $isRejectedPayment = $order->hasRejectedPayment();
             $canPayNow = $needsPayment && $order->paymentDeadline()->isFuture();
@@ -180,7 +180,7 @@
                 <div class="w-full h-44 sm:w-[144px] sm:h-[192px] shrink-0 rounded-xl bg-slate-100 overflow-hidden flex items-center justify-center">
                     @if ($thumbUrl)
                         <img src="{{ $thumbUrl }}"
-                            alt="{{ $order->product->name }}"
+                            alt="{{ $order->product?->name ?? 'Preview Jasa' }}"
                             class="w-full h-full object-cover object-center">
                     @else
                         <span class="text-xs font-semibold text-slate-400 uppercase">Preview Jasa</span>
@@ -209,7 +209,7 @@
                         @endif
                     </div>
 
-                    <h2 class="text-lg font-bold text-slate-900 mt-3 mb-2 truncate">{{ $order->product->name }}</h2>
+                    <h2 class="text-lg font-bold text-slate-900 mt-3 mb-2 truncate">{{ $order->product?->name ?? 'Layanan tidak tersedia' }}</h2>
 
                     <div class="flex flex-wrap items-center gap-x-4 text-sm text-slate-500 mb-2">
                         <span>Designer: <b class="text-slate-900">{{ $order->designer->full_name ?? 'Belum ditentukan' }}</b>

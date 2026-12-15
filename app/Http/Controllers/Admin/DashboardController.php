@@ -72,6 +72,7 @@ class DashboardController extends Controller
         // Ambil jumlah order per kategori produk
         $categoryData = DB::table('products')
             ->leftJoin('orders', 'products.id', '=', 'orders.product_id')
+            ->whereNull('products.deleted_at')
             ->select('products.name', DB::raw('COUNT(orders.id) as total'))
             ->groupBy('products.id', 'products.name')
             ->get();
