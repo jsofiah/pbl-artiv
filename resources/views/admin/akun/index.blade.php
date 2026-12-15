@@ -94,7 +94,6 @@
         </div>
     </div>
 
-    {{-- Grid kartu --}}
     @if ($akun->count())
         <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($akun as $u)
@@ -176,7 +175,6 @@
                         <div class="my-4 border-t border-slate-100"></div>
                     @endif
 
-                    {{-- Dropdown Status Availability --}}
                     @if ($role === 'designer')
                         @php
                             $availConfig = [
@@ -228,12 +226,22 @@
                                 data-edit-id="{{ $u->id }}"
                                 data-edit="{{ json_encode($edit) }}"
                                 onclick="bukaFormAkun('edit', this)"
-                                class="w-full py-2 text-sm font-medium border rounded-full border-slate-200 text-slate-600 hover:bg-slate-50 transition">Edit</button>
+                                class="w-full py-2 px-3 text-sm font-semibold border rounded-full border-slate-200 bg-white text-slate-700 hover:bg-violet-50 hover:border-[#6D28D9] hover:text-[#6D28D9] transition inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span>Edit</span>
+                        </button>
                         <button type="button"
                                 data-nama="{{ $u->full_name }}"
                                 data-url="{{ route('admin.akun.destroy', $u) }}"
                                 onclick="bukaHapusAkun(this)"
-                                class="w-full py-2 text-sm font-medium border rounded-full border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 transition">Hapus</button>
+                                class="w-full py-2 px-3 text-sm font-semibold border rounded-full border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:border-red-600 hover:text-white transition inline-flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span>Hapus</span>
+                        </button>
                     </div>
                 </div>
             @endforeach
@@ -427,19 +435,21 @@
     </div>
 </div>
 
-<div id="modalHapusAkun" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50" onclick="if(event.target===this) tutupHapusAkun()">
-    <div class="w-full max-w-sm p-5 sm:p-6 text-center bg-white shadow-2xl rounded-3xl max-h-[90dvh] overflow-y-auto">
-        <div class="flex items-center justify-center w-14 h-14 mx-auto text-2xl rounded-full bg-red-50 text-red-500">!</div>
-        <h2 class="mt-4 text-lg font-bold text-slate-900">Yakin mau hapus akun?</h2>
-        <p class="mt-2 text-sm text-slate-500">
-            Akun <b id="hNama" class="text-slate-800"></b> akan dipindahkan ke Keranjang Arsip.
-        </p>
+<div id="modalHapusAkun" class="fixed inset-0 z-[9999] hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) tutupHapusAkun()">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto">
+        <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto text-2xl font-bold">!</div>
+        <div>
+            <h2 class="text-lg font-bold text-slate-900">Yakin mau hapus akun?</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Akun <b id="hNama" class="text-slate-800"></b> akan dipindahkan ke Keranjang Arsip.
+            </p>
+        </div>
 
-        <form id="hForm" method="POST" class="flex items-center justify-center gap-3 mt-6">
+        <form id="hForm" method="POST" class="flex items-center justify-center gap-2 pt-2">
             @csrf
             @method('DELETE')
-            <button type="button" onclick="tutupHapusAkun()" class="px-5 py-2.5 text-sm font-semibold rounded-full text-[#6D28D9] bg-[#6D28D9]/10 hover:bg-[#6D28D9]/20">Batal</button>
-            <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-red-600 hover:bg-red-700">Ya, Hapus</button>
+            <button type="button" onclick="tutupHapusAkun()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-full transition whitespace-nowrap">Batal</button>
+            <button type="submit" class="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-full transition whitespace-nowrap">Ya, Hapus</button>
         </form>
     </div>
 </div>
@@ -491,7 +501,6 @@
         modalAkun.classList.remove('flex');
     }
 
-    // Tampilkan foto (kalau ada) atau huruf inisial
     function setAvatar(box, url, nama) {
         box.replaceChildren();
         if (url) {
@@ -505,7 +514,6 @@
         }
     }
 
-    // ===== Popup Tambah / Edit =====
     const modalForm = document.getElementById('modalFormAkun');
     const urlStore  = @json(route('admin.akun.store', $role));
     const judulRole = @json($roleLabel);
@@ -575,7 +583,6 @@
     }
 
     @if (old('_mode'))
-        // Validasi gagal: buka lagi popup dengan isian sebelumnya
         document.addEventListener('DOMContentLoaded', () => {
             const old = {
                 full_name: @json(old('full_name')),
@@ -606,7 +613,6 @@
         modalHapus.classList.remove('flex');
     }
 
-    // Tutup semua popup dengan tombol Escape
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             tutupDetailAkun();
