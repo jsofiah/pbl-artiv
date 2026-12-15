@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Designer;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesignerStat;
 use App\Models\Order;
 use App\Models\OrderLog;
 use App\Models\OrderReference;
@@ -22,10 +23,20 @@ class JobPoolController extends Controller
         $kategori = $request->query('kategori');
         $urutkan  = $request->query('urutkan', 'terbaru');
 
+        $capacity = $this->getDesignerCapacityStatus((string) Auth::id());
+
         $query = Order::query()
             ->whereNull('designer_id')
             ->whereIn('status', ['waiting_designer'])
+            ->where(function ($q) {
+                $q->whereNull('deadline')
+                    ->orWhere('deadline', '>=', now());
+            })
             ->with(['product', 'productTier', 'customer', 'references']);
+
+        if (!$capacity['can_take']) {
+            $query->whereRaw('1 = 0');
+        }
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
@@ -62,12 +73,13 @@ class JobPoolController extends Controller
             ->pluck('name');
 
         return view('designer.job-pool', [
-            'jobPool'       => $jobPool,
-            'totalTersedia' => $totalTersedia,
-            'kategoris'     => $kategoris,
-            'q'             => $q,
-            'kategori'      => $kategori,
-            'urutkan'       => $urutkan,
+            'jobPool'         => $jobPool,
+            'totalTersedia'   => $totalTersedia,
+            'kategoris'       => $kategoris,
+            'q'               => $q,
+            'kategori'        => $kategori,
+            'urutkan'         => $urutkan,
+            'capacityMessage' => $capacity['reason'],
         ]);
     }
 
@@ -101,6 +113,12 @@ class JobPoolController extends Controller
 
         DB::beginTransaction();
         try {
+            $capacity = $this->getDesignerCapacityStatus((string) Auth::id());
+            if (!$capacity['can_take']) {
+                DB::rollBack();
+                return back()->withErrors(['error' => $capacity['reason']]);
+            }
+
             $orderModel = Order::lockForUpdate()->findOrFail($order);
 
             if ($orderModel->designer_id !== null) {
@@ -222,5 +240,64 @@ class JobPoolController extends Controller
         return response()->streamDownload(function () use ($response) {
             echo $response->body();
         }, $filename);
+    }
+
+    private function getDesignerCapacityStatus(string $designerId): array
+    {
+        $stat = DesignerStat::firstOrCreate(
+            ['designer_id' => $designerId],
+            [
+                'daily_order_limit'   => DesignerStat::DEFAULT_DAILY_LIMIT,
+                'max_active_orders'   => DesignerStat::DEFAULT_MAX_ACTIVE,
+                'availability_status' => DesignerStat::STATUS_AVAILABLE,
+            ]
+        );
+
+        if ($stat->isSuspended()) {
+            return [
+                'can_take' => false,
+                'reason'   => 'Akun Anda sedang di-suspend hingga ' . $stat->suspended_until->format('d M Y H:i') . '.',
+            ];
+        }
+
+        if ($stat->availability_status !== DesignerStat::STATUS_AVAILABLE) {
+            return [
+                'can_take' => false,
+                'reason'   => 'Status ketersediaan Anda sedang tidak aktif.',
+            ];
+        }
+
+        $maxActive = $stat->max_active_orders ?? DesignerStat::DEFAULT_MAX_ACTIVE;
+        $activeCount = Order::where('designer_id', $designerId)
+            ->whereIn('status', [
+                Order::STATUS_IN_PROGRESS,
+                Order::STATUS_REVISION_NEEDED,
+                Order::STATUS_DELIVERABLE_SENT,
+            ])
+            ->count();
+
+        if ($activeCount >= $maxActive) {
+            return [
+                'can_take' => false,
+                'reason'   => "Anda sudah mencapai batas maksimal {$maxActive} order aktif.",
+            ];
+        }
+
+        $dailyLimit = $stat->daily_order_limit ?? DesignerStat::DEFAULT_DAILY_LIMIT;
+        $dailyCount = Order::where('designer_id', $designerId)
+            ->whereDate('assigned_at', today())
+            ->count();
+
+        if ($dailyCount >= $dailyLimit) {
+            return [
+                'can_take' => false,
+                'reason'   => "Anda sudah mencapai batas pengambilan {$dailyLimit} order hari ini.",
+            ];
+        }
+
+        return [
+            'can_take' => true,
+            'reason'   => null,
+        ];
     }
 }
