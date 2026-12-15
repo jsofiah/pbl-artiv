@@ -224,10 +224,10 @@
                         </span>
                     </div>
 
-                    <p class="text-sm text-slate-400">
-
-                       {{ $order->productTier->name ?? '-' }} • {{ $order->order_code }}
-
+                    <p class="text-sm text-slate-400 flex flex-wrap items-center gap-x-2">
+                        <span>{{ $order->productTier->name ?? '-' }} • {{ $order->order_code }}</span>
+                        <span>•</span>
+                        <span class="font-bold text-[#6D28D9]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
                     </p>
 
                     {{-- Progress bar --}}

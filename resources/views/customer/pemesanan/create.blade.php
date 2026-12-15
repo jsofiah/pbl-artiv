@@ -13,6 +13,8 @@
 @section('content')
 <div class="max-w-5xl mx-auto py-4 lg:py-8">
         <div x-data="pemesananForm" x-init="setup(@js([
+            'productId' => $product->id,
+            'hasServerState' => $errors->any() || !empty($pemesananData),
             'tiers' => $tiers,
             'expressFees' => $expressFeeMap,
             'hasTiers' => $hasTiers,
@@ -187,7 +189,8 @@
                 </div>
                 <div class="flex w-full sm:w-auto items-center gap-2 shrink-0">
                     <button type="button" @click="decrementQty()" aria-label="Kurangi jumlah"
-                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
+                            :disabled="quantity <= 1"
+                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
                         </svg>
@@ -199,13 +202,15 @@
                     <input type="hidden" name="quantity" :value="quantity">
 
                     <button type="button" @click="incrementQty()" aria-label="Tambah jumlah"
-                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95">
+                            :disabled="quantity >= 99"
+                            class="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
                     </button>
                 </div>
             </div>
+            <p class="text-[11px] text-slate-400 mt-1.5 text-right">Maksimal 99 kuantitas per pesanan.</p>
             </div>
         </div>
 
@@ -445,6 +450,8 @@
                                 <input type="url"
                                     name="reference_links[]"
                                     placeholder="https://drive/file/..."
+                                    oninvalid="this.setCustomValidity('Format tautan tidak valid. Harap masukkan URL yang benar (contoh: https://...)')"
+                                    oninput="this.setCustomValidity('')"
                                     class="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
 
                                 <button type="button"
@@ -503,7 +510,7 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
                 <label class="font-semibold text-slate-700 mb-2 block">Deskripsi Kebutuhan Desain</label>
                 
-                <textarea name="brief_note" id="brief_note" rows="6" maxlength="1000"
+                <textarea name="brief_note" id="brief_note" rows="6"
                     x-model="briefNote"
                     placeholder="Warna, tipografi, nuansa brand, teks yang wajib dicantumkan, target audiens."
                     class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">{{ old('brief_note', $pemesananData['brief_note'] ?? '') }}</textarea>
@@ -514,12 +521,15 @@
 
                 <div class="flex justify-between items-start mt-2">
                     <div class="flex flex-col gap-1">
-                        <p x-show="briefNote.length > 0 && briefNote.length < 10" x-cloak class="text-xs text-red-500 font-medium">
-                            Catatan brief minimal 10 karakter. (Kurang <span x-text="10 - briefNote.length"></span> karakter lagi)
+                        <p x-show="briefNote.trim().length > 0 && briefNote.trim().length < 10" x-cloak class="text-xs text-red-500 font-medium">
+                            Catatan brief minimal 10 karakter. (Kurang <span x-text="10 - briefNote.trim().length"></span> karakter lagi)
+                        </p>
+                        <p x-show="briefNote.trim().length > 1000" x-cloak class="text-xs text-red-500 font-medium">
+                            Catatan brief melebihi batas 1.000 karakter. (Kelebihan <span x-text="briefNote.trim().length - 1000"></span> karakter)
                         </p>
                     </div>
                     
-                    <span class="text-xs" :class="briefNote.length > 0 && briefNote.length < 10 ? 'text-red-500' : 'text-slate-400'">
+                    <span class="text-xs" :class="(briefNote.trim().length > 0 && briefNote.trim().length < 10) || briefNote.trim().length > 1000 ? 'text-red-500 font-semibold' : 'text-slate-400'">
                         <span x-text="briefNote.length"></span> / 1000 Karakter
                     </span>
                 </div>
@@ -594,20 +604,31 @@
         errorEl.textContent = '';
 
         const MAX_SIZE = 20 * 1024 * 1024;
+        const ALLOWED_EXT = /\.(jpe?g|png|webp|pdf|zip)$/i;
         const files = Array.from(input.files);
-        const rejected = [];
+        const rejectedSize = [];
+        const rejectedType = [];
 
         files.forEach(file => {
-            if (file.size > MAX_SIZE) {
-                rejected.push(file.name);
+            if (!ALLOWED_EXT.test(file.name)) {
+                rejectedType.push(file.name);
+            } else if (file.size > MAX_SIZE) {
+                rejectedSize.push(file.name);
             } else {
                 const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
                 if (!exists) selectedFiles.push(file);
             }
         });
 
-        if (rejected.length > 0) {
-            errorEl.textContent = 'File berikut melebihi 20MB dan tidak diunggah: ' + rejected.join(', ');
+        const messages = [];
+        if (rejectedType.length > 0) {
+            messages.push('Format file tidak didukung (hanya JPG, PNG, WEBP, PDF, ZIP): ' + rejectedType.join(', '));
+        }
+        if (rejectedSize.length > 0) {
+            messages.push('File berikut melebihi 20MB dan tidak diunggah: ' + rejectedSize.join(', '));
+        }
+        if (messages.length > 0) {
+            errorEl.textContent = messages.join(' | ');
             errorEl.classList.remove('hidden');
         }
 
@@ -662,6 +683,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
             </svg>
             <input type="url" name="reference_links[]" placeholder="https://drive/file/..."
+                    oninvalid="this.setCustomValidity('Format tautan tidak valid. Harap masukkan URL yang benar (contoh: https://...)')"
+                    oninput="this.setCustomValidity('')"
                     class="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/30">
             <button type="button" onclick="this.parentElement.remove()"
                     class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition shrink-0"

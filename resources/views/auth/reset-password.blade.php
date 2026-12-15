@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Atur Ulang Kata Sandi">
     {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}
     <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 lg:col-span-2 max-w-md mx-auto w-full min-w-0">
 

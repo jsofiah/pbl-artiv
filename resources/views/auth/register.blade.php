@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Daftar">
     <div class="hidden lg:block relative rounded-[24px] overflow-hidden bg-[#7C3AED] min-h-[600px]">
         <img
             src="{{ asset('assets/login-image.webp') }}"

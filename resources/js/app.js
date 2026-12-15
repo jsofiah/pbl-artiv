@@ -40,6 +40,7 @@ document.addEventListener("alpine:init", () => {
     Alpine.data("pemesananForm", () => ({
         tiers: [],
         expressFees: [],
+        productId: "",
         selectedTier: "",
         quantity: 1,
         deadlineOption: "default",
@@ -51,6 +52,7 @@ document.addEventListener("alpine:init", () => {
         setup(data) {
             this.tiers = data.tiers || [];
             this.expressFees = data.expressFees || [];
+            this.productId = data.productId || "";
             this.selectedTier = data.selectedTier || "";
             this.quantity = data.quantity || 1;
             this.deadlineOption = data.deadlineOption || "default";
@@ -59,8 +61,41 @@ document.addEventListener("alpine:init", () => {
             this.hasTiers = data.hasTiers ?? true;
             this.productPrice = Number(data.productPrice) || 0;
 
+            if (this.productId && !data.hasServerState) {
+                try {
+                    const saved = sessionStorage.getItem(`artiv_order_draft_${this.productId}`);
+                    if (saved) {
+                        const d = JSON.parse(saved);
+                        if (d.selectedTier !== undefined) this.selectedTier = d.selectedTier;
+                        if (d.quantity) this.quantity = Math.min(99, Math.max(1, Number(d.quantity)));
+                        if (d.deadlineOption) this.deadlineOption = d.deadlineOption;
+                        if (d.targetDeadline) this.targetDeadline = d.targetDeadline;
+                        if (typeof d.briefNote === "string") this.briefNote = d.briefNote;
+                    }
+                } catch {}
+            }
+
             if (this.durationDays < 2 || this.durationDays > this.maxDuration) {
                 this.targetDeadline = this.addDays(this.today, 2);
+            }
+
+            if (this.productId) {
+                const saveDraft = () => {
+                    try {
+                        sessionStorage.setItem(`artiv_order_draft_${this.productId}`, JSON.stringify({
+                            selectedTier: this.selectedTier,
+                            quantity: this.quantity,
+                            deadlineOption: this.deadlineOption,
+                            targetDeadline: this.targetDeadline,
+                            briefNote: this.briefNote,
+                        }));
+                    } catch {}
+                };
+                this.$watch("selectedTier", saveDraft);
+                this.$watch("quantity", saveDraft);
+                this.$watch("deadlineOption", saveDraft);
+                this.$watch("targetDeadline", saveDraft);
+                this.$watch("briefNote", saveDraft);
             }
         },
 
@@ -145,8 +180,9 @@ document.addEventListener("alpine:init", () => {
                 if (this.durationDays < 2) return false;
                 if (!this.selectedFee) return false;
             }
-            if ((this.briefNote || "").trim().length < 10) return false;
-            if (!this.quantity || this.quantity < 1) return false;
+            const briefLen = (this.briefNote || "").trim().length;
+            if (briefLen < 10 || briefLen > 1000) return false;
+            if (!this.quantity || this.quantity < 1 || this.quantity > 99) return false;
             return true;
         },
 

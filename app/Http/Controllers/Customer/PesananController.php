@@ -661,4 +661,32 @@ class PesananController extends Controller
 
         return back()->with('success', 'Bukti pembayaran terkirim. Menunggu verifikasi admin (1–3 jam).');
     }
+
+    public function batalkan(string $order)
+    {
+        $orderModel = Order::where('customer_id', Auth::id())->findOrFail($order);
+
+        if (! $orderModel->isPending() || $orderModel->hasUploadedPayment()) {
+            return back()->with('error', 'Pesanan ini tidak dapat dibatalkan.');
+        }
+
+        DB::transaction(function () use ($orderModel) {
+            $orderModel->update([
+                'status'                 => Order::STATUS_CANCELLED,
+                'cancelled_at'           => now(),
+                'cannot_continue_reason' => 'Dibatalkan oleh customer.',
+            ]);
+
+            OrderLog::create([
+                'order_id' => $orderModel->id,
+                'actor_id' => Auth::id(),
+                'action'   => 'order_cancelled_by_customer',
+                'status'   => Order::STATUS_CANCELLED,
+                'note'     => 'Customer membatalkan pesanan sebelum pembayaran diverifikasi.',
+            ]);
+        });
+
+        return redirect()->route('customer.pesanan', ['tab' => 'riwayat'])
+            ->with('success', "Pesanan {$orderModel->order_code} berhasil dibatalkan.");
+    }
 }

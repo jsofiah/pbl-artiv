@@ -23,10 +23,17 @@
             <p class="text-slate-500 mt-1.5 text-sm sm:text-base">Ringkasan pekerjaan, pendapatan, dan aktivitas terbarumu hari ini.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18"/></svg>
-                {{ now()->format('d/m/Y') }}
-            </span>
+            <form method="GET" action="{{ route('designer.dashboard') }}" class="inline-flex items-center">
+                <label class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18"/></svg>
+                    <input type="date"
+                           name="tanggal"
+                           value="{{ ($selectedDate ?? now())->format('Y-m-d') }}"
+                           onchange="this.form.submit()"
+                           aria-label="Pilih tanggal dashboard"
+                           class="border-0 bg-transparent p-0 text-sm font-medium text-slate-700 focus:ring-0 cursor-pointer">
+                </label>
+            </form>
 
             @php
                 $statusLabel = $isSuspended
@@ -411,149 +418,168 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const trenCtx = document.getElementById('trenChart');
-        if (trenCtx && typeof Chart !== 'undefined') {
-            const trenData = @json($trenBulanan);
+    (function () {
+        function initDesignerDashboard() {
+            const trenCtx = document.getElementById('trenChart');
+            if (trenCtx && typeof Chart !== 'undefined') {
+                Chart.getChart(trenCtx)?.destroy();
+                const trenData = @json($trenBulanan);
 
-            new Chart(trenCtx, {
-                type: 'line',
-                data: {
-                    labels: trenData.map(d => d.bulan),
-                    datasets: [{
-                        label: 'Pendapatan',
-                        data: trenData.map(d => d.total),
-                        borderColor: '#6D28D9',
-                        backgroundColor: 'rgba(109, 40, 217, 0.1)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.4,
-                        pointBackgroundColor: '#6D28D9',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1e1b4b',
-                            padding: 12,
-                            titleFont: { size: 12, weight: 'bold' },
-                            bodyFont: { size: 12 },
-                            callbacks: {
-                                label: function (ctx) {
-                                    return 'Rp ' + ctx.parsed.y.toLocaleString('id-ID');
-                                }
-                            }
-                        }
+                new Chart(trenCtx, {
+                    type: 'line',
+                    data: {
+                        labels: trenData.map(d => d.bulan),
+                        datasets: [{
+                            label: 'Pendapatan',
+                            data: trenData.map(d => d.total),
+                            borderColor: '#6D28D9',
+                            backgroundColor: 'rgba(109, 40, 217, 0.1)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#6D28D9',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                        }]
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: '#f1f5f9' },
-                            ticks: {
-                                font: { size: 10 },
-                                color: '#94a3b8',
-                                callback: function (value) {
-                                    if (value >= 1000000) return 'Rp ' + (value / 1000000) + 'jt';
-                                    if (value >= 1000) return 'Rp ' + (value / 1000) + 'rb';
-                                    return 'Rp ' + value;
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1e1b4b',
+                                padding: 12,
+                                titleFont: { size: 12, weight: 'bold' },
+                                bodyFont: { size: 12 },
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return 'Rp ' + ctx.parsed.y.toLocaleString('id-ID');
+                                    }
                                 }
                             }
                         },
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { size: 10 }, color: '#94a3b8' }
-                        }
-                    },
-                    animation: { duration: 1000, easing: 'easeOutQuart' }
-                }
-            });
-        }
-
-        const statusCtx = document.getElementById('statusChart');
-        if (statusCtx && typeof Chart !== 'undefined') {
-            const statusData = @json($statusBreakdown ?? []);
-
-            new Chart(statusCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Dikerjakan', 'Menunggu Review', 'Revisi', 'Menunggu Keputusan'],
-                    datasets: [{
-                        data: [
-                            statusData.in_progress || 0,
-                            statusData.deliverable_sent || 0,
-                            statusData.revision_needed || 0,
-                            statusData.waiting_decision || 0,
-                        ],
-                        backgroundColor: ['#6D28D9', '#A78BFA', '#D5FC55', '#FBC003'],
-                        borderWidth: 0,
-                        hoverOffset: 8,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '70%',
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1e1b4b',
-                            padding: 10,
-                            callbacks: {
-                                label: function (ctx) {
-                                    return ctx.label + ': ' + ctx.parsed;
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { size: 10 },
+                                    color: '#94a3b8',
+                                    callback: function (value) {
+                                        if (value >= 1000000) return 'Rp ' + (value / 1000000) + 'jt';
+                                        if (value >= 1000) return 'Rp ' + (value / 1000) + 'rb';
+                                        return 'Rp ' + value;
+                                    }
                                 }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10 }, color: '#94a3b8' }
                             }
-                        }
-                    },
-                    animation: {
-                        animateRotate: true,
-                        duration: 1200,
-                        easing: 'easeOutQuart',
+                        },
+                        animation: { duration: 1000, easing: 'easeOutQuart' }
                     }
-                }
-            });
-        }
-
-        document.querySelectorAll('[data-animate-value]').forEach(el => {
-            const end = parseFloat(el.dataset.animateValue) || 0;
-            const format = el.dataset.format || 'int';
-            const duration = 1500;
-            const startTime = performance.now();
-
-            function update(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const current = start + (end - start) * eased;
-
-                if (format === 'currency') {
-                    el.textContent = 'Rp ' + Math.round(current).toLocaleString('id-ID');
-                } else if (format === 'rating') {
-                    el.textContent = current.toFixed(1) + ' / 5.0';
-                } else {
-                    el.textContent = String(Math.round(current)).padStart(2, '0');
-                }
-
-                if (progress < 1) requestAnimationFrame(update);
+                });
             }
 
-            const start = 0;
-            requestAnimationFrame(update);
-        });
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx && typeof Chart !== 'undefined') {
+                Chart.getChart(statusCtx)?.destroy();
+                const statusData = @json($statusBreakdown ?? []);
 
-        document.querySelectorAll('[data-progress-target]').forEach(el => {
-            const target = el.dataset.progressTarget || 0;
-            setTimeout(() => {
-                el.style.width = target + '%';
-            }, 200);
-        });
-    });
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Dikerjakan', 'Menunggu Review', 'Revisi', 'Menunggu Keputusan'],
+                        datasets: [{
+                            data: [
+                                statusData.in_progress || 0,
+                                statusData.deliverable_sent || 0,
+                                statusData.revision_needed || 0,
+                                statusData.waiting_decision || 0,
+                            ],
+                            backgroundColor: ['#6D28D9', '#A78BFA', '#D5FC55', '#FBC003'],
+                            borderWidth: 0,
+                            hoverOffset: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1e1b4b',
+                                padding: 10,
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return ctx.label + ': ' + ctx.parsed;
+                                    }
+                                }
+                            }
+                        },
+                        animation: {
+                            animateRotate: true,
+                            duration: 1200,
+                            easing: 'easeOutQuart',
+                        }
+                    }
+                });
+            }
+
+            document.querySelectorAll('[data-animate-value]').forEach(el => {
+                const end = parseFloat(el.dataset.animateValue) || 0;
+                const format = el.dataset.format || 'int';
+                const duration = 1500;
+                const startTime = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = start + (end - start) * eased;
+
+                    if (format === 'currency') {
+                        el.textContent = 'Rp ' + Math.round(current).toLocaleString('id-ID');
+                    } else if (format === 'rating') {
+                        el.textContent = current.toFixed(1) + ' / 5.0';
+                    } else {
+                        el.textContent = String(Math.round(current)).padStart(2, '0');
+                    }
+
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+
+                const start = 0;
+                requestAnimationFrame(update);
+            });
+
+            document.querySelectorAll('[data-progress-target]').forEach(el => {
+                const target = el.dataset.progressTarget || 0;
+                setTimeout(() => {
+                    el.style.width = target + '%';
+                }, 200);
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDesignerDashboard, { once: true });
+        } else {
+            initDesignerDashboard();
+        }
+
+        if (!window.__designerDashboardNavBound) {
+            window.__designerDashboardNavBound = true;
+            document.addEventListener('livewire:navigated', () => {
+                if (document.getElementById('trenChart') || document.getElementById('statusChart')) {
+                    initDesignerDashboard();
+                }
+            });
+        }
+    })();
 </script>
 @endpush
