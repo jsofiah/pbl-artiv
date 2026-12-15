@@ -72,10 +72,45 @@
             </div>
         </div>
 
-        <div class="border-t border-slate-100 mt-4 pt-4 flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-sm text-slate-500">Status Pengerjaan</span>
-            <x-shared.ui.badge :variant="$statusVariant" dot>{{ $statusLabel }}</x-shared.ui.badge>
+        <div class="border-t border-slate-100 mt-4 pt-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-sm text-slate-500">Order ID</span>
+                <span class="text-sm font-bold text-slate-900 font-mono">{{ $order->order_code }}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-sm text-slate-500">Status Pengerjaan</span>
+                <x-shared.ui.badge :variant="$statusVariant" dot>{{ $statusLabel }}</x-shared.ui.badge>
+            </div>
         </div>
+
+        @php
+            $needsPayment = $order->isPending() && !$order->hasUploadedPayment();
+            $isRejectedPayment = $order->hasRejectedPayment();
+            $canPayNow = $needsPayment && $order->paymentDeadline()->isFuture();
+        @endphp
+
+        @if ($needsPayment)
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2">
+                @if ($canPayNow)
+                    <a href="{{ route('customer.pemesanan.pembayaran', $order->id) }}"
+                       class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D5FC55] hover:bg-[#c5ec45] px-4 py-2.5 text-sm font-bold text-neutral-900 transition shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                        </svg>
+                        {{ $isRejectedPayment ? 'Upload Ulang Bukti' : 'Bayar Sekarang' }}
+                    </a>
+                @endif
+
+                <form method="POST" action="{{ route('customer.pesanan.batalkan', $order->id) }}" id="form-cancel-order">
+                    @csrf
+                    <button type="button"
+                            onclick="window.appConfirm ? window.appConfirm('Yakin ingin membatalkan pesanan {{ $order->order_code }}? Tindakan ini tidak dapat dibatalkan.', () => document.getElementById('form-cancel-order').submit(), { title: 'Batalkan Pesanan?', okText: 'Ya, Batalkan', cancelText: 'Kembali', variant: 'danger' }) : (confirm('Yakin ingin membatalkan pesanan ini?') && document.getElementById('form-cancel-order').submit())"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-4 py-2.5 text-sm font-semibold text-rose-600 transition">
+                        Batalkan Pesanan
+                    </button>
+                </form>
+            </div>
+        @endif
     </x-shared.ui.card>
 
     @if ($order->canBeReviewed())

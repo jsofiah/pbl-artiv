@@ -46,7 +46,7 @@
         <!-- Form Pembayaran -->
         <form action="{{ route('customer.pemesanan.pembayaran.store', $order->id) }}" method="POST"
             enctype="multipart/form-data" class="space-y-6 pb-24 lg:pb-0"
-            @submit="if (fileError) { $event.preventDefault(); return; } isSubmitting = true;">
+            @submit="if (!fileName || fileError) { $event.preventDefault(); return; } isSubmitting = true;">
             @csrf
 
             <!-- Hidden inputs untuk data pembayaran pendukung -->
@@ -94,6 +94,13 @@
 
                     <!-- Detail Nominal & Timer -->
                     <div class="md:col-span-7 space-y-4">
+                        <div>
+                            <span class="text-xs font-medium text-neutral-500 uppercase tracking-wider">Order ID:</span>
+                            <div class="text-base font-bold text-neutral-900 font-mono mt-0.5">
+                                {{ $order->order_code }}
+                            </div>
+                        </div>
+
                         <div>
                             <span class="text-xs font-medium text-neutral-500 uppercase tracking-wider">Total
                                 Nominal:</span>
@@ -269,7 +276,7 @@
                     </div>
                     <button type="submit"
                         class="shrink-0 sm:w-auto justify-center px-6 sm:px-8 py-3 min-h-[44px] bg-[#D5FC55] hover:bg-[#c5ec45] text-neutral-950 font-bold text-sm rounded-2xl shadow-sm transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        :disabled="isSubmitting || !!fileError">
+                        :disabled="isSubmitting || !!fileError || !fileName">
                         <span x-show="!isSubmitting">Kirim</span>
                         <span x-show="isSubmitting">Mengirim...</span>
                         <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor"
@@ -323,6 +330,16 @@
                         if (!file) {
                             this.fileName = '';
                             this.fileSize = '';
+                            return;
+                        }
+
+                        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                        const allowedExt = /\.(jpe?g|png|webp)$/i;
+                        if (!allowedTypes.includes((file.type || '').toLowerCase()) || !allowedExt.test(file.name)) {
+                            this.fileError = 'Format file tidak didukung. Gunakan file JPG, JPEG, PNG, atau WEBP.';
+                            this.fileName = '';
+                            this.fileSize = '';
+                            event.target.value = '';
                             return;
                         }
 
