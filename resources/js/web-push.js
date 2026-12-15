@@ -7,13 +7,22 @@ function urlBase64ToUint8Array(b64) {
 }
 
 export async function subscribeUserToPush() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    return { ok: false, reason: 'Browser tidak mendukung notifikasi push.' };
+  }
 
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') return false;
+  if (permission === 'denied') {
+    return { ok: false, reason: 'Izin notifikasi ditolak. Aktifkan melalui pengaturan situs browser.' };
+  }
+  if (permission !== 'granted') {
+    return { ok: false, reason: 'Izin notifikasi belum diberikan.' };
+  }
 
   const key = document.querySelector('meta[name="vapid-public-key"]')?.content;
-  if (!key) return false;
+  if (!key) {
+    return { ok: false, reason: 'Konfigurasi Web Push (VAPID) belum tersedia di server.' };
+  }
 
   const reg = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
@@ -36,7 +45,11 @@ export async function subscribeUserToPush() {
     }),
   });
 
-  return res.ok;
+  if (!res.ok) {
+    return { ok: false, reason: 'Gagal menyimpan langganan push di server.' };
+  }
+
+  return { ok: true };
 }
 
 export async function unsubscribeFromPush() {

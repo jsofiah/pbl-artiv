@@ -129,10 +129,11 @@
             <div class="flex items-center justify-between gap-3">
                 <p class="text-xs text-slate-600">Terima notifikasi langsung di browser, walau tab sedang ditutup.</p>
                 <button type="button" id="push-enable"
-                        class="shrink-0 rounded-full bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#5B21B6]">
+                        class="shrink-0 rounded-full bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-60">
                     Aktifkan
                 </button>
             </div>
+            <p id="push-feedback" class="hidden mt-2 text-[11px] font-medium"></p>
         </div>
 
         <a href="{{ route('notifikasi.index') }}"
@@ -144,139 +145,179 @@
 
 <script>
     (function () {
-        const root   = document.getElementById('notif-root');
-        const toggle = document.getElementById('notif-toggle');
-        const panel  = document.getElementById('notif-panel');
-        const close  = document.getElementById('notif-close');
+        function initNotificationDropdown() {
+            const root   = document.getElementById('notif-root');
+            const toggle = document.getElementById('notif-toggle');
+            const panel  = document.getElementById('notif-panel');
+            const close  = document.getElementById('notif-close');
 
-        // Tempatkan panel & sesuaikan tingginya dengan sisa ruang layar.
-        // Di layar < 768px panel dibuat fixed di bawah header, di tengah layar, lebar menyesuaikan layar;
-        // di layar besar kembali absolute di bawah lonceng.
-        const fitPanel = () => {
-            if (panel.classList.contains('hidden')) return;
+            if (!root || !toggle || !panel || !close || root.dataset.notifBound) return;
+            root.dataset.notifBound = '1';
 
-            const vw = Math.min(
-                document.documentElement.clientWidth,
-                window.innerWidth,
-                (window.visualViewport && window.visualViewport.width) || Infinity
-            );
+            const showToast = (message, type = 'info') => {
+                window.dispatchEvent(new CustomEvent('toast', { detail: { message, type } }));
+            };
 
-            if (vw < 768) {
-                const bar = root.closest('header, nav');
-                const barBottom = bar ? bar.getBoundingClientRect().bottom : 64;
-                const w = Math.min(400, vw - 24);
-                Object.assign(panel.style, {
-                    position: 'fixed',
-                    top: (barBottom + 8) + 'px',
-                    left: Math.round((vw - w) / 2) + 'px',   // tengah layar
-                    right: 'auto',
-                    marginTop: '0',
-                    width: w + 'px',
-                    maxWidth: 'none',
-                });
-            } else {
-                Object.assign(panel.style, {
-                    position: 'absolute',
-                    top: '100%',
-                    left: 'auto',
-                    right: '0',
-                    marginTop: '0.75rem',
-                    width: '400px',
-                    maxWidth: 'calc(100vw - 1.5rem)',
-                });
-            }
+            const fitPanel = () => {
+                if (panel.classList.contains('hidden')) return;
 
-            const room = window.innerHeight - panel.getBoundingClientRect().top - 16;
-            panel.style.maxHeight = Math.max(room, 240) + 'px';
-        };
+                const vw = Math.min(
+                    document.documentElement.clientWidth,
+                    window.innerWidth,
+                    (window.visualViewport && window.visualViewport.width) || Infinity
+                );
 
-        const setOpen = (open) => {
-            panel.classList.toggle('hidden', !open);
-            panel.classList.toggle('flex', open);
-            toggle.setAttribute('aria-expanded', open);
-            if (open) fitPanel();
-        };
+                if (vw < 768) {
+                    const bar = root.closest('header, nav');
+                    const barBottom = bar ? bar.getBoundingClientRect().bottom : 64;
+                    const w = Math.min(400, vw - 24);
+                    Object.assign(panel.style, {
+                        position: 'fixed',
+                        top: (barBottom + 8) + 'px',
+                        left: Math.round((vw - w) / 2) + 'px',
+                        right: 'auto',
+                        marginTop: '0',
+                        width: w + 'px',
+                        maxWidth: 'none',
+                    });
+                } else {
+                    Object.assign(panel.style, {
+                        position: 'absolute',
+                        top: '100%',
+                        left: 'auto',
+                        right: '0',
+                        marginTop: '0.75rem',
+                        width: '400px',
+                        maxWidth: 'calc(100vw - 1.5rem)',
+                    });
+                }
 
-        toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
-        close.addEventListener('click', () => setOpen(false));
-        window.addEventListener('resize', fitPanel);
-        window.addEventListener('scroll', fitPanel, { passive: true });
-        document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+                const room = window.innerHeight - panel.getBoundingClientRect().top - 16;
+                panel.style.maxHeight = Math.max(room, 240) + 'px';
+            };
 
-        // ===== WEB PUSH: tampilkan ajakan hanya kalau browser mendukung & izin belum diputuskan =====
-        const pushPrompt = document.getElementById('push-prompt');
-        const pushEnable = document.getElementById('push-enable');
+            const setOpen = (open) => {
+                panel.classList.toggle('hidden', !open);
+                panel.classList.toggle('flex', open);
+                toggle.setAttribute('aria-expanded', open);
+                if (open) fitPanel();
+            };
 
-        if (pushPrompt && pushEnable
-            && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
-            && Notification.permission === 'default') {
-            pushPrompt.classList.remove('hidden');
+            toggle.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+            close.addEventListener('click', () => setOpen(false));
+            window.addEventListener('resize', fitPanel);
+            window.addEventListener('scroll', fitPanel, { passive: true });
+            document.addEventListener('click', (e) => { if (!root.contains(e.target)) setOpen(false); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
-            pushEnable.addEventListener('click', async () => {
-                pushEnable.disabled = true;
-                pushEnable.textContent = 'Memproses...';
-                try {
-                    const ok = await window.subscribeUserToPush();
-                    if (ok) {
-                        pushPrompt.classList.add('hidden');
+            // ===== WEB PUSH: tampilkan ajakan hanya kalau izin belum granted =====
+            const pushPrompt   = document.getElementById('push-prompt');
+            const pushEnable   = document.getElementById('push-enable');
+            const pushFeedback = document.getElementById('push-feedback');
+
+            const setPushFeedback = (text, isError = true) => {
+                if (!pushFeedback) return;
+                pushFeedback.textContent = text;
+                pushFeedback.className = 'mt-2 text-[11px] font-medium ' + (isError ? 'text-rose-600' : 'text-emerald-700');
+            };
+
+            const pushSupported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+            if (pushPrompt && pushEnable && pushSupported && Notification.permission !== 'granted') {
+                pushPrompt.classList.remove('hidden');
+
+                pushEnable.addEventListener('click', async () => {
+                    if (typeof window.subscribeUserToPush !== 'function') {
+                        const msg = 'Modul notifikasi push belum siap. Muat ulang halaman lalu coba lagi.';
+                        setPushFeedback(msg, true);
+                        showToast(msg, 'error');
                         return;
                     }
-                } catch (e) {
-                    console.error(e);
-                }
-                pushEnable.disabled = false;
-                pushEnable.textContent = 'Aktifkan';
-            });
-        }
 
-        // ===== SUARA NOTIFIKASI: toggle mute & polling unread =====
-        const soundToggle = document.getElementById('notif-sound-toggle');
-        const soundOnIcon = document.getElementById('notif-sound-on');
-        const soundOffIcon = document.getElementById('notif-sound-off');
-        const notifDot = document.getElementById('notif-dot');
-
-        const syncSoundIcon = () => {
-            const muted = window.isNotificationMuted ? window.isNotificationMuted() : false;
-            if (soundOnIcon && soundOffIcon) {
-                soundOnIcon.classList.toggle('hidden', muted);
-                soundOffIcon.classList.toggle('hidden', !muted);
+                    pushEnable.disabled = true;
+                    pushEnable.textContent = 'Memproses...';
+                    try {
+                        const result = await window.subscribeUserToPush();
+                        const ok = typeof result === 'object' ? result.ok : Boolean(result);
+                        if (ok) {
+                            showToast('Notifikasi push browser berhasil diaktifkan.', 'success');
+                            pushPrompt.classList.add('hidden');
+                            return;
+                        }
+                        const reason = (typeof result === 'object' && result.reason)
+                            ? result.reason
+                            : 'Gagal mengaktifkan notifikasi push.';
+                        setPushFeedback(reason, true);
+                        showToast(reason, 'error');
+                    } catch (e) {
+                        console.error(e);
+                        const msg = 'Gagal mengaktifkan notifikasi push: ' + (e?.message || 'Terjadi kesalahan.');
+                        setPushFeedback(msg, true);
+                        showToast(msg, 'error');
+                    }
+                    pushEnable.disabled = false;
+                    pushEnable.textContent = 'Aktifkan';
+                });
             }
+
+            // ===== SUARA NOTIFIKASI: toggle mute & polling unread =====
+            const soundToggle  = document.getElementById('notif-sound-toggle');
+            const soundOnIcon  = document.getElementById('notif-sound-on');
+            const soundOffIcon = document.getElementById('notif-sound-off');
+            const notifDot     = document.getElementById('notif-dot');
+
+            const syncSoundIcon = () => {
+                const muted = window.isNotificationMuted ? window.isNotificationMuted() : false;
+                if (soundOnIcon && soundOffIcon) {
+                    soundOnIcon.classList.toggle('hidden', muted);
+                    soundOffIcon.classList.toggle('hidden', !muted);
+                }
+                if (soundToggle) {
+                    soundToggle.title = muted ? 'Aktifkan suara notifikasi' : 'Bisukan suara notifikasi';
+                }
+            };
+
             if (soundToggle) {
-                soundToggle.title = muted ? 'Aktifkan suara notifikasi' : 'Bisukan suara notifikasi';
-            }
-        };
-
-        if (soundToggle) {
-            syncSoundIcon();
-            soundToggle.addEventListener('click', () => {
-                const muted = window.toggleNotificationMute ? window.toggleNotificationMute() : false;
                 syncSoundIcon();
-                if (!muted) window.playNotificationSound?.();
-            });
+                soundToggle.addEventListener('click', () => {
+                    const muted = window.toggleNotificationMute ? window.toggleNotificationMute() : false;
+                    syncSoundIcon();
+                    if (!muted) window.playNotificationSound?.();
+                });
+            }
+
+            let lastUnread = {{ (int) $notifUnread }};
+            const unreadUrl = @json(route('notifikasi.unread-count'));
+
+            const checkUnread = async (silent = false) => {
+                if (document.hidden) return;
+                try {
+                    const res = await fetch(unreadUrl, { headers: { Accept: 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const current = Number(data.unread ?? 0);
+                    if (!silent && current > lastUnread) {
+                        window.playNotificationSound?.();
+                    }
+                    if (notifDot) {
+                        notifDot.classList.toggle('hidden', current <= 0);
+                    }
+                    lastUnread = current;
+                } catch {}
+            };
+
+            window.addEventListener('artiv:notif-received', () => checkUnread(true));
+            if (window.__artivNotifPollTimer) clearInterval(window.__artivNotifPollTimer);
+            window.__artivNotifPollTimer = setInterval(() => checkUnread(false), 15000);
         }
 
-        let lastUnread = {{ (int) $notifUnread }};
-        const unreadUrl = @json(route('notifikasi.unread-count'));
-
-        const checkUnread = async (silent = false) => {
-            if (document.hidden) return;
-            try {
-                const res = await fetch(unreadUrl, { headers: { Accept: 'application/json' } });
-                if (!res.ok) return;
-                const data = await res.json();
-                const current = Number(data.unread ?? 0);
-                if (!silent && current > lastUnread) {
-                    window.playNotificationSound?.();
-                }
-                if (notifDot) {
-                    notifDot.classList.toggle('hidden', current <= 0);
-                }
-                lastUnread = current;
-            } catch {}
-        };
-
-        window.addEventListener('artiv:notif-received', () => checkUnread(true));
-        setInterval(() => checkUnread(false), 20000);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initNotificationDropdown, { once: true });
+        } else {
+            initNotificationDropdown();
+        }
+        if (!window.__artivNotifNavBound) {
+            window.__artivNotifNavBound = true;
+            document.addEventListener('livewire:navigated', initNotificationDropdown);
+        }
     })();
 </script>
