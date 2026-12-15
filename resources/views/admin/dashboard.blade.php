@@ -10,14 +10,20 @@
             <p class="text-sm sm:text-base text-slate-500 mt-1.5">Pantau operasional, transaksi, dan performa ARTIV hari ini.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <span
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <rect x="3" y="4" width="18" height="17" rx="2" />
-                    <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18" />
-                </svg>
-                {{ now()->format('d/m/Y') }}
-            </span>
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="inline-flex items-center">
+                <label class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:border-[#6D28D9] transition cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="17" rx="2" />
+                        <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18" />
+                    </svg>
+                    <input type="date"
+                           name="tanggal"
+                           value="{{ ($selectedDate ?? now())->format('Y-m-d') }}"
+                           onchange="this.form.submit()"
+                           aria-label="Pilih tanggal dashboard"
+                           class="border-0 bg-transparent p-0 text-sm font-medium text-slate-700 focus:ring-0 cursor-pointer">
+                </label>
+            </form>
             <a href="{{ route('admin.laporan') }}"
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#6D28D9] bg-white text-sm font-semibold text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition">
                 Lihat Laporan
@@ -449,138 +455,153 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // 1. Chart Pendapatan Harian (Area Chart)
-            var optionsPendapatan = {
-                series: [{
-                    name: 'Pendapatan Harian',
-                    data: @json($chartRevenues ?? [])
-                }],
-                chart: {
-                    type: 'area',
-                    height: 300,
-                    toolbar: {
-                        show: false
-                    },
-                    zoom: {
-                        enabled: false
-                    }
-                },
-                colors: ['#745BB8'],
-                stroke: {
-                    curve: 'smooth',
-                    width: 3
-                },
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shadeIntensity: 1,
-                        opacityFrom: 0.35,
-                        opacityTo: 0.05,
-                        stops: [0, 95, 100]
-                    }
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                xaxis: {
-                    categories: @json($chartDates ?? []),
-                    labels: {
-                        rotate: -45,
-                        style: {
-                            fontSize: '10px'
-                        }
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        formatter: function(val) {
-                            return "Rp " + new Intl.NumberFormat('id-ID').format(val);
-                        }
-                    }
-                },
-                grid: {
-                    strokeDashArray: 4
-                }
-            };
-            var chartPendapatan = new ApexCharts(document.querySelector("#chart-statistik"), optionsPendapatan);
-            chartPendapatan.render();
+        (function () {
+            function renderAdminDashboardCharts() {
+                const statEl = document.querySelector("#chart-statistik");
+                const katEl = document.querySelector("#chart-kategori");
+                if (!statEl || !katEl || typeof ApexCharts === "undefined") return;
 
-            // 2. Chart Distribusi Kategori
-            var optionsKategori = {
-                series: [{
-                    name: 'Total Order',
-                    data: @json($categoryCounts ?? [])
-                }],
-                chart: {
-                    type: 'bar',
-                    height: 280,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: false,
-                        columnWidth: '40%',
-                        borderRadius: 6,
-                        dataLabels: {
-                            position: 'top'
-                        }
-                    }
-                },
-                colors: ['#745BB8'],
-                dataLabels: {
-                    enabled: true,
-                    formatter: function(val) {
-                        return val + " Order";
-                    },
-                    offsetY: -20,
-                    style: {
-                        fontSize: '11px',
-                        colors: ['#4B5563']
-                    }
-                },
-                xaxis: {
-                    categories: @json($categoryNames ?? []),
-                    labels: {
-                        style: {
-                            fontSize: '11px'
-                        },
-                        formatter: function(val) {
-                            if (typeof val === 'string' && val.length > 15) return val.substring(0, 15) +
-                                '...';
-                            return val;
-                        }
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        formatter: function(val) {
-                            return Math.floor(val);
-                        }
-                    }
-                },
-                tooltip: {
-                    x: {
-                        formatter: function(val, opts) {
-                            return opts.w.globals.labels[opts.dataPointIndex] || val;
-                        }
-                    },
-                    y: {
-                        formatter: function(val) {
-                            return val + " Order";
-                        }
-                    }
-                },
-                grid: {
-                    strokeDashArray: 4
+                if (Array.isArray(window.__adminDashboardCharts)) {
+                    window.__adminDashboardCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
                 }
-            };
-            var chartKategori = new ApexCharts(document.querySelector("#chart-kategori"), optionsKategori);
-            chartKategori.render();
-        });
+                window.__adminDashboardCharts = [];
+                statEl.innerHTML = "";
+                katEl.innerHTML = "";
+
+                // 1. Chart Pendapatan Harian (Area Chart)
+                var optionsPendapatan = {
+                    series: [{
+                        name: 'Pendapatan Harian',
+                        data: @json($chartRevenues ?? [])
+                    }],
+                    chart: {
+                        type: 'area',
+                        height: 300,
+                        toolbar: { show: false },
+                        zoom: { enabled: false }
+                    },
+                    colors: ['#745BB8'],
+                    stroke: { curve: 'smooth', width: 3 },
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.35,
+                            opacityTo: 0.05,
+                            stops: [0, 95, 100]
+                        }
+                    },
+                    dataLabels: { enabled: false },
+                    xaxis: {
+                        categories: @json($chartDates ?? []),
+                        labels: {
+                            rotate: -45,
+                            style: { fontSize: '10px' }
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            formatter: function(val) {
+                                return "Rp " + new Intl.NumberFormat('id-ID').format(val);
+                            }
+                        }
+                    },
+                    grid: { strokeDashArray: 4 }
+                };
+                var chartPendapatan = new ApexCharts(statEl, optionsPendapatan);
+                chartPendapatan.render();
+                window.__adminDashboardCharts.push(chartPendapatan);
+
+                // 2. Chart Distribusi Kategori
+                var optionsKategori = {
+                    series: [{
+                        name: 'Total Order',
+                        data: @json($categoryCounts ?? [])
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 280,
+                        toolbar: { show: false }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            columnWidth: '40%',
+                            borderRadius: 6,
+                            dataLabels: { position: 'top' }
+                        }
+                    },
+                    colors: ['#745BB8'],
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) { return val + " Order"; },
+                        offsetY: -20,
+                        style: { fontSize: '11px', colors: ['#4B5563'] }
+                    },
+                    xaxis: {
+                        categories: @json($categoryNames ?? []),
+                        labels: {
+                            style: { fontSize: '11px' },
+                            formatter: function(val) {
+                                if (typeof val === 'string' && val.length > 15) return val.substring(0, 15) + '...';
+                                return val;
+                            }
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            formatter: function(val) { return Math.floor(val); }
+                        }
+                    },
+                    tooltip: {
+                        x: {
+                            formatter: function(val, opts) {
+                                return opts.w.globals.labels[opts.dataPointIndex] || val;
+                            }
+                        },
+                        y: {
+                            formatter: function(val) { return val + " Order"; }
+                        }
+                    },
+                    grid: { strokeDashArray: 4 }
+                };
+                var chartKategori = new ApexCharts(katEl, optionsKategori);
+                chartKategori.render();
+                window.__adminDashboardCharts.push(chartKategori);
+            }
+
+            function ensureApexAndRender() {
+                if (typeof ApexCharts !== "undefined") {
+                    renderAdminDashboardCharts();
+                    return;
+                }
+                let script = document.querySelector('script[data-apexcharts-cdn]');
+                if (!script) {
+                    script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/apexcharts';
+                    script.dataset.apexchartsCdn = '1';
+                    script.onload = renderAdminDashboardCharts;
+                    document.head.appendChild(script);
+                } else {
+                    script.addEventListener('load', renderAdminDashboardCharts, { once: true });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', ensureApexAndRender, { once: true });
+            } else {
+                ensureApexAndRender();
+            }
+
+            if (!window.__adminDashboardNavBound) {
+                window.__adminDashboardNavBound = true;
+                document.addEventListener('livewire:navigated', () => {
+                    if (document.querySelector('#chart-statistik')) {
+                        ensureApexAndRender();
+                    }
+                });
+            }
+        })();
     </script>
 @endpush
