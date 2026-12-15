@@ -1,9 +1,11 @@
 @php
+    $sidebarBadges = $sidebarBadges ?? [];
+
     $menus = [
-        ['label' => 'Dashboard',          'route' => 'designer.dashboard',        'icon' => 'grid',      'exact' => true],
-        ['label' => 'Job Pool',           'route' => 'designer.job-pool',         'icon' => 'briefcase', 'exact' => false],
-        ['label' => 'Pekerjaan Saya',     'route' => 'designer.pekerjaan.index',   'icon' => 'check',     'exact' => false],
-        ['label' => 'Riwayat Pekerjaan',  'route' => 'designer.riwayat',          'icon' => 'history',   'exact' => false],
+        ['label' => 'Dashboard',          'route' => 'designer.dashboard',         'icon' => 'grid',      'exact' => true],
+        ['label' => 'Job Pool',           'route' => 'designer.job-pool',          'icon' => 'briefcase', 'exact' => false, 'badge_key' => 'designer.job-pool'],
+        ['label' => 'Pekerjaan Saya',     'route' => 'designer.pekerjaan.index',   'icon' => 'check',     'exact' => false, 'badge_key' => 'designer.pekerjaan'],
+        ['label' => 'Riwayat Pekerjaan',  'route' => 'designer.riwayat',           'icon' => 'history',   'exact' => false, 'badge_key' => 'designer.riwayat'],
     ];
 @endphp
 
@@ -115,6 +117,14 @@
                                 </span>
 
                                 <span class="flex-1">{{ $menu['label'] }}</span>
+
+                                @if (isset($menu['badge_key']))
+                                    @php $badgeVal = (int) ($sidebarBadges[$menu['badge_key']] ?? 0); @endphp
+                                    <span data-sidebar-badge="{{ $menu['badge_key'] }}"
+                                          class="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#D5FC55] text-[#4A3A7A] shrink-0 {{ $badgeVal > 0 ? '' : 'hidden' }}">
+                                        {{ $badgeVal }}
+                                    </span>
+                                @endif
                             </a>
                         </li>
                     @endforeach
@@ -160,4 +170,5 @@
         </div>
     </aside>
 </div>
+@include('partials.sidebar-badge-script')
 @endpersist

@@ -111,11 +111,11 @@
                         </div>
                     @else
                         @php
-                            $productThumb = \App\Helpers\R2Helper::url($order->product->thumbnail_url);
+                            $productThumb = \App\Helpers\R2Helper::url($order->product?->thumbnail_url);
                         @endphp
 
                         @if ($productThumb)
-                            <img src="{{ $productThumb }}" alt="{{ $order->product->name }}"
+                            <img src="{{ $productThumb }}" alt="{{ $order->product?->name ?? 'Preview' }}"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="text-center">
