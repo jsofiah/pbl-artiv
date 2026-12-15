@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Konfirmasi Kata Sandi">
     {{-- [RESPONSIVE] padding & tap area aman di mobile, desktop lg tidak berubah --}}
     <div class="p-3 sm:p-4 lg:p-0">
     <div class="mb-4 text-sm text-gray-600">

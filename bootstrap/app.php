@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {
+            if (! $request->expectsJson() && $request->hasSession()) {
+                $request->session()->flash('info', 'Masuk dulu untuk melanjutkan.');
+            }
+
             if ($request->is('admin') || $request->is('admin/*') || $request->is('designer') || $request->is('designer/*')) {
                 return route('staff.login');
             }
