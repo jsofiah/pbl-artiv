@@ -34,7 +34,7 @@
     };
 
     use App\Helpers\R2Helper;
-    $thumbUrl = R2Helper::url($order->product->thumbnail_url);
+    $thumbUrl = R2Helper::url($order->product?->thumbnail_url);
     [$statusVariant, $statusLabel] = $order->isPending()
         ? [$order->hasRejectedPayment() ? 'red' : 'amber', $order->display_status_label]
         : ($statusMap[$order->status] ?? ['slate', $order->status]);
@@ -47,9 +47,9 @@
         <div class="flex gap-3 sm:gap-4 min-w-0">
             <div class="w-14 h-14 rounded-xl bg-[#6D28D9] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
                 @if ($thumbUrl)
-                    <img src="{{ $thumbUrl }}" alt="{{ $order->product->name }}" class="w-full h-full object-cover">
+                    <img src="{{ $thumbUrl }}" alt="{{ $order->product?->name ?? 'Layanan' }}" class="w-full h-full object-cover">
                 @else
-                    {{ strtoupper(substr($order->product->name, 0, 1)) }}
+                    {{ strtoupper(substr($order->product?->name ?? 'J', 0, 1)) }}
                 @endif
             </div>
             <div class="min-w-0 flex-1">
