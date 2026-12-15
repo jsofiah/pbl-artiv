@@ -12,8 +12,9 @@
 
         <h3 class="text-base font-bold text-gray-900 mb-1">Hapus Keyword Blacklist?</h3>
         <p class="text-sm text-gray-500 mb-5 leading-relaxed">
-            Anda yakin ingin menghapus keyword
-            <span class="font-bold text-gray-800" x-text="'&ldquo;' + deleteKeywordName + '&rdquo;'"></span>?
+            Keyword
+            <span class="font-bold text-gray-800" x-text="'&ldquo;' + deleteKeywordName + '&rdquo;'"></span>
+            akan dipindahkan ke Keranjang Arsip.
         </p>
 
         <form :action="deleteActionUrl" method="POST" class="flex items-center justify-center gap-3">

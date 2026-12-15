@@ -338,7 +338,7 @@
                 <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto text-2xl font-bold">!</div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Hapus Harga Express?</h3>
-                    <p class="text-sm text-slate-500 mt-1">Data akan dihapus permanen dari sistem jika belum terikat pesanan.</p>
+                    <p class="text-sm text-slate-500 mt-1">Data akan dipindahkan ke Keranjang Arsip jika belum terikat pesanan.</p>
                 </div>
                 
                 <form :action="deleteUrl" method="POST" class="flex items-center justify-center gap-2 pt-2">

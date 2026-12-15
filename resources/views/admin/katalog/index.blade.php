@@ -311,7 +311,7 @@
 
             <p class="text-sm text-slate-600">
                 Katalog "<span class="font-semibold text-slate-800" x-text="deleteName"></span>"
-                akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                akan dipindahkan ke Keranjang Arsip.
             </p>
         </div>
 
