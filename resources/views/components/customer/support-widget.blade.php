@@ -156,8 +156,13 @@
                             </template>
 
                             <p x-show="msg.sender_role === 'customer'"
-                               class="text-[10px] text-violet-200 text-right mt-1"
-                               x-text="msg.time_label"></p>
+                               class="text-[10px] text-violet-200 text-right mt-1 flex items-center justify-end gap-1">
+                                <svg x-show="msg.pending" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                                <span x-text="msg.time_label"></span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -190,7 +195,11 @@
                     :disabled="sending || (draft.trim() === '' && !attachment)"
                     :class="(sending || (draft.trim() === '' && !attachment)) ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#6D28D9] hover:bg-[#5B21B6] text-white'"
                     class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <svg x-show="sending" x-cloak class="w-4 h-4 animate-spin text-[#6D28D9]" fill="none" viewBox="0 0 24 24" aria-label="Mengirim">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <svg x-show="!sending" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
                 </svg>
             </button>
@@ -341,6 +350,7 @@
             },
 
             async fetchMessages(scroll = false) {
+                if (this.sending) return; // jangan timpa bubble "Mengirim..."
                 try {
                     const res = await fetch(@json(route('customer.support.messages')), {
                         headers: { Accept: 'application/json' }
@@ -390,12 +400,32 @@
                 const text = this.draft.trim();
                 if ((!text && !this.attachment) || this.sending) return;
 
+                const file = this.attachment;
+                const tempId = 'pending-' + Date.now();
+
+                // Kosongkan input langsung & tampilkan bubble "Mengirim..."
                 this.sending = true;
+                this.draft = '';
+                this.clearAttachment();
+                this.messages.push({
+                    id: tempId,
+                    pending: true,
+                    sender_role: 'customer',
+                    body: text || (file ? file.name : ''),
+                    has_attachment: false,
+                    time_label: 'Mengirim...',
+                });
+                this.scrollToBottom();
+
+                const removePending = () => {
+                    this.messages = this.messages.filter(m => m.id !== tempId);
+                };
+
                 try {
                     const fd = new FormData();
                     fd.append('body', text);
-                    if (this.attachment) {
-                        fd.append('attachment', this.attachment);
+                    if (file) {
+                        fd.append('attachment', file);
                     }
 
                     const res = await fetch(@json(route('customer.support.send')), {
@@ -407,21 +437,26 @@
                         body: fd,
                     });
 
-                    if (res.ok) {
-                        const data = await res.json();
-                        this.draft = '';
-                        this.clearAttachment();
-                        if (data.message && !this.messages.some(m => m.id === data.message.id)) {
-                            this.messages.push(data.message);
-                        }
-                        if (data.bot_reply && !this.messages.some(m => m.id === data.bot_reply.id)) {
-                            this.messages.push(data.bot_reply);
-                        }
-                        this.scrollToBottom();
-                    } else if (res.status === 422) {
-                        const err = await res.json();
-                        alert(Object.values(err.errors ?? {}).flat()[0] ?? 'Pesan gagal dikirim.');
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        throw new Error(Object.values(err.errors ?? {}).flat()[0] ?? 'Pesan gagal dikirim. Coba lagi.');
                     }
+
+                    const data = await res.json();
+                    removePending();
+                    if (data.message && !this.messages.some(m => m.id === data.message.id)) {
+                        this.messages.push(data.message);
+                    }
+                    if (data.bot_reply && !this.messages.some(m => m.id === data.bot_reply.id)) {
+                        this.messages.push(data.bot_reply);
+                    }
+                    this.scrollToBottom();
+                } catch (e) {
+                    // Gagal: kembalikan teks & lampiran supaya tidak hilang
+                    removePending();
+                    if (!this.draft) this.draft = text;
+                    if (!this.attachment) this.attachment = file;
+                    alert(e.message || 'Pesan gagal dikirim. Coba lagi.');
                 } finally {
                     this.sending = false;
                 }

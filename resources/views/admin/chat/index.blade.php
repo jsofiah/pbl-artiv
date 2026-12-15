@@ -76,7 +76,7 @@
                                 @unless ($isAdmin)
                                     <p class="text-xs font-semibold text-slate-500 mb-1">
                                         {{ $msg->sender_role === 'bot' ? 'Asisten Artiv (Bot)' : ($msg->sender?->full_name ?? 'Customer') }}
-                                        <span class="font-normal text-slate-400">{{ $msg->created_at?->format('H:i') }} WIB</span>
+                                        <span class="font-normal text-slate-400">{{ $msg->time_label }}</span>
                                     </p>
                                 @endunless
                                 <div class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words
@@ -135,7 +135,7 @@
                                     @endif
 
                                     @if ($isAdmin)
-                                        <p class="text-[10px] text-violet-200 text-right mt-1">{{ $msg->created_at?->format('H:i') }} WIB</p>
+                                        <p class="text-[10px] text-violet-200 text-right mt-1">{{ $msg->time_label }}</p>
                                     @endif
                                 </div>
                             </div>
