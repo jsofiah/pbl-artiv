@@ -61,6 +61,14 @@ class SupportMessage extends Model
             : number_format($kb, 0) . ' KB';
     }
 
+    // Contoh: "15 Des 2026, 21:22 WIB"
+    public function getTimeLabelAttribute(): ?string
+    {
+        return $this->created_at
+            ? $this->created_at->locale('id')->translatedFormat('d M Y, H:i') . ' WIB'
+            : null;
+    }
+
     public function getIsImageAttachmentAttribute(): bool
     {
         return $this->attachment_mime

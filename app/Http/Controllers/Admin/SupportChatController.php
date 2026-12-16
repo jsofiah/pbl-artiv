@@ -156,7 +156,7 @@ class SupportChatController extends Controller
             'download_url'          => $m->hasAttachment()
                 ? route('admin.chat.attachment.download', $m->id)
                 : null,
-            'time_label'            => $m->created_at?->format('H:i') . ' WIB',
+            'time_label'            => $m->time_label,
         ];
     }
 }
