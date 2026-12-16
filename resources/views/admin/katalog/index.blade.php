@@ -231,11 +231,11 @@
 
                         <button type="button"
                                 @click="deleteModalOpen = true; deleteUrl = '{{ route('admin.katalog.destroy', $k->id) }}'; deleteName = {{ \Illuminate\Support\Js::from($k->name) }}"
-                                class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 min-h-[38px] rounded-full border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:text-rose-600 transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+                                class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 min-h-[38px] rounded-full border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:border-red-600 hover:text-white transition shadow-sm whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
-                            Hapus
+                            <span>Hapus</span>
                         </button>
 
                         <a href="{{ route('admin.katalog.tiers.index', $k->id) }}"
@@ -295,43 +295,49 @@
         </div>
     @endif
 
-    {{-- Modal Konfirmasi Hapus --}}
-    <x-shared.modals.base
-        id="delete-katalog-modal"
-        title="Hapus Katalog?"
-        size="sm"
-        showVar="deleteModalOpen">
+    <template x-teleport="body">
+        <div id="delete-katalog-modal"
+             x-show="deleteModalOpen"
+             x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @keydown.escape.window="deleteModalOpen = false"
+             class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+             style="display: none;">
 
-        <div class="text-center">
-            <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
+            <div @click.away="deleteModalOpen = false"
+                 class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto">
+                <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto text-2xl font-bold">
+                    !
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Hapus Katalog?</h3>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Katalog "<span class="font-semibold text-slate-800" x-text="deleteName"></span>"
+                        akan dipindahkan ke Keranjang Arsip.
+                    </p>
+                </div>
+
+                <form :action="deleteUrl" method="POST" class="flex items-center justify-center gap-2 pt-2">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button"
+                            @click="deleteModalOpen = false"
+                            class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-full transition whitespace-nowrap">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-full transition whitespace-nowrap">
+                        Ya, Hapus
+                    </button>
+                </form>
             </div>
-
-            <p class="text-sm text-slate-600">
-                Katalog "<span class="font-semibold text-slate-800" x-text="deleteName"></span>"
-                akan dipindahkan ke Keranjang Arsip.
-            </p>
         </div>
-
-        <x-slot:footer>
-            <button type="button"
-                    @click="deleteModalOpen = false"
-                    class="px-4 py-2 text-sm font-semibold text-slate-700 border border-slate-200 rounded-full hover:bg-slate-50 transition">
-                Batal
-            </button>
-
-            <form :action="deleteUrl" method="POST" class="inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit"
-                        class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-full transition">
-                    Ya, Hapus
-                </button>
-            </form>
-        </x-slot:footer>
-    </x-shared.modals.base>
+    </template>
 
 </div>
 @endsection

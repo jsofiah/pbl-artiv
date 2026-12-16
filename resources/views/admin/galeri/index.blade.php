@@ -76,39 +76,34 @@
                         </p>
                     @endif
 
-                    <div class="border-t border-slate-200 mt-4 pt-3 flex flex-wrap items-center gap-2">
-                        <form method="POST" action="{{ route('admin.galeri.toggle', $item) }}" class="flex-1">
-                            @csrf @method('PATCH')
-                            <button type="submit"
-                                    class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border transition
-                                           {{ $item->is_active
-                                                ? 'border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-600'
-                                                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-600' }}">
-                                @if ($item->is_active)
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10"/>
-                                    </svg>
-                                    Nonaktifkan
-                                @else
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    Aktifkan
-                                @endif
-                            </button>
-                        </form>
-
-                        <form method="POST" action="{{ route('admin.galeri.destroy', $item) }}" x-data>
-                            @csrf @method('DELETE')
-                            <button type="button"
-                                @click="$dispatch('open-delete-modal', { action: '{{ route('admin.galeri.destroy', $item) }}', title: '{{ addslashes($item->title) }}' })"
-                                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:text-rose-600 transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+                    <div class="border-t border-slate-200 mt-auto pt-3 grid grid-cols-2 gap-2">
+                        <button type="button"
+                                @click="$dispatch('open-toggle-modal', { action: '{{ route('admin.galeri.toggle', $item) }}', title: {{ \Illuminate\Support\Js::from($item->title) }}, isActive: {{ $item->is_active ? 'true' : 'false' }} })"
+                                class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border transition whitespace-nowrap
+                                       {{ $item->is_active
+                                            ? 'border-slate-200 bg-white text-slate-700 hover:border-[#6D28D9] hover:text-[#6D28D9]'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-600' }}">
+                            @if ($item->is_active)
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10"/>
                                 </svg>
-                                Hapus
-                            </button>
-                        </form>
+                                <span>Nonaktifkan</span>
+                            @else
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Aktifkan</span>
+                            @endif
+                        </button>
+
+                        <button type="button"
+                                @click="$dispatch('open-delete-modal', { action: '{{ route('admin.galeri.destroy', $item) }}', title: {{ \Illuminate\Support\Js::from($item->title) }} })"
+                                class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:border-red-600 hover:text-white transition shadow-sm whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span>Hapus</span>
+                        </button>
                     </div>
                 </div>
             </article>
@@ -117,44 +112,54 @@
 
     <div x-data="{ 
             showModal: false, 
+            mode: 'delete',
             formAction: '', 
             itemTitle: '' 
         }" 
-        @open-delete-modal.window="showModal = true; formAction = $event.detail.action; itemTitle = $event.detail.title"
+        @open-delete-modal.window="mode = 'delete'; showModal = true; formAction = $event.detail.action; itemTitle = $event.detail.title"
+        @open-toggle-modal.window="mode = $event.detail.isActive ? 'deactivate' : 'activate'; showModal = true; formAction = $event.detail.action; itemTitle = $event.detail.title"
         x-show="showModal" 
         x-cloak 
-        class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+        class="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
         @keydown.escape.window="showModal = false">
         
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all text-center" 
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 text-center max-h-[90dvh] overflow-y-auto" 
             @click.outside="showModal = false">
             
-            <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4 text-red-600">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M4.93 19h14.14a2 2 0 001.74-2.97L13.74 4.03a2 2 0 00-3.48 0L3.19 16.03A2 2 0 004.93 19z"/>
-                </svg>
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl font-bold"
+                 :class="mode === 'delete' ? 'bg-red-50 text-red-500' : (mode === 'deactivate' ? 'bg-violet-50 text-[#6D28D9]' : 'bg-emerald-50 text-emerald-600')">
+                !
             </div>
             
-            <h3 class="text-lg font-bold text-slate-900 mb-2">Hapus Item Galeri?</h3>
-            <p class="text-sm text-slate-500 mb-6">
-                Item <strong class="text-slate-800" x-text="itemTitle"></strong> akan dipindahkan ke Keranjang Arsip.
-            </p>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900"
+                    x-text="mode === 'delete' ? 'Hapus Item Galeri?' : (mode === 'deactivate' ? 'Nonaktifkan Item Galeri?' : 'Aktifkan Item Galeri?')"></h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    <template x-if="mode === 'delete'">
+                        <span>Item <strong class="text-slate-800" x-text="itemTitle"></strong> akan dipindahkan ke Keranjang Arsip.</span>
+                    </template>
+                    <template x-if="mode === 'deactivate'">
+                        <span>Item <strong class="text-slate-800" x-text="itemTitle"></strong> akan dinonaktifkan dan tidak tampil di galeri publik.</span>
+                    </template>
+                    <template x-if="mode === 'activate'">
+                        <span>Item <strong class="text-slate-800" x-text="itemTitle"></strong> akan diaktifkan dan tampil kembali di galeri publik.</span>
+                    </template>
+                </p>
+            </div>
             
-            <div class="flex gap-3">
-                <button @click="showModal = false" 
-                        class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
+            <form :action="formAction" method="POST" class="flex items-center justify-center gap-2 pt-2">
+                @csrf
+                <input type="hidden" name="_method" :value="mode === 'delete' ? 'DELETE' : 'PATCH'">
+                <button type="button" @click="showModal = false" 
+                        class="w-1/2 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-full transition whitespace-nowrap">
                     Batal
                 </button>
-                
-                <form :action="formAction" method="POST" class="flex-1">
-                    @csrf 
-                    @method('DELETE')
-                    <button type="submit" 
-                            class="w-full px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition">
-                        Ya, Hapus
-                    </button>
-                </form>
-            </div>
+                <button type="submit" 
+                        class="w-1/2 py-2.5 px-4 text-white text-sm font-semibold rounded-full transition whitespace-nowrap"
+                        :class="mode === 'delete' ? 'bg-red-600 hover:bg-red-700' : (mode === 'deactivate' ? 'bg-[#6D28D9] hover:bg-[#5B21B6]' : 'bg-emerald-600 hover:bg-emerald-700')"
+                        x-text="mode === 'delete' ? 'Ya, Hapus' : (mode === 'deactivate' ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan')">
+                </button>
+            </form>
         </div>
     </div>
 
