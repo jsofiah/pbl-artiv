@@ -63,13 +63,15 @@ class OrderObserver implements ShouldHandleEventsAfterCommit
             Order::STATUS_WAITING_CUSTOMER_DECISION => $service->systemActivity(
                 Notification::TYPE_CANNOT_CONTINUE,
                 'Designer tidak dapat melanjutkan',
-                "Pesanan {$order->order_code} menunggu keputusan customer."
+                "Pesanan {$order->order_code} menunggu keputusan customer.",
+                ['order_id' => $order->id, 'url' => route('admin.monitoring.detail', $order->id)]
             ),
 
             Order::STATUS_CANCELLED        => $service->systemActivity(
                 Notification::TYPE_SYSTEM,
                 'Pesanan dibatalkan',
-                "Pesanan {$order->order_code} dibatalkan."
+                "Pesanan {$order->order_code} dibatalkan.",
+                ['order_id' => $order->id, 'url' => route('admin.monitoring.detail', $order->id)]
             ),
 
             default => null,

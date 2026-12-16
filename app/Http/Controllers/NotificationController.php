@@ -56,13 +56,25 @@ class NotificationController extends Controller
         return back();
     }
 
-    // Polling ringan jumlah notifikasi belum dibaca
+    // Polling ringan jumlah notifikasi belum dibaca + HTML daftar terbaru
     public function unreadCount()
     {
-        $unread = Notification::where('user_id', auth()->id())
+        $userId = auth()->id();
+
+        $unread = Notification::where('user_id', $userId)
             ->unread()
             ->count();
 
-        return response()->json(['unread' => $unread]);
+        $items = Notification::where('user_id', $userId)
+            ->latest()
+            ->limit(20)
+            ->get()
+            ->groupBy(fn ($n) => $n->created_at->isToday() ? 'today'
+                : ($n->created_at->isYesterday() ? 'yesterday' : 'older'));
+
+        return response()->json([
+            'unread' => $unread,
+            'html'   => view('partials.notification-items', ['notifItems' => $items])->render(),
+        ]);
     }
 }
