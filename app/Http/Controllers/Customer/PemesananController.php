@@ -117,6 +117,7 @@ class PemesananController extends Controller
         if ($hasTiers) {
             $tier = ProductTier::where('product_id', $product->id)
                 ->where('is_active', true)
+                ->withActiveProduct()
                 ->findOrFail($validated['product_tier_id']);
 
             $unitPrice = (float) $tier->price;
@@ -253,13 +254,10 @@ class PemesananController extends Controller
                 ->withErrors(['error' => 'Data pemesanan tidak sesuai.']);
         }
 
-        $tier = !empty($pemesananData['product_tier_id'])
-            ? ProductTier::find($pemesananData['product_tier_id'])
-            : null;
-
-        $expressFee = $pemesananData['express_fee_id']
-            ? ExpressFee::find($pemesananData['express_fee_id'])
-            : null;
+        [$tier, $expressFee, $redirect] = $this->resolveActiveSessionOptions($product, $pemesananData);
+        if ($redirect) {
+            return $redirect;
+        }
 
         return view('customer.pemesanan.ringkasan', compact(
             'product', 'pemesananData', 'tier', 'expressFee', 'references'
@@ -281,6 +279,11 @@ class PemesananController extends Controller
             return redirect()
                 ->route('customer.pemesanan.create', $product->id)
                 ->withErrors(['error' => 'Data pemesanan tidak sesuai.']);
+        }
+
+        [, , $redirect] = $this->resolveActiveSessionOptions($product, $pemesananData);
+        if ($redirect) {
+            return $redirect;
         }
 
         $storage = app(R2StorageService::class);
@@ -398,4 +401,37 @@ class PemesananController extends Controller
                 return response()->json(['error' => $e->getMessage()], 500);
             }
         }
+
+    /**
+     * Memastikan tier dan express fee pada sesi pemesanan masih aktif & belum diarsipkan.
+     */
+    private function resolveActiveSessionOptions(Product $product, array $pemesananData): array
+    {
+        $tier = null;
+        if (!empty($pemesananData['product_tier_id'])) {
+            $tier = ProductTier::where('product_id', $product->id)
+                ->where('is_active', true)
+                ->withActiveProduct()
+                ->find($pemesananData['product_tier_id']);
+
+            if (!$tier) {
+                return [null, null, redirect()
+                    ->route('customer.pemesanan.create', $product->id)
+                    ->withErrors(['error' => 'Paket tier yang dipilih sudah tidak tersedia. Silakan pilih ulang.'])];
+            }
+        }
+
+        $expressFee = null;
+        if (!empty($pemesananData['express_fee_id'])) {
+            $expressFee = ExpressFee::where('is_active', true)->find($pemesananData['express_fee_id']);
+
+            if (!$expressFee) {
+                return [null, null, redirect()
+                    ->route('customer.pemesanan.create', $product->id)
+                    ->withErrors(['error' => 'Paket express yang dipilih sudah tidak tersedia. Silakan pilih ulang.'])];
+            }
+        }
+
+        return [$tier, $expressFee, null];
+    }
 }

@@ -57,7 +57,7 @@ class DesignerStat extends Model
 
     public function designer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'designer_id');
+        return $this->belongsTo(User::class, 'designer_id')->withTrashed();
     }
 
     // ==================== Helper ====================

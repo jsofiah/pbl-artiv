@@ -188,11 +188,10 @@ class AkunController extends Controller
         return back()->with('success', $user->is_active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
     }
 
-    public function destroy(User $user, R2StorageService $r2)
+    public function destroy(User $user)
     {
         abort_if($user->id === auth()->id(), 403, 'Tidak bisa menghapus akun sendiri.');
 
-        $avatar = $user->avatar_url;
         $nama   = $user->full_name;
         $peran  = $user->role;
         $id     = $user->id;
@@ -210,9 +209,7 @@ class AkunController extends Controller
             $id
         );
 
-        $this->hapusFoto($r2, $avatar);
-
-        return back()->with('success', 'Akun berhasil dihapus.');
+        return back()->with('success', 'Akun berhasil dipindahkan ke Keranjang Arsip.');
     }
 
     public function updateAvailability(Request $request, User $user)
@@ -283,8 +280,39 @@ class AkunController extends Controller
     {
         return $request->validate([
             'full_name' => ['required', 'string', 'max:150'],
-            'username'  => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($user?->id)],
-            'email'     => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+            'username'  => [
+                'bail',
+                'required',
+                'string',
+                'max:50',
+                'alpha_dash',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                    $conflict = User::onlyTrashed()
+                        ->where('username', (string) $value)
+                        ->when($user, fn ($q) => $q->where('id', '!=', $user->id))
+                        ->exists();
+                    if ($conflict) {
+                        $fail('Username ini sudah digunakan oleh akun di Keranjang Arsip. Pulihkan atau hapus permanen akun tersebut terlebih dahulu.');
+                    }
+                },
+                Rule::unique('users', 'username')->ignore($user?->id),
+            ],
+            'email'     => [
+                'bail',
+                'required',
+                'email',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                    $conflict = User::onlyTrashed()
+                        ->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $value)])
+                        ->when($user, fn ($q) => $q->where('id', '!=', $user->id))
+                        ->exists();
+                    if ($conflict) {
+                        $fail('Email ini sudah digunakan oleh akun di Keranjang Arsip. Pulihkan atau hapus permanen akun tersebut terlebih dahulu.');
+                    }
+                },
+                Rule::unique('users', 'email')->ignore($user?->id),
+            ],
             'phone'     => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'password'  => [$user ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
             'avatar'    => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],

@@ -42,7 +42,18 @@ class PengaturanController extends Controller
     public function storeBlacklist(Request $request)
     {
         $validated = $request->validate([
-            'keyword' => 'required|string|max:100|unique:blacklist_keywords,keyword',
+            'keyword' => [
+                'bail',
+                'required',
+                'string',
+                'max:100',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (BlacklistKeyword::onlyTrashed()->where('keyword', trim((string) $value))->exists()) {
+                        $fail('Kata kunci tersebut sudah ada di Keranjang Arsip. Pulihkan atau hapus permanen terlebih dahulu.');
+                    }
+                },
+                'unique:blacklist_keywords,keyword',
+            ],
             'type'    => 'required|in:link,phone,email,word',
         ], [
             'keyword.required' => 'Kata kunci wajib diisi.',
@@ -65,7 +76,18 @@ class PengaturanController extends Controller
     public function updateBlacklist(Request $request, BlacklistKeyword $keyword)
     {
         $validated = $request->validate([
-            'keyword'   => 'required|string|max:100|unique:blacklist_keywords,keyword,' . $keyword->id,
+            'keyword'   => [
+                'bail',
+                'required',
+                'string',
+                'max:100',
+                function (string $attribute, mixed $value, \Closure $fail) use ($keyword): void {
+                    if (BlacklistKeyword::onlyTrashed()->where('keyword', trim((string) $value))->where('id', '!=', $keyword->id)->exists()) {
+                        $fail('Kata kunci tersebut sudah ada di Keranjang Arsip. Pulihkan atau hapus permanen terlebih dahulu.');
+                    }
+                },
+                'unique:blacklist_keywords,keyword,' . $keyword->id,
+            ],
             'type'      => 'required|in:link,phone,email,word',
             'is_active' => 'nullable|boolean',
         ], [
@@ -89,11 +111,19 @@ class PengaturanController extends Controller
     public function destroyBlacklist(BlacklistKeyword $keyword)
     {
         $keywordName = $keyword->keyword;
+        $keywordId   = $keyword->id;
         $keyword->delete();
 
         cache()->forget('blacklist_keywords_v2');
 
-        return redirect()->route('admin.pengaturan')->with('success', "Keyword \"{$keywordName}\" berhasil dihapus.");
+        ActivityLog::record(
+            'delete_blacklist',
+            "Memindahkan keyword blacklist \"{$keywordName}\" ke Keranjang Arsip",
+            'blacklist_keyword',
+            $keywordId
+        );
+
+        return redirect()->route('admin.pengaturan')->with('success', "Keyword \"{$keywordName}\" berhasil dipindahkan ke Keranjang Arsip.");
     }
 
     public function updateRevisionFee(Request $request)

@@ -23,6 +23,18 @@ class GoogleController extends Controller
                 ->with('error', 'Gagal login dengan Google. Silakan coba lagi.');
         }
 
+        $archivedUser = User::onlyTrashed()
+            ->where(function ($q) use ($googleUser) {
+                $q->where('google_id', $googleUser->id)
+                  ->orWhereRaw('LOWER(email) = ?', [mb_strtolower((string) $googleUser->email)]);
+            })
+            ->first();
+
+        if ($archivedUser) {
+            return redirect()->route('login')
+                ->with('error', 'Akun dengan email Google ini sedang diarsipkan. Hubungi admin untuk memulihkan akun Anda.');
+        }
+
         $user = User::where('google_id', $googleUser->id)->first();
 
         if ($user) {
@@ -71,7 +83,7 @@ class GoogleController extends Controller
         $username = $base;
         $counter  = 1;
 
-        while (User::where('username', $username)->exists()) {
+        while (User::withTrashed()->where('username', $username)->exists()) {
             $username = $base . $counter;
             $counter++;
         }

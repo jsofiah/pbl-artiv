@@ -59,7 +59,15 @@ class HargaExpressController extends Controller
 
         $request->validate([
             'days_num'       => 'required|integer|min:1',
-            'formatted_name' => 'unique:express_fees,name',
+            'formatted_name' => [
+                'bail',
+                function (string $attribute, mixed $value, \Closure $fail) use ($formattedName): void {
+                    if (ExpressFee::onlyTrashed()->where('name', $formattedName)->exists()) {
+                        $fail('Harga Express untuk durasi ' . $formattedName . ' sudah ada di Keranjang Arsip. Pulihkan atau hapus permanen terlebih dahulu.');
+                    }
+                },
+                'unique:express_fees,name',
+            ],
             'fee'            => 'required|numeric|min:0',
             'is_active'      => 'nullable|boolean',
         ], [
@@ -132,6 +140,6 @@ class HargaExpressController extends Controller
             $id
         );
 
-        return back()->with('success', 'Harga Express berhasil dihapus.');
+        return back()->with('success', 'Harga Express berhasil dipindahkan ke Keranjang Arsip.');
     }
 }

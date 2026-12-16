@@ -38,7 +38,7 @@ class LogController extends Controller
                 $query->where('action', $action);
             }
 
-            $logs    = $query->paginate(20)->withQueryString();
+            $logs    = $query->paginate(15)->withQueryString();
             $actions = OrderLog::query()->select('action')->distinct()->orderBy('action')->pluck('action');
         } else {
             $query = ActivityLog::with('user')
@@ -57,7 +57,7 @@ class LogController extends Controller
                 $query->where('action', $action);
             }
 
-            $logs    = $query->paginate(20)->withQueryString();
+            $logs    = $query->paginate(15)->withQueryString();
             $actions = ActivityLog::query()->select('action')->distinct()->orderBy('action')->pluck('action');
         }
 

@@ -31,9 +31,33 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'username' => ['required', 'string', 'max:50', 'unique:'.User::class],
+            'username' => [
+                'bail',
+                'required',
+                'string',
+                'max:50',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (User::onlyTrashed()->where('username', (string) $value)->exists()) {
+                        $fail('Username ini milik akun yang sedang diarsipkan. Hubungi admin untuk memulihkan akun atau gunakan username lain.');
+                    }
+                },
+                'unique:'.User::class,
+            ],
             'full_name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => [
+                'bail',
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (User::onlyTrashed()->whereRaw('LOWER(email) = ?', [mb_strtolower((string) $value)])->exists()) {
+                        $fail('Email ini milik akun yang sedang diarsipkan. Hubungi admin untuk memulihkan akun atau gunakan email lain.');
+                    }
+                },
+                'unique:'.User::class,
+            ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
