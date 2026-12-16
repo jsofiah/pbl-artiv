@@ -54,4 +54,84 @@ class DesignerStatService
             ]
         );
     }
+
+    /**
+     * Catat keterlambatan designer dan terapkan penalti (pengurangan kuota / suspend).
+     */
+    public function recordLateDelivery(string $designerId): DesignerStat
+    {
+        $stat = DesignerStat::firstOrCreate(
+            ['designer_id' => $designerId],
+            [
+                'daily_order_limit'   => DesignerStat::DEFAULT_DAILY_LIMIT,
+                'max_active_orders'   => DesignerStat::DEFAULT_MAX_ACTIVE,
+                'availability_status' => DesignerStat::STATUS_AVAILABLE,
+            ]
+        );
+
+        $stat->late_count = ($stat->late_count ?? 0) + 1;
+        $stat->total_late_count = ($stat->total_late_count ?? 0) + 1;
+
+        if ($stat->late_count >= DesignerStat::LATE_THRESHOLD_REDUCE) {
+            $stat->daily_order_limit = DesignerStat::REDUCED_DAILY_LIMIT;
+        }
+
+        if ($stat->late_count >= DesignerStat::LATE_THRESHOLD_SUSPEND) {
+            $stat->availability_status = DesignerStat::STATUS_SUSPENDED;
+            $stat->suspended_until = now()->addDays(DesignerStat::SUSPEND_DURATION_DAYS);
+            $stat->last_suspended_at = now();
+            $stat->suspend_count = ($stat->suspend_count ?? 0) + 1;
+            $stat->late_count = 0; // Reset siklus setelah suspend
+        }
+
+        $stat->save();
+
+        return $stat;
+    }
+
+    /**
+     * Pulihkan status suspend yang sudah berakhir dan kuota harian setelah 14 hari tanpa keterlambatan.
+     */
+    public function processSuspendAndQuotaRecovery(): array
+    {
+        $unsuspended = 0;
+        $recovered = 0;
+
+        $expiredSuspends = DesignerStat::where('availability_status', DesignerStat::STATUS_SUSPENDED)
+            ->whereNotNull('suspended_until')
+            ->where('suspended_until', '<=', now())
+            ->get();
+
+        foreach ($expiredSuspends as $stat) {
+            $stat->update([
+                'availability_status' => DesignerStat::STATUS_AVAILABLE,
+                'suspended_until'     => null,
+            ]);
+            $unsuspended++;
+        }
+
+        $reducedStats = DesignerStat::where('daily_order_limit', '<', DesignerStat::DEFAULT_DAILY_LIMIT)
+            ->where('availability_status', DesignerStat::STATUS_AVAILABLE)
+            ->get();
+
+        foreach ($reducedStats as $stat) {
+            $hasRecentLate = Order::where('designer_id', $stat->designer_id)
+                ->where('is_late', true)
+                ->where('late_at', '>=', now()->subDays(14))
+                ->exists();
+
+            if (!$hasRecentLate) {
+                $stat->update([
+                    'daily_order_limit' => DesignerStat::DEFAULT_DAILY_LIMIT,
+                    'late_count'          => 0,
+                ]);
+                $recovered++;
+            }
+        }
+
+        return [
+            'unsuspended' => $unsuspended,
+            'recovered'   => $recovered,
+        ];
+    }
 }
