@@ -333,8 +333,20 @@ class NotificationService
             return;
         }
 
+        $email = $user->email;
+
         try {
-            Mail::to($user->email)->send(new NotificationMail($notification));
+            if (config('queue.default') === 'sync') {
+                dispatch(function () use ($email, $notification) {
+                    try {
+                        Mail::to($email)->send(new NotificationMail($notification));
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                })->afterResponse();
+            } else {
+                Mail::to($email)->queue(new NotificationMail($notification));
+            }
         } catch (\Throwable $e) {
             report($e); // gagal kirim email tidak boleh menggagalkan proses utama
         }
@@ -343,7 +355,11 @@ class NotificationService
     private function sendWebPush(Notification $notification): void
     {
         try {
-            SendWebPushNotification::dispatch($notification);
+            if (config('queue.default') === 'sync') {
+                SendWebPushNotification::dispatchAfterResponse($notification);
+            } else {
+                SendWebPushNotification::dispatch($notification);
+            }
         } catch (\Throwable $e) {
             report($e); // gagal push tidak boleh menggagalkan proses utama
         }

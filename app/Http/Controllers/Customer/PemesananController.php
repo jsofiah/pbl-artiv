@@ -85,7 +85,7 @@ class PemesananController extends Controller
 
         $validated = $request->validate([
             'product_tier_id' => $hasTiers ? 'required|exists:product_tiers,id' : 'nullable',
-            'quantity' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1|max:99',
             'deadline_option' => 'required|in:default,express',
             'target_deadline' => 'required_if:deadline_option,express|nullable|date|after:today',
             'brief_note' => 'required|string|min:10|max:1000',
@@ -96,8 +96,10 @@ class PemesananController extends Controller
         ], [
             'target_deadline.required_if' => 'Tanggal deadline wajib diisi untuk Express.',
             'target_deadline.after' => 'Tanggal minimal H+2 dari hari ini.',
+            'quantity.max' => 'Jumlah pesanan maksimal 99.',
             'brief_note.required' => 'Catatan brief desain wajib diisi.',
             'brief_note.min' => 'Catatan brief minimal 10 karakter.',
+            'brief_note.max' => 'Catatan brief maksimal 1.000 karakter.',
             'reference_links.*.url' => 'Format tautan tidak valid (harus URL).',
         ]);
 

@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Verifikasi Email">
 
     <!-- Form (full-width, center) -->
     {{-- [RESPONSIVE] padding lebih ringkas & min-w-0 di mobile --}}

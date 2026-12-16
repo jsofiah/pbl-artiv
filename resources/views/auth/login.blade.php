@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Masuk">
 
     <div class="flex flex-col justify-center px-4 py-6 sm:px-12 sm:py-10 min-w-0">
         <div class="mb-6 sm:mb-10 flex items-center gap-2">
@@ -8,6 +8,12 @@
 
         <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Selamat datang kembali</h1>
         <p class="text-gray-500 mt-1 mb-6 sm:mb-8">Masuk untuk melanjutkan ke akunmu</p>
+
+        @if (session('info'))
+            <div class="mb-6 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-medium text-[#6D28D9]">
+                {{ session('info') }}
+            </div>
+        @endif
 
         @if (session('status'))
             <div class="mb-6 text-sm font-medium text-green-600">{{ session('status') }}</div>

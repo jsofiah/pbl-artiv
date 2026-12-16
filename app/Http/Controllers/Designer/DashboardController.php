@@ -7,22 +7,45 @@ use App\Models\Order;
 use App\Models\DesignerStat;
 use App\Models\OrderSplit;
 use App\Models\Notification;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use App\Models\ActivityLog;
+use Carbon\Carbon;
 
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $designerId = Auth::id();
+
+        try {
+            $selectedDate = $request->filled('tanggal')
+                ? Carbon::parse($request->query('tanggal'))
+                : now();
+        } catch (\Throwable) {
+            $selectedDate = now();
+        }
+
+        $isToday = $selectedDate->isToday();
+        $endOfSelected = $selectedDate->copy()->endOfDay();
 
         $stats = DesignerStat::where('designer_id', $designerId)->first();
 
         $orderSelesaiCount = Order::where('designer_id', $designerId)
             ->where('status', Order::STATUS_COMPLETED)
+            ->when(!$isToday, fn ($q) => $q->where('completed_at', '<=', $endOfSelected))
             ->count();
+
+        $totalPendapatan = $isToday
+            ? (float) ($stats?->total_earning ?? 0)
+            : (float) OrderSplit::where('designer_id', $designerId)
+                ->whereHas('order', function ($q) use ($endOfSelected) {
+                    $q->where('status', Order::STATUS_COMPLETED)
+                        ->where('completed_at', '<=', $endOfSelected);
+                })
+                ->sum('designer_earning');
 
         $statistik = [
             'order_baru'       => Order::inJobPool()->count(),
@@ -37,7 +60,7 @@ class DashboardController extends Controller
             'order_selesai'    => $orderSelesaiCount,
             'rating'           => (float) ($stats?->average_rating ?? 0),
             'jumlah_ulasan'    => $stats?->completed_orders ?: $orderSelesaiCount,
-            'total_pendapatan' => (float) ($stats?->total_earning ?? 0),
+            'total_pendapatan' => $totalPendapatan,
         ];
 
         $orderAktif = Order::with(['product', 'productTier', 'customer'])
@@ -60,19 +83,20 @@ class DashboardController extends Controller
 
         // ============ PENDAPATAN BULANAN ============
         $bulanIni = OrderSplit::where('designer_id', $designerId)
-            ->whereHas('order', function ($q) {
+            ->whereHas('order', function ($q) use ($selectedDate) {
                 $q->where('status', Order::STATUS_COMPLETED)
-                ->whereMonth('completed_at', now()->month)
-                ->whereYear('completed_at', now()->year);
+                ->whereMonth('completed_at', $selectedDate->month)
+                ->whereYear('completed_at', $selectedDate->year);
             })
             ->sum('designer_earning');
 
         // Total earning (NET) bulan lalu
+        $prevMonthDate = $selectedDate->copy()->subMonthNoOverflow();
         $bulanLalu = OrderSplit::where('designer_id', $designerId)
-            ->whereHas('order', function ($q) {
+            ->whereHas('order', function ($q) use ($prevMonthDate) {
                 $q->where('status', Order::STATUS_COMPLETED)
-                ->whereMonth('completed_at', now()->subMonthNoOverflow()->month)
-                ->whereYear('completed_at', now()->subMonthNoOverflow()->year);
+                ->whereMonth('completed_at', $prevMonthDate->month)
+                ->whereYear('completed_at', $prevMonthDate->year);
             })
             ->sum('designer_earning');
 
@@ -100,7 +124,7 @@ class DashboardController extends Controller
 
         $trenBulanan = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonthsNoOverflow($i);
+            $date = $selectedDate->copy()->subMonthsNoOverflow($i);
             $total = \App\Models\OrderSplit::where('designer_id', $designerId)
                 ->whereHas('order', function ($q) use ($date) {
                     $q->where('status', Order::STATUS_COMPLETED)
@@ -152,6 +176,7 @@ class DashboardController extends Controller
             'persenKapasitas'   => $persenKapasitas,
             'isAvailable'       => $isAvailable,
             'isSuspended'       => $isSuspended,
+            'selectedDate'      => $selectedDate,
         ]);
 
     }

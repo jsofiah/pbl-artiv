@@ -12,6 +12,12 @@ class Product extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
+    public const CATEGORY_KEYWORDS = [
+        'Promosi & Informasi'   => ['Banner', 'Brosur', 'Poster', 'Infografis'],
+        'Branding & Identitas'  => ['Logo', 'UI', 'Postingan', 'Twibbon'],
+        'Presentasi & Personal' => ['Keychain', 'Pin', 'Sticker', 'Presentasi', 'Scrapbook'],
+    ];
+
     protected $table = 'products';
 
     protected $fillable = [

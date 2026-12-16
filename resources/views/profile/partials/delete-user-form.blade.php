@@ -16,7 +16,10 @@
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
         {{-- [RESPONSIVE] padding modal, input penuh, dan tombol stack di mobile --}}
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-4 sm:p-6">
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-4 sm:p-6"
+              autocomplete="off"
+              x-data="{ confirmPassword: '' }"
+              @open-modal.window="if ($event.detail === 'confirm-user-deletion') confirmPassword = ''">
             @csrf
             @method('delete')
 
@@ -29,12 +32,16 @@
             </p>
 
             <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
+                <x-input-label for="delete_account_password" value="{{ __('Password') }}" class="sr-only" />
 
                 <x-text-input
-                    id="password"
+                    id="delete_account_password"
                     name="password"
                     type="password"
+                    x-model="confirmPassword"
+                    autocomplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
                     class="mt-1 block w-full sm:w-3/4"
                     placeholder="{{ __('Password') }}"
                 />
@@ -47,7 +54,9 @@
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button class="sm:ms-3 justify-center min-h-[40px] sm:min-h-0">
+                <x-danger-button
+                    class="sm:ms-3 justify-center min-h-[40px] sm:min-h-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    x-bind:disabled="confirmPassword.trim() === ''">
                     {{ __('Delete Account') }}
                 </x-danger-button>
             </div>

@@ -29,6 +29,8 @@ use App\Http\Controllers\Admin\ManajemenFileController;
 use App\Http\Controllers\Admin\HargaExpressController;
 use App\Http\Controllers\Admin\KeranjangArsipController;
 use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\Admin\SupportChatController as AdminSupportChatController;
+use App\Http\Controllers\Customer\SupportChatController as CustomerSupportChatController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SidebarBadgeController;
 use App\Http\Middleware\MarkSidebarMenuRead;
@@ -61,6 +63,7 @@ Route::prefix('customer')->name('customer.')->group(function () {
     Route::middleware(['auth', 'role:customer'])->group(function () {
         Route::get('/pesanan', [BerandaController::class, 'pesanan'])->name('pesanan');
         Route::get('/pesanan/{order}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{order}/batalkan', [PesananController::class, 'batalkan'])->name('pesanan.batalkan');
         Route::post('/pesanan/{order}/pesan', [PesananController::class, 'kirimPesan'])->name('pesanan.kirimPesan');
 
         Route::get('/pesanan/{order}/reference/{reference}/download', [PesananController::class, 'downloadReference'])
@@ -120,6 +123,16 @@ Route::prefix('customer')->name('customer.')->group(function () {
             Route::get('/', [ReviewController::class, 'create'])->name('create');
             Route::post('/', [ReviewController::class, 'store'])->name('store');
             Route::get('/sukses', [ReviewController::class, 'sukses'])->name('sukses');
+        });
+
+        // Chat Admin / Bantuan Customer
+        Route::prefix('/chat-admin')->name('support.')->group(function () {
+            Route::get('/messages', [CustomerSupportChatController::class, 'messages'])->name('messages');
+            Route::get('/unread-count', [CustomerSupportChatController::class, 'unreadCount'])->name('unread-count');
+            Route::post('/send', [CustomerSupportChatController::class, 'send'])->name('send');
+
+            Route::get('/attachment/{message}/preview', [CustomerSupportChatController::class, 'previewAttachment'])->name('attachment.preview');
+            Route::get('/attachment/{message}/download', [CustomerSupportChatController::class, 'downloadAttachment'])->name('attachment.download');
         });
     });
 });
@@ -250,6 +263,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/keranjang-arsip', [KeranjangArsipController::class, 'index'])->name('keranjang-arsip.index');
         Route::post('/keranjang-arsip/{tab}/{id}/pulihkan', [KeranjangArsipController::class, 'pulihkan'])->name('keranjang-arsip.pulihkan');
         Route::delete('/keranjang-arsip/{tab}/{id}', [KeranjangArsipController::class, 'hapusPermanen'])->name('keranjang-arsip.hapus-permanen');
+        // Chat Customer (Support)
+        Route::get('/chat', [AdminSupportChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/{conversation}/messages', [AdminSupportChatController::class, 'messages'])->name('chat.messages');
+        Route::post('/chat/{conversation}/send', [AdminSupportChatController::class, 'send'])->name('chat.send');
+
+        Route::get('/chat/attachment/{message}/preview', [AdminSupportChatController::class, 'previewAttachment'])->name('chat.attachment.preview');
+        Route::get('/chat/attachment/{message}/download', [AdminSupportChatController::class, 'downloadAttachment'])->name('chat.attachment.download');
+
+        // Pengaturan
         Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
         Route::post('/pengaturan/blacklist', [PengaturanController::class, 'storeBlacklist'])->name('pengaturan.blacklist.store');
         Route::put('/pengaturan/blacklist/{keyword}', [PengaturanController::class, 'updateBlacklist'])->name('pengaturan.blacklist.update');

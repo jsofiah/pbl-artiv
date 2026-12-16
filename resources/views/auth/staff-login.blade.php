@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Login Staff">
 
     <div class="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div class="mb-8 flex items-center justify-between gap-3">
@@ -13,6 +13,12 @@
 
         <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900">Portal Tim Artiv</h1>
         <p class="text-gray-500 mt-1 mb-8">Masuk sebagai Designer atau Admin untuk mengelola pekerjaan</p>
+
+        @if (session('info'))
+            <div class="mb-6 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-medium text-[#6D28D9]">
+                {{ session('info') }}
+            </div>
+        @endif
 
         @if (session('status'))
             <div class="mb-6 text-sm font-medium text-green-600">{{ session('status') }}</div>
